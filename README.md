@@ -1,14 +1,26 @@
 # O4
 
-An experiment: a new standalone frontend for OpenMRS, built so that a change can go from idea to deployed without a human test pass.
+An idea for the next OpenMRS frontend, built far enough to look at and discuss. It is offered to the community for discussion. It is not a fork, and it has not been through OpenMRS governance.
 
 Early and unfinished. **Not affiliated with or endorsed by OpenMRS.** Not for use with real patients: everything here runs on synthetic data only.
 
 This repository is a snapshot of the code needed to build O4 and run it on your own computer. It is published from a private working repository from time to time; each commit here is one snapshot. The project's tests, specifications and working notes are not part of it.
 
+## Why
+
+O3 moved OpenMRS to a modern web application. It used single-spa so that the community did not have to agree on one web framework: each module could choose its own.
+
+Three things prompted O4:
+
+- **Agents now write the code.** Being neutral about frameworks matters much less when people are not writing the code by hand.
+- **A foundation should not carry parts it no longer needs.** single-spa sits underneath everything in O3. If its job is no longer needed, it is better taken out than kept, more so if its long-term upkeep is uncertain.
+- **Development can be agent-first from the start.** Features go from a written spec, to checks, to code written by agents, with a person approving the spec and judging the running app.
+
+One thing must hold: how OpenMRS is used across its community of implementers today. The aim is that OpenMRS moves forward together.
+
 ## What O4 is today
 
-O4 takes the modules of OpenMRS 3 (O3), unchanged, and compiles them with O4's own code into one application per site, before anything is deployed. Nothing is loaded or joined in the browser at runtime. The aim is that a site's whole app, built and checked as one thing, can go from a change to deployed without a person testing it by hand.
+O4 takes the modules of OpenMRS 3 (O3), unchanged, and compiles them with O4's own code into one application per site, before anything is deployed. Nothing is loaded or joined in the browser at runtime. The work is done by coding agents; a person approves the specs and judges the running app.
 
 As of 17 Dec 2026:
 
@@ -18,7 +30,40 @@ As of 17 Dec 2026:
 - **O3's modules and framework are never edited.** They are used exactly as O3 publishes them (framework version 11).
 - **It runs the reference application:** 46 of O3's 48 reference modules on one site, against OpenMRS's own published backend, with synthetic data only.
 - **How it is checked** (in the working repository; the checks are not in this snapshot): fast checks and a smoke test on every change, browser checks of the page switch, and O3's own 122 browser tests run against O4 (121 pass; the one that fails also fails on standard O3). Checks run against a local Docker backend, never a public server.
-- **Not yet:** forms, deployment to a real site, support for modules written for older framework versions, and backend changes.
+- **Not yet:** deployment to a real site, support for modules written for older framework versions, and backend changes.
+
+## Decisions made, with what each gains and costs
+
+**One build per site.**
+Gains: modules that do not fit together are caught when the site is built, not in a clinic's browser, and a site can be checked as a whole.
+Costs: every site needs a build step, and adding or upgrading one module means building the site again. How much implementers rely today on changing modules without a rebuild has not been established.
+
+**single-spa removed.**
+Gains: one less foundational dependency, and a simpler base.
+Costs: the code that replaces it belongs to this project alone. The freedom to mix web frameworks is given up.
+
+**O3's modules kept and never edited.**
+Gains: years of clinical screens carry over, moving a site from O3 should be easy, and there is no second set of modules to split the community.
+Costs: O4 inherits those modules' design, and must go on answering to the names they call in O3's framework.
+
+**Code written by agents and not reviewed line by line.**
+Gains: speed, and it is the method this project sets out to show.
+Costs: trust rests entirely on the specs and the checks. A fault the checks miss reaches a person. Whether a community can maintain and accept code on these terms is an open question.
+
+**Checks run by the agents' own sessions, not on GitHub, for now.**
+Gains: attention goes to the application.
+Costs: a session that runs its own checks is marking its own work. The independent gate has to come back before anything is deployed to a real site.
+
+## The open question
+
+The hope behind O4 is that OpenMRS moves towards agent-driven development. How a community gets there is the question, and nobody has the answer yet: every software project is facing it at the same time. O4 does not claim to have it. It is one worked attempt, put forward so that the discussion has something real to look at and to disagree with.
+
+Some of what would need working out together:
+
+- How code written by agents is reviewed, accepted and maintained.
+- How an implementer adds a module of their own, and what a build step asks of a site with few or no developers.
+- How much of O3's framework needs to change, and in what order.
+- Support for modules written for older framework versions.
 
 ## What is here
 

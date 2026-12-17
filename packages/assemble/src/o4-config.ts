@@ -11,7 +11,7 @@
 // there is one build, so each library is simply compiled in once.
 //
 // Each module's own loader rules, the strictness a one-build site needs and the naming of
-// ids are added by `applyModuleRules` (config.ts), the same for this and for the comparison build.
+// ids are added by `applyModuleRules` (config.ts).
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -55,9 +55,9 @@ export interface O4ConfigOptions {
   /** Imports to be taken from another file: an exact name and the file (see standins.ts). */
   aliases: Record<string, string>;
   /** The seam: the file that answers the modules' import of @openmrs/esm-framework (seam.ts). */
-  door?: string | undefined;
+  door: string;
   /** The seam: O3 files taken from O4 instead (seam.ts). */
-  replacements?: { file: RegExp; with: string }[] | undefined;
+  replacements: { file: RegExp; with: string }[];
 }
 
 interface Compiled {
@@ -198,7 +198,7 @@ export function composeO4Config(options: O4ConfigOptions): Composed {
       fallback: { http: false, stream: false, https: false, zlib: false, url: false },
       alias: {
         // The seam: the exact name goes to O4's door; it must come before the line below.
-        ...(options.door === undefined ? {} : { '@openmrs/esm-framework$': options.door }),
+        '@openmrs/esm-framework$': options.door,
         '@openmrs/esm-framework': '@openmrs/esm-framework/src/internal',
         'lodash.debounce': 'lodash-es/debounce',
         'lodash.findlast': 'lodash-es/findLast',
@@ -272,7 +272,7 @@ export function composeO4Config(options: O4ConfigOptions): Composed {
     file: RegExp,
     replacement: string,
   ) => Plugin;
-  for (const replacement of options.replacements ?? []) {
+  for (const replacement of options.replacements) {
     config.plugins.push(new Replace(replacement.file, replacement.with));
   }
 

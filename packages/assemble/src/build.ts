@@ -24,17 +24,10 @@ import {
   unlistedSourcePackages,
   type OwnedPackage,
 } from './checks.ts';
-import {
-  noStandIns,
-  planShell,
-  planStandIns,
-  replaceable,
-  type StandInOptions,
-  type StandInPlan,
-} from './standins.ts';
+import { noStandIns, planShell, type StandInOptions } from './standins.ts';
 import { planSeam, readSeamList, seamRefusals } from './seam.ts';
 import { pageList } from '../../shell/src/seam/pages-on.ts';
-import { appShell, composeConfig, loadRspack, siteRequire } from './config.ts';
+import { loadRspack, siteRequire } from './config.ts';
 import { apiUrl, composeO4Config, publicPath, sharedLibraries } from './o4-config.ts';
 import { entrySource, routesRegistry, type EntryModule } from './entry.ts';
 import {
@@ -87,18 +80,10 @@ export interface BuildOptions {
   /** O4 packages added to the site's own "o4Packages" (`--o4-package <name>=<folder>`). */
   o4Packages?: Record<string, string> | undefined;
   /**
-   * The two options for the checks only (see standins.ts): the comparison build with the real
-   * single-spa packages, and a build with one of them taken from a folder. No command a person
-   * uses passes either.
+   * The option for the checks only (see standins.ts): a build with O4's shell taken from a
+   * folder (a faulty shell). No command a person uses passes it.
    */
   standIns?: StandInOptions;
-  /**
-   * The build as it was before the seam (specs/o4-seam.md): the two stand-in packages and the
-   * old page handling. Only for the existing checks that were written for that build, until
-   * each of them is decided (the spec's "What goes"). The command line sets it from
-   * the environment variable O4_BUILD=before-seam. Every other build is the seam.
-   */
-  beforeSeam?: boolean;
   /** Expose two framework functions for check-config (see entry.ts). Never in a site build. */
   configProbe?: boolean;
   log?: (line: string) => void;
@@ -190,9 +175,8 @@ function placeLocalModules(site: Site, into: string): Site {
 }
 
 /**
- * O3's core: every @openmrs package the framework depends on (and, in the comparison build,
- * the app shell and what it depends on). O4's shell imports the styleguide and the
- * translations directly.
+ * O3's core: every @openmrs package the framework depends on. O4's shell imports the
+ * styleguide and the translations directly.
  */
 function corePackages(site: Site, roots: string[]): Set<string> {
   const require = siteRequire(site);
@@ -323,7 +307,6 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
     found.modules.filter((m) => !m.o4).flatMap(o3PagesOf),
     `${publicPath}/`,
     singleSpaActiveWhen(found),
-    options.standIns?.real === true,
   );
   if (refused.length > 0) {
     return {
@@ -332,11 +315,8 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
       problems: refused,
     };
   }
-  // The seam is how a site is built. The exceptions: the comparison build, and the build as it
-  // was before the seam, each only for the existing checks written for it.
-  const withSeam = options.standIns?.real !== true && options.beforeSeam !== true;
-  if (withSeam) {
-    const outOfPlace = replaceable.filter((name) => options.standIns?.from[name] !== undefined);
+  // The seam is how a site is built (specs/o4-seam.md).
+  {
     const require = siteRequire(found);
     // Where Node would find the package from the site's folder. Not `require.resolve`: a
     // package may keep its package.json out of what it lets others ask for.
@@ -344,14 +324,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
       (require.resolve.paths(name) ?? [])
         .map((folder) => path.join(folder, name))
         .find((dir) => existsSync(path.join(dir, 'package.json')));
-    const stopped = [
-      ...outOfPlace.map(
-        (name) =>
-          `--stand-in ${name}: a site's build no longer holds a stand-in for ${name} to replace (specs/o4-seam.md). ` +
-          'The build as it was before the seam, for the checks written for it: set O4_BUILD=before-seam',
-      ),
-      ...seamRefusals(readSeamList(), folderOf),
-    ];
+    const stopped = seamRefusals(readSeamList(), folderOf);
     if (stopped.length > 0) {
       return {
         ok: false,
@@ -363,21 +336,12 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   const site = placeLocalModules(found, path.join(workDir(found), 'local'));
   const outDir = path.resolve(options.outDir ?? path.join(site.dir, 'dist'));
   checkOutDir(site, outDir);
-  // The comparison build (--real-single-spa) is the only one that starts with O3's app shell and
-  // so the only one that opens a file of it. Every other build starts with O4's shell.
   const standInOptions = options.standIns ?? noStandIns;
-  const o3Shell = standInOptions.real;
-  const rspack = loadRspack(site, o3Shell);
-  const o3 = o3Shell ? appShell(site) : undefined;
+  const rspack = loadRspack(site);
   const genDir = path.join(workDir(site), 'gen');
   mkdirSync(genDir, { recursive: true });
   const entryFile = path.join(genDir, 'entry.js');
-  const seam = withSeam ? planSeam(workDir(site)) : undefined;
-  // With the seam nothing of the two stand-in packages is planned, copied or compiled.
-  const standIns: StandInPlan =
-    seam === undefined
-      ? planStandIns(site, workDir(site), standInOptions)
-      : { aliases: {}, owned: [], report: {}, folders: [], log: [] };
+  const seam = planSeam(workDir(site));
   const shellPlan = planShell(workDir(site), standInOptions);
   const settingsFile = path.join(site.dir, settingsName);
   const hasSettings = existsSync(settingsFile);
@@ -402,40 +366,34 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   );
   writeFileSync(
     entryFile,
-    entrySource(entryModules, o3 === undefined ? '' : path.join(o3.dir, 'src', 'index.ts'), {
+    entrySource(entryModules, {
       configProbe: options.configProbe === true,
-      ...(o3Shell
-        ? {}
-        : {
-            o4Shell: {
-              importName: shellPlan.importName,
-              settings: {
-                apiUrl,
-                spaPath: publicPath,
-                env: 'production',
-                configUrls,
-                ...(seam === undefined ? {} : { seam: true }),
-              },
-              routes: o4Routes,
-            },
-          }),
+      o4Shell: {
+        importName: shellPlan.importName,
+        settings: {
+          apiUrl,
+          spaPath: publicPath,
+          env: 'production',
+          configUrls,
+          seam: true,
+        },
+        routes: o4Routes,
+      },
     }),
   );
   const registry = routesRegistry(entryModules);
-  const aliases = { ...standIns.aliases, ...shellPlan.aliases, ...seam?.aliases };
-  const { config, adjustments } = o3Shell
-    ? composeConfig({ site, rspack, outDir, genDir, entryFile, registry, configUrls, aliases })
-    : composeO4Config({
-        site,
-        rspack,
-        outDir,
-        genDir,
-        entryFile,
-        registry,
-        aliases,
-        door: seam?.door,
-        replacements: seam?.replacements,
-      });
+  const aliases = { ...shellPlan.aliases, ...seam.aliases };
+  const { config, adjustments } = composeO4Config({
+    site,
+    rspack,
+    outDir,
+    genDir,
+    entryFile,
+    registry,
+    aliases,
+    door: seam.door,
+    replacements: seam.replacements,
+  });
   log(`o4-assemble: building ${String(site.modules.length)} modules into ${outDir}`);
   for (const module of site.modules) {
     log(
@@ -452,8 +410,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
     }
   }
   for (const line of shellPlan.log) log(line);
-  for (const line of standIns.log) log(line);
-  for (const line of seam?.log ?? []) log(line);
+  for (const line of seam.log) log(line);
   for (const dep of site.ignoredUndeclared) {
     log(
       `o4-assemble: ignored: undeclaredDependencies has ${dep.name}@${dep.version} for ${dep.module}, which is excluded and not built`,
@@ -502,12 +459,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   // For people investigating a build: the statistics everything below is derived from.
   const statsFile = process.env['O4_ASSEMBLE_STATS'];
   if (statsFile !== undefined && statsFile !== '') writeFileSync(statsFile, JSON.stringify(json));
-  const owned = [
-    ...ownedPackages(site),
-    ...standIns.owned,
-    ...shellPlan.owned,
-    ...(seam?.owned ?? []),
-  ];
+  const owned = [...ownedPackages(site), ...shellPlan.owned, ...seam.owned];
   const problems: string[] = [];
   const ownErrors = (json.errors ?? []).flatMap((error) => {
     const file =
@@ -526,9 +478,11 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   problems.push(...undeclaredImports(imports.requests, owned));
   // An entry that no file of its module needs any more is reported (and does not fail the build).
   for (const line of staleEntries(imports.requests, owned, site.undeclared)) log(line);
-  const coreRoots = o3Shell
-    ? ['@openmrs/esm-app-shell', '@openmrs/esm-framework']
-    : ['@openmrs/esm-framework', '@openmrs/esm-styleguide', '@openmrs/esm-translations'];
+  const coreRoots = [
+    '@openmrs/esm-framework',
+    '@openmrs/esm-styleguide',
+    '@openmrs/esm-translations',
+  ];
   problems.push(...unlistedSourcePackages(modules, owned, corePackages(site, coreRoots)));
   const peers = new Set(site.modules.flatMap((m) => Object.keys(m.pkg.peerDependencies)));
   problems.push(...duplicatedPeers(modules, peers));
@@ -539,9 +493,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   const libraryRecord = compiledLibraries(
     imports.resolved,
     ownedPackages(site),
-    sharedNames(
-      o3 === undefined ? sharedLibraries : readJson(path.join(o3.dir, 'dependencies.json')),
-    ),
+    sharedNames(sharedLibraries),
     (dir) => {
       const file = path.join(dir, 'package.json');
       if (!existsSync(file)) return undefined;
@@ -603,12 +555,11 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
           notLockedByO3: readNotLocked(site.dir),
         }
       : {}),
-    ...standIns.report,
     ...shellPlan.report,
-    ...(seam === undefined ? {} : { seam: seam.report, pages: pageList(registry) }),
+    seam: seam.report,
+    pages: pageList(registry),
     packages: packagesInBuild(modules, [
-      ...standIns.folders,
-      ...(seam?.folders ?? []),
+      ...seam.folders,
       ...shellPlan.folders,
       ...site.modules.map((m) => ({ dir: m.dir, name: m.name, version: m.version })),
     ]),

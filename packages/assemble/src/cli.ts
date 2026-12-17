@@ -14,9 +14,7 @@ const usage = `Usage:
       (--o4-package: an O4 package that replaces nothing, added to the site's "o4Packages")
       (--config-url: a site config file the app loads at start, once per file, in order; the
       site's own settings file is the default)
-      (for the checks only: --real-single-spa, or --stand-in <package>=<folder>, see
-      specs/no-single-spa-stage-1.md; and the environment variable O4_BUILD=before-seam,
-      the build as it was before specs/o4-seam.md)
+      (for the checks only: --stand-in <O4's shell package>=<folder>, a faulty shell)
   o4-assemble serve --dir <built dir> [--port <n>]
   o4-assemble check-config --site <dir> --config <file>
   o4-assemble lock --site <dir>
@@ -29,18 +27,6 @@ function fail(message: string): number {
   return 1;
 }
 
-/**
- * O4_BUILD=before-seam gives the build as it was before the seam, for the existing checks that
- * were written for it (specs/o4-seam.md, "What goes": until each line is decided). It is an
- * environment variable, not an option, so that a whole suite can be given it without an edit.
- */
-function beforeSeam(): boolean {
-  const way = process.env['O4_BUILD'] ?? '';
-  if (way === '' || way === 'seam') return false;
-  if (way === 'before-seam') return true;
-  throw new Error(`O4_BUILD is "${way}"; it can only be "before-seam", or not set`);
-}
-
 async function runBuild(args: string[]): Promise<number> {
   const { values } = parseArgs({
     args,
@@ -48,7 +34,6 @@ async function runBuild(args: string[]): Promise<number> {
       site: { type: 'string' },
       modules: { type: 'string' },
       out: { type: 'string' },
-      'real-single-spa': { type: 'boolean' },
       'stand-in': { type: 'string', multiple: true },
       'config-url': { type: 'string', multiple: true },
       'o4-package': { type: 'string', multiple: true },
@@ -62,8 +47,7 @@ async function runBuild(args: string[]): Promise<number> {
     outDir: values.out,
     ...(configUrls === undefined ? {} : { configUrls }),
     o4Packages: parseO4Packages(values['o4-package'] ?? []),
-    standIns: parseStandIns(values['stand-in'] ?? [], values['real-single-spa'] === true),
-    beforeSeam: beforeSeam(),
+    standIns: parseStandIns(values['stand-in'] ?? []),
   });
   if (!result.ok) {
     console.error(

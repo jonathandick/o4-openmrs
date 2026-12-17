@@ -195,16 +195,8 @@ export function refusalsBeforeCompiling(
   o3Pages: O3Page[],
   spa: string,
   activeWhen: ActiveWhen,
-  comparisonBuild: boolean,
 ): string[] {
   if (packages.length === 0) return [];
-  if (comparisonBuild) {
-    return [
-      `a comparison build (--real-single-spa) cannot hold O4 packages (${packages
-        .map((p) => p.name)
-        .join(', ')}): O3's own shell cannot draw them`,
-    ];
-  }
   return [
     ...packages.flatMap(packageProblems),
     ...overlapProblems(packages, o3Pages, spa, activeWhen),

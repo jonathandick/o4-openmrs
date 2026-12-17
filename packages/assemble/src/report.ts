@@ -43,12 +43,10 @@ export interface BuildReport {
    * O3 repository did not lock. Reported, never a failure (see o3-locks.ts).
    */
   notLockedByO3?: { name: string; version: string; under: string }[];
-  /** Which shell starts the site: O4's own, or (the comparison build only) O3's app shell. */
-  shell?: 'o4' | 'o3';
+  /** Which shell starts the site: O4's own. */
+  shell?: 'o4';
   /** The folder O4's shell was taken from, when the checks gave one (--stand-in). */
   shellFolder?: string;
-  /** True for the comparison build, which holds the real single-spa packages. */
-  realSingleSpa?: true;
   /**
    * Every npm package with code in the built files, and its version (a list of versions when
    * the build holds more than one).
@@ -66,10 +64,6 @@ export interface BuildReport {
   pages?: PageEntry[];
   /** O4's routes (specs/o4-routes.md): each route's path, package and component. */
   o4Routes: { path: string; package: string; component: string }[];
-  /** Each package that O4's own code replaces, and the version of it that is replaced. */
-  standIns?: Record<string, string>;
-  /** Each replaced package taken from a folder the caller gave (checks only), and the folder. */
-  standInFolders?: Record<string, string>;
   /** The most memory the build process used at one time, in bytes. */
   peakMemoryBytes?: number;
   timings: Record<string, number>;

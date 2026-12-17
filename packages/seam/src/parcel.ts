@@ -1,5 +1,6 @@
-// The seam: a copy of packages/standin-single-spa-react/src/parcel.ts (start a piece from inside
-// React, which O3's workspaces use), reading the context of O4's slim answer.
+// The seam: start a piece from inside React, which O3's workspaces use, reading the context of
+// O4's slim answer. (It began as a copy of the file of the same name in the stand-in package for
+// single-spa-react, which is gone: specs/o4-seam.md, line G1.)
 // The <Parcel> component: starts a piece (an extension, a workspace) inside a React tree.
 // O3 takes it from `single-spa-react/parcel`.
 import { Component, createElement, type ReactNode } from 'react';

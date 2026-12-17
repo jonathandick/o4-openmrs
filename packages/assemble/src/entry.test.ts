@@ -17,7 +17,7 @@ const modules = [
 ];
 
 describe('entrySource', () => {
-  const source = entrySource(modules, '/site/node_modules/@openmrs/esm-app-shell/src/index.ts');
+  const source = entrySource(modules);
 
   it('puts each module where O3 looks for it, as a lazy import of its start file', () => {
     expect(source).toContain(
@@ -34,13 +34,9 @@ describe('entrySource', () => {
     expect(source).not.toContain('loading ??= load()');
   });
 
-  it('loads the unmodified shell entry', () => {
-    expect(source).toContain('import "/site/node_modules/@openmrs/esm-app-shell/src/index.ts";');
-  });
-
   it('has no config probe unless asked', () => {
     expect(source).not.toContain(configProbeGlobal);
-    const probed = entrySource(modules, '/shell/index.ts', { configProbe: true });
+    const probed = entrySource(modules, { configProbe: true });
     expect(probed).toContain(`window["${configProbeGlobal}"]`);
     expect(probed).toContain('import("@openmrs/esm-framework/src/internal")');
   });
@@ -63,7 +59,7 @@ describe('routesRegistry', () => {
 });
 
 describe('entrySource with O4 shell', () => {
-  const source = entrySource(modules, '', {
+  const source = entrySource(modules, {
     o4Shell: {
       importName: '@o4/shell',
       settings: {
@@ -111,17 +107,17 @@ describe('entrySource with O4 packages', () => {
   const table = [{ path: 'probe', package: '@o4/probe', component: 'screen' }];
 
   it('imports the generated file in place of the start file', () => {
-    const source = entrySource([o4Module], '', options(table));
+    const source = entrySource([o4Module], options(table));
     expect(source).toContain('*/ "/gen/o4-probe.js"');
     expect(source).not.toContain('/site/probe/index.js');
   });
   it("passes the route table as the shell's third argument", () => {
-    expect(entrySource([o4Module], '', options(table))).toContain(
+    expect(entrySource([o4Module], options(table))).toContain(
       `start(steps, undefined, ${JSON.stringify(table)});`,
     );
   });
   it('passes no route table when the site has none', () => {
-    expect(entrySource(modules, '', options([]))).toContain('start(steps);');
+    expect(entrySource(modules, options([]))).toContain('start(steps);');
   });
   it('registers the package under its name without the key the framework does not know', () => {
     const registry = routesRegistry([o4Module]);

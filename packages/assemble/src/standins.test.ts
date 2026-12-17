@@ -13,30 +13,18 @@ function folder(): string {
 describe('--stand-in', () => {
   it("takes O4's shell package from a folder", () => {
     const dir = folder();
-    const options = parseStandIns([`${o4ShellName()}=${dir}`], false);
+    const options = parseStandIns([`${o4ShellName()}=${dir}`]);
     expect(options.from[o4ShellName()]).toBe(dir);
   });
 
-  it('still takes the two single-spa packages', () => {
-    const dir = folder();
-    expect(parseStandIns([`single-spa=${dir}`], false).from['single-spa']).toBe(dir);
-  });
-
   it('refuses a package that cannot be replaced', () => {
-    expect(() => parseStandIns([`react=${folder()}`], false)).toThrow(/only/);
+    expect(() => parseStandIns([`react=${folder()}`])).toThrow(/only/);
   });
 
   it('refuses the same package twice, and a folder without a package.json', () => {
     const dir = folder();
-    expect(() => parseStandIns([`single-spa=${dir}`, `single-spa=${dir}`], false)).toThrow(/twice/);
-    expect(() => parseStandIns([`single-spa=${tmpdir()}/nonexistent-o4`], false)).toThrow(
-      /package.json/,
-    );
-  });
-
-  it('refuses the comparison build together with a replacement', () => {
-    expect(() => parseStandIns([`single-spa=${folder()}`], true)).toThrow(
-      /cannot be used together/,
-    );
+    const shell = o4ShellName();
+    expect(() => parseStandIns([`${shell}=${dir}`, `${shell}=${dir}`])).toThrow(/twice/);
+    expect(() => parseStandIns([`${shell}=${tmpdir()}/nonexistent-o4`])).toThrow(/package.json/);
   });
 });

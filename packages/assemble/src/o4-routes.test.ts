@@ -111,13 +111,7 @@ describe('one owner for each address', () => {
 
 describe('refusalsBeforeCompiling', () => {
   it('refuses nothing for a site with no O4 package', () => {
-    expect(refusalsBeforeCompiling([], o3, spa, activeWhen, true)).toEqual([]);
-  });
-  it('refuses a comparison build of a site that has O4 packages, in plain words', () => {
-    const [said] = refusalsBeforeCompiling([pkg('@x/p', 'a')], o3, spa, activeWhen, true);
-    expect(said).toContain('@x/p');
-    expect(said).toContain('--real-single-spa');
-    expect(said).toContain("O3's own shell cannot draw them");
+    expect(refusalsBeforeCompiling([], o3, spa, activeWhen)).toEqual([]);
   });
 });
 

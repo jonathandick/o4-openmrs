@@ -1,39 +1,15 @@
-// The Rspack configuration of a site build: O3's own app shell configuration, with every module
-// of the site compiled in under that module's own O3 build rules.
+// Helpers of a site build's Rspack configuration (the configuration itself is o4-config.ts).
 //
-// What it does, in order:
-//  1. Sets the OMRS_* variables the app shell's configuration reads (the ones `openmrs build`
-//     sets), so the routes registry and an empty import map are written into index.html.
-//  2. Runs the app shell's own rspack.config.js (`@openmrs/esm-app-shell` 11.0.0), unchanged.
-//  3. Replaces its entry with the generated one (entry.ts), and its output folder.
-//  4. For each module and listed library, runs that package's own O3 build recipe
-//     (`@openmrs/rspack-config`, via the package's rspack.config.js) to get its loader rules,
-//     and applies them to that package's files only. Everything else keeps the shell's rules.
-//  5. The changes a one-build site needs, each listed in `adjustments` with its reason and
-//     printed on every build.
-//
-// O3's files are never written to. The app shell's configuration writes one scratch file into
-// its own installed folder when it runs; see `takeShellScratchFile`.
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmdirSync,
-  rmSync,
-  writeFileSync,
-} from 'node:fs';
+// Each module and listed library is compiled under its own O3 build recipe
+// (`@openmrs/rspack-config`, via the package's rspack.config.js), which gives its loader rules;
+// they are applied to that package's files only (`applyModuleRules`), with the changes a
+// one-build site needs, each listed in `adjustments` with its reason and printed on every build.
+// O3's files are never written to.
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import type { Plugin, RspackApi, RspackConfig, RuleSetRule } from './rspack-types.ts';
-import {
-  alternativeName,
-  readPackageJson,
-  slugify,
-  type Site,
-  type SiteLibrary,
-  type SiteModule,
-} from './site.ts';
+import type { RspackApi, RspackConfig, RuleSetRule } from './rspack-types.ts';
+import { alternativeName, slugify, type Site, type SiteLibrary, type SiteModule } from './site.ts';
 
 export interface Adjustment {
   what: string;
@@ -48,58 +24,12 @@ export function siteRequire(site: Site): NodeJS.Require {
   return createRequire(path.join(site.dir, 'package.json'));
 }
 
-/** The app shell's installed folder and version. */
-export function appShell(site: Site): { dir: string; version: string; rspackPin: string } {
-  const dir = path.dirname(siteRequire(site).resolve('@openmrs/esm-app-shell/package.json'));
-  const pkg = readPackageJson(dir);
-  const rspackPin = pkg.dependencies['@rspack/core'];
-  if (rspackPin === undefined)
-    throw new Error(`${pkg.name} does not name the Rspack it is built with`);
-  return { dir, version: pkg.version, rspackPin };
-}
-
-/** The site's Rspack, which must be exactly the version the app shell pins. */
-export function loadRspack(site: Site, o3Shell = false): RspackApi {
+/** The site's Rspack. */
+export function loadRspack(site: Site): RspackApi {
   const require = siteRequire(site);
-  // Only the comparison build, which runs the app shell's own configuration, must use the exact
-  // Rspack the app shell pins. O4's own configuration reads no file of the app shell.
-  if (o3Shell) {
-    const shell = appShell(site);
-    const installed = readPackageJson(path.dirname(require.resolve('@rspack/core/package.json')));
-    if (installed.version !== shell.rspackPin) {
-      throw new Error(
-        `The site has @rspack/core ${installed.version}, but @openmrs/esm-app-shell ${shell.version} is built with ${shell.rspackPin}. Pin ${shell.rspackPin} in the site's package.json.`,
-      );
-    }
-  }
   const api = require('@rspack/core') as Partial<RspackApi> | undefined;
   if (typeof api?.rspack !== 'function') throw new Error('@rspack/core did not load as expected');
   return api as RspackApi;
-}
-
-/**
- * The OMRS_* variables for the app shell's configuration. The same settings `openmrs build`
- * gives it for a production site at /openmrs/spa, plus the two that put the module list in
- * the page: an empty import map (nothing is looked up in it) and the routes registry.
- */
-export function shellEnvironment(
-  registry: Record<string, unknown>,
-  configUrls: string[],
-): Record<string, string> {
-  // `<` is written as < so no string inside can close the <script> element it sits in.
-  // The JSON parses to the same data.
-  const inline = (value: unknown): string => JSON.stringify(value).replace(/</g, '\\u003c');
-  return {
-    OMRS_PUBLIC_PATH: '/openmrs/spa',
-    OMRS_API_URL: '/openmrs',
-    OMRS_ENV: 'production',
-    OMRS_PAGE_TITLE: 'OpenMRS',
-    OMRS_ESM_DEFAULT_LOCALE: 'en',
-    OMRS_CLEAN_BEFORE_BUILD: 'true',
-    OMRS_ESM_IMPORTMAP: inline({ imports: {} }),
-    OMRS_ROUTES: inline({ routes: registry }),
-    OMRS_CONFIG_URLS: configUrls.join(';'),
-  };
 }
 
 function forget(require: NodeJS.Require, test: (file: string) => boolean): void {
@@ -257,99 +187,7 @@ function scopedRule(
 }
 
 /**
- * The app shell's configuration writes its compiled styleguide stylesheet to
- * `<app shell>/.tmp/openmrs.<hash>.css` and has its copy plugin read it from there. That writes
- * into an installed O3 package, which must stay exactly as npm installed it. (The published
- * 11.0.0 package even ships a `.tmp` folder from O3's own release build.) So:
- *  - before the configuration runs, the bytes of whatever is in `.tmp` are kept;
- *  - straight after, the stylesheet it wrote is copied into this build's own folder and the
- *    copy plugin is pointed there;
- *  - then `.tmp` is put back exactly as it was: new files removed, changed files given their
- *    original bytes back, the folder removed if it did not exist.
- * The last step runs in a `finally`, so a failure part way leaves nothing behind either.
- */
-function runShellConfig(
-  rspack: RspackApi,
-  shellDir: string,
-  genDir: string,
-  run: () => RspackConfig,
-): RspackConfig {
-  const scratchDir = path.join(shellDir, '.tmp');
-  const dirExisted = existsSync(scratchDir);
-  const before = new Map<string, Buffer>(
-    dirExisted
-      ? readdirSync(scratchDir).map((file) => [file, readFileSync(path.join(scratchDir, file))])
-      : [],
-  );
-  try {
-    const config = run();
-    const index = config.plugins.findIndex((plugin) => plugin instanceof rspack.CopyRspackPlugin);
-    const copy = config.plugins[index];
-    const options = copy ? copy._args?.[0] : undefined;
-    if (!isRecord(options) || !Array.isArray(options['patterns'])) {
-      throw new Error(
-        "The app shell's build configuration has changed: its copy plugin's patterns cannot be read, so its scratch stylesheet cannot be moved out of the installed package.",
-      );
-    }
-    let moved = 0;
-    const patterns = (options['patterns'] as unknown[]).map((pattern) => {
-      if (!isRecord(pattern) || typeof pattern['from'] !== 'string') return pattern;
-      if (path.dirname(pattern['from']) !== scratchDir) return pattern;
-      const target = path.join(genDir, path.basename(pattern['from']));
-      writeFileSync(target, readFileSync(pattern['from']));
-      moved += 1;
-      return { ...pattern, from: target };
-    });
-    if (moved !== 1) {
-      throw new Error(
-        `The app shell's build configuration has changed: expected one stylesheet copied from ${scratchDir}, found ${String(moved)}.`,
-      );
-    }
-    const Copy = rspack.CopyRspackPlugin as unknown as new (options: unknown) => Plugin;
-    config.plugins[index] = new Copy({ ...options, patterns });
-    return config;
-  } finally {
-    if (existsSync(scratchDir)) {
-      for (const file of readdirSync(scratchDir)) {
-        const full = path.join(scratchDir, file);
-        const original = before.get(file);
-        if (original === undefined) rmSync(full, { force: true, recursive: true });
-        else if (!readFileSync(full).equals(original)) writeFileSync(full, original);
-      }
-      if (!dirExisted) rmdirSync(scratchDir);
-    }
-  }
-}
-
-/**
- * The app shell stamps its build with the day it was built (`process.env.BUILD_VERSION`,
- * "<version>-<yyyymmdd>"), so the same site built on two days gives two different files. The
- * framework only uses the value to tell a local build ("local") from any other. It is set to
- * "<app shell version>-o4" so a build depends on its inputs only.
- */
-function fixBuildVersion(rspack: RspackApi, config: RspackConfig, shellVersion: string): void {
-  const index = config.plugins.findIndex(
-    (plugin) =>
-      plugin instanceof rspack.DefinePlugin &&
-      isRecord(plugin._args?.[0]) &&
-      'process.env.BUILD_VERSION' in plugin._args[0],
-  );
-  const define = config.plugins[index];
-  const values = define ? define._args?.[0] : undefined;
-  if (!isRecord(values)) {
-    throw new Error(
-      "The app shell's build configuration has changed: process.env.BUILD_VERSION is no longer set where expected.",
-    );
-  }
-  const Define = rspack.DefinePlugin as unknown as new (values: unknown) => Plugin;
-  config.plugins[index] = new Define({
-    ...values,
-    'process.env.BUILD_VERSION': JSON.stringify(`${shellVersion}-o4`),
-  });
-}
-
-/**
- * What both builds share: each module's and listed library's own loader rules for its own
+ * What a build does for each module: each module's and listed library's own loader rules for its own
  * files, and the strictness a one-build site needs. Changes `config` in place.
  */
 export function applyModuleRules(
@@ -405,115 +243,9 @@ export function applyModuleRules(
   );
 }
 
-export interface ComposeOptions {
-  site: Site;
-  rspack: RspackApi;
-  outDir: string;
-  genDir: string;
-  entryFile: string;
-  registry: Record<string, unknown>;
-  configUrls: string[];
-  /** Imports to be taken from another file: an exact name and the file (see standins.ts). */
-  aliases?: Record<string, string>;
-}
-
 export interface Composed {
   config: RspackConfig;
   adjustments: Adjustment[];
-}
-
-function isConfig(value: unknown): value is RspackConfig {
-  return (
-    isRecord(value) &&
-    isRecord(value['output']) &&
-    isRecord(value['module']) &&
-    Array.isArray(value['module']['rules']) &&
-    isRecord(value['optimization']) &&
-    isRecord(value['resolve']) &&
-    Array.isArray(value['plugins'])
-  );
-}
-
-export function composeConfig(options: ComposeOptions): Composed {
-  const { site, rspack, outDir, genDir } = options;
-  const shell = appShell(site);
-  const adjustments: Adjustment[] = [];
-  const adjust = (what: string, why: string): void => {
-    adjustments.push({ what, why });
-  };
-
-  // 1. The variables the shell's configuration reads when it is loaded.
-  for (const key of Object.keys(process.env)) {
-    if (key.startsWith('OMRS_')) Reflect.deleteProperty(process.env, key);
-  }
-  Object.assign(process.env, shellEnvironment(options.registry, options.configUrls));
-
-  // 2. The shell's own configuration.
-  const shellConfigFile = path.join(shell.dir, 'rspack.config.js');
-  const require = siteRequire(site);
-  forget(require, (file) => file === shellConfigFile);
-  const config = runShellConfig(rspack, shell.dir, genDir, () => {
-    const factory: unknown = require(shellConfigFile);
-    if (typeof factory !== 'function')
-      throw new Error(`${shellConfigFile} does not export a function`);
-    const made: unknown = (factory as (env: object, argv: object) => unknown)(
-      {},
-      { mode: 'production' },
-    );
-    if (!isConfig(made))
-      throw new Error(`${shellConfigFile} did not return an Rspack configuration`);
-    return made;
-  });
-  adjust(
-    `the app shell's scratch stylesheet is read from ${genDir}, and ${path.join(shell.dir, '.tmp')} is put back as npm installed it`,
-    'the shell configuration writes the stylesheet into its own installed package, which must stay as npm installed it',
-  );
-
-  // 3. Entry, output and the folder ids are named from.
-  config.context = site.dir;
-  config.entry = options.entryFile;
-  config.output.path = outDir;
-  adjust(
-    'entry: the generated entry file, which defines one loader global per module and then imports the unmodified shell entry',
-    'joins the modules at build time instead of in the browser',
-  );
-  fixBuildVersion(rspack, config, shell.version);
-  adjust(
-    `process.env.BUILD_VERSION is "${shell.version}-o4" instead of "${shell.version}-<build date>"`,
-    'the same inputs must give byte-identical files on any day',
-  );
-
-  // single-spa and single-spa-react are taken from O4's own packages.
-  const aliases = options.aliases ?? {};
-  if (Object.keys(aliases).length > 0) {
-    config.resolve.alias = { ...config.resolve.alias, ...aliases };
-    adjust(
-      `imports of ${Object.keys(aliases)
-        .filter((name) => name.startsWith('single-spa'))
-        .map((name) => name.replace(/\$$/, ''))
-        .join(', ')} are taken from O4's own packages`,
-      'the built site holds no code from the packages single-spa and single-spa-react (specs/no-single-spa-stage-1.md)',
-    );
-    // single-spa is on the app shell's list of libraries shared between separately built parts.
-    // Here nothing is built separately, and a shared library's names are not known to the
-    // bundler, so a module that imports a name O4 does not supply would not be caught. It is
-    // taken off the list: its one copy is the stand-in, joined at build time like the rest.
-    for (const plugin of config.plugins) {
-      const options: unknown = plugin ? plugin._options : undefined;
-      const shared: unknown = isRecord(options) ? options['shared'] : undefined;
-      if (isRecord(shared) && 'single-spa' in shared) {
-        Reflect.deleteProperty(shared, 'single-spa');
-        adjust(
-          'single-spa is not on the list of libraries Module Federation shares',
-          "the stand-in is part of the one build, and the bundler can only check a module's imports of it (a name O4 does not supply fails the build) when it is not a shared library",
-        );
-      }
-    }
-  }
-
-  applyModuleRules(site, config, genDir, adjust);
-
-  return { config, adjustments };
 }
 
 export type { SiteModule };

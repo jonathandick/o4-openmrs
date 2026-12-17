@@ -1,19 +1,7 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { nameLoaders, ownFiles, shellEnvironment } from './config.ts';
+import { nameLoaders, ownFiles } from './config.ts';
 import { configMessage, describeConfigProblems, namespaceOf } from './check-config.ts';
-
-describe('shellEnvironment', () => {
-  it('writes the routes registry so no string can close the script element', () => {
-    const env = shellEnvironment({ a: { x: '</script><script>' } }, ['/c1.json', '/c2.json']);
-    expect(env['OMRS_ROUTES']).not.toContain('<');
-    expect(JSON.parse(env['OMRS_ROUTES'] ?? '')).toEqual({
-      routes: { a: { x: '</script><script>' } },
-    });
-    expect(env['OMRS_ESM_IMPORTMAP']).toBe('{"imports":{}}');
-    expect(env['OMRS_CONFIG_URLS']).toBe('/c1.json;/c2.json');
-  });
-});
 
 describe('ownFiles', () => {
   const dir = ['', 's', 'node_modules', '@openmrs', 'esm-login-app'].join(path.sep);

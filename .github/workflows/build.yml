@@ -1,0 +1,33 @@
+# The public copy's only check: it installs, its unit tests pass, and the full reference site
+# builds, from a clean checkout. Published into the snapshot as .github/workflows/build.yml by
+# scripts/publish-snapshot.sh. The project's own checks (browser scenarios, planted faults, the
+# Docker backend) run in the private working repository and are not part of this copy.
+name: build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Unit tests
+        run: npx vitest run packages
+      - name: Install the reference site's modules
+        run: npm run site-full:install
+      - name: Build the reference site (46 modules)
+        run: npm run site-full:build

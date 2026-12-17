@@ -37,7 +37,7 @@ Some comments in the code name specification files that are not in this snapshot
 
 ## See it on your own computer
 
-You need Docker Desktop (running) and git. Node is not needed to build or serve it: the site is built inside Docker. The first `up` downloads about 1 GB (the backend) and builds the site, so it takes longer than later ones.
+You need Docker Desktop (running) and git. No registry login is needed: the backend images are public. Node is not needed to build or serve it: the site is built inside Docker. The first `up` downloads about 1 GB (the backend) and builds the site, so it takes longer than later ones.
 
 ```bash
 git clone https://github.com/jonathandick/o4-openmrs.git

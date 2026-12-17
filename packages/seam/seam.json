@@ -1,0 +1,18 @@
+{
+  "madeFor": { "package": "@openmrs/esm-framework", "version": "11.0.0" },
+  "doorAnswers": [
+    "getAsyncExtensionLifecycle",
+    "getAsyncLifecycle",
+    "getLifecycle",
+    "getSyncLifecycle"
+  ],
+  "replacedFiles": [
+    {
+      "package": "@openmrs/esm-extensions",
+      "version": "11.0.0",
+      "file": "dist/render.js",
+      "sha256": "7bd0a7b0bb3fb5cf023a06e62644fdf3bf933ed2632091cd862ee95cc186e305",
+      "with": "./render"
+    }
+  ]
+}

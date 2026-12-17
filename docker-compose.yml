@@ -1,0 +1,43 @@
+# O4 on your own computer, beside standard O3 (specs/local-view.md).
+# Start it with `scripts/local.sh up`, which also builds O4 and waits until it is ready.
+#
+#   http://localhost:8040/openmrs/spa   O4, the site in sites/reference-48
+#   http://localhost:8030/openmrs/spa   standard O3, release 3.8.0 as OpenMRS ships it
+#   http://localhost:8040/o4-version    which O4 build is running
+#
+# Log in as admin / Admin123. Both apps use the same backend and the same synthetic data.
+# Every port answers on this computer only (127.0.0.1), because the login is a well-known
+# demo password. Every image is pinned by digest (specs/prefilled-test-backend.md).
+#
+# The project name matches the backend-only file (openmrs/docker-compose.yml, used by the
+# checks and the cloud session hook) so both share one backend and one database.
+# OPENMRS_COMPOSE_FILE names another backend file, as it does for the harness scripts.
+name: openmrs
+
+include:
+  - ${OPENMRS_COMPOSE_FILE:-openmrs/docker-compose.yml}
+
+services:
+  # Standard O3: OpenMRS's own published frontend and the gateway in front of it.
+  frontend:
+    image: openmrs/openmrs-reference-application-3-frontend:3.8.0@sha256:248bf9bb307b737f04bb78ee0ef5d0a51e5e3c621a3064c7a88ff8c37b898aeb
+    restart: unless-stopped
+    depends_on: [backend]
+    environment:
+      SPA_PATH: /openmrs/spa
+      API_URL: /openmrs
+      SPA_CONFIG_URLS: /openmrs/spa/config-core_demo.json
+      SPA_DEFAULT_LOCALE: ''
+
+  gateway:
+    image: openmrs/openmrs-reference-application-3-gateway:3.8.0@sha256:d3d74a4ac174c9c1af03126ab947dbeeb71773e68bb0140231b6e4a43952673d
+    restart: unless-stopped
+    depends_on: [frontend, backend]
+    ports: ['127.0.0.1:8030:80']
+
+  # O4: the site built by the root Dockerfile, served by nginx (deploy/nginx.conf).
+  o4:
+    build: .
+    restart: unless-stopped
+    depends_on: [backend]
+    ports: ['127.0.0.1:8040:80']

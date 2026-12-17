@@ -1,0 +1,7 @@
+{
+  "uuid": "5372abbc-0515-33e2-bee3-8d61f24cdea5",
+  "name": "F10-Feeding",
+  "version": "1.0",
+  "published": true,
+  "description": "Synthetic form for the test backend. The patient chart's nutrition module (@madiro/esm-nutrition-app) asks for a form with this id; the pre-filled backend's data does not hold it. It is form metadata only: no patient, no person."
+}

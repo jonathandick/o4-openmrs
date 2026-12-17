@@ -1,0 +1,13 @@
+{
+  "name": "@o4/clinical",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure clinical logic: units, ranges, ages, dates.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "dayjs": "1.11.23"
+  }
+}

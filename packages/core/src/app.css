@@ -1,0 +1,208 @@
+/* O3's look: Carbon with the OpenMRS teal brand, grey page background, white cards.
+   Colours taken from O3's own stylesheet (esm-styleguide) on the running reference app. */
+:root {
+  --o4-brand-01: #005d5d;
+  --o4-brand-02: #004144;
+  --o4-brand-03: #007d79;
+  --o4-page: #f4f4f4;
+  --o4-card-border: #e0e0e0;
+
+  --cds-button-primary: var(--o4-brand-03);
+  --cds-button-primary-hover: var(--o4-brand-01);
+  --cds-button-primary-active: var(--o4-brand-02);
+  --cds-focus: var(--o4-brand-03);
+}
+
+body {
+  background: var(--o4-page);
+}
+
+/* Header */
+.o4-header.cds--header {
+  background: var(--o4-brand-01);
+  border-bottom: none;
+}
+.o4-header .cds--header__name,
+.o4-header .cds--header__name:hover {
+  color: #fff;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.o4-header-user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding-left: 1rem;
+  color: #fff;
+}
+.o4-header-user .cds--btn {
+  color: #fff;
+}
+.o4-header-user .cds--btn:hover {
+  background: var(--o4-brand-02);
+  color: #fff;
+}
+
+.o4-main {
+  padding: 4.5rem 1rem 2rem;
+  max-width: 64rem;
+  margin: 0 auto;
+}
+.o4-stack > * + * {
+  margin-top: 1rem;
+}
+
+/* Login: centred white card, as in O3 */
+.o4-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.o4-card {
+  background: #fff;
+  border: 1px solid var(--o4-card-border);
+  border-radius: 8px;
+}
+.o4-login-card {
+  width: 100%;
+  max-width: 23rem;
+  padding: 2.5rem;
+}
+.o4-wordmark {
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 600;
+  color: var(--o4-brand-01);
+  margin-bottom: 1.5rem;
+}
+.o4-login-card .cds--btn {
+  width: 100%;
+  max-width: none;
+}
+
+/* Search */
+.o4-search-form {
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+.o4-search-form > :first-child {
+  flex: 1;
+}
+.o4-search-form .cds--text-input {
+  background: #fff;
+}
+.o4-results-heading {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.o4-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+}
+.o4-results > li + li {
+  border-top: 1px solid var(--o4-card-border);
+}
+
+/* Patient banner, as in O3's search results and chart header */
+.o4-banner {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+  background: #fff;
+}
+.o4-avatar {
+  flex: none;
+  width: 3.5rem;
+  height: 3.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--o4-brand-03);
+  color: #fff;
+  font-size: 1.5rem;
+}
+.o4-banner-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+.o4-banner-name .o4-name {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #161616;
+}
+.o4-banner-name a.o4-name {
+  text-decoration: none;
+}
+.o4-banner-name a.o4-name:hover {
+  text-decoration: underline;
+}
+.o4-sex {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #525252;
+}
+.o4-demographics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  row-gap: 0.25rem;
+  margin-top: 0.25rem;
+  color: #525252;
+}
+.o4-sep::before {
+  content: '·';
+  padding: 0 0.5rem;
+}
+.o4-id-tag {
+  display: inline-block;
+  background: #e0e0e0;
+  border-radius: 1rem;
+  padding: 0.125rem 0.625rem;
+  color: #161616;
+}
+.o4-id-tag strong {
+  font-weight: 600;
+}
+
+/* Summary details */
+.o4-section {
+  padding: 1rem;
+}
+.o4-section h2 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+.o4-details {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+.o4-details dt {
+  color: #525252;
+}
+.o4-details dd {
+  margin: 0;
+}
+.o4-identifiers {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  .o4-header-user .o4-user-name {
+    display: none;
+  }
+}

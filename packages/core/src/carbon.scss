@@ -1,0 +1,5 @@
+// Carbon styles compiled here (not the prebuilt CSS) so the IBM Plex fonts are bundled with
+// the app instead of being fetched from IBM's CDN at runtime.
+@use '@carbon/react' with (
+  $font-path: '@ibm/plex'
+);

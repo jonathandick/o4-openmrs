@@ -1,0 +1,1065 @@
+{
+  "packageLockSha256": "321343d743fe09bc4735a95e3b3fc4a0a8d1a25cadcba0160e54cba0ef4ab01a",
+  "packages": [
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.10",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.10",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.10",
+      "under": "i18next@25.5.3 (the app shell)"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.10",
+      "under": "react-error-boundary@4.0.13 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.10",
+      "under": "react-i18next@16.0.0 (the app shell)"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.10",
+      "under": "react-waypoint@10.3.0 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "@babel/runtime",
+      "version": "7.29.10",
+      "under": "yup@0.29.3 (@openmrs/esm-patient-registration-app)"
+    },
+    {
+      "name": "@carbon/charts",
+      "version": "1.27.18",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/colors",
+      "version": "11.60.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@carbon/colors",
+      "version": "11.60.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@carbon/colors",
+      "version": "11.60.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/colors",
+      "version": "11.60.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/feature-flags",
+      "version": "1.10.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/feature-flags",
+      "version": "1.10.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/grid",
+      "version": "11.64.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/grid",
+      "version": "11.64.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/icon-helpers",
+      "version": "10.84.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@carbon/icon-helpers",
+      "version": "10.84.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/icon-helpers",
+      "version": "10.84.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/icons-react",
+      "version": "11.90.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@carbon/icons-react",
+      "version": "11.90.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/icons-react",
+      "version": "11.90.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/layout",
+      "version": "11.61.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/layout",
+      "version": "11.61.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/motion",
+      "version": "11.54.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/motion",
+      "version": "11.54.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/styles",
+      "version": "1.117.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/styles",
+      "version": "1.117.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/themes",
+      "version": "11.83.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/themes",
+      "version": "11.83.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@carbon/type",
+      "version": "11.69.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@carbon/type",
+      "version": "11.69.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/core",
+      "version": "1.8.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/core",
+      "version": "1.8.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/dom",
+      "version": "1.8.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/dom",
+      "version": "1.8.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/react",
+      "version": "0.27.20",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/react",
+      "version": "0.27.20",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/react-dom",
+      "version": "2.1.9",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/react-dom",
+      "version": "2.1.9",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/utils",
+      "version": "0.2.12",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@floating-ui/utils",
+      "version": "0.2.12",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@formatjs/ecma402-abstract",
+      "version": "2.3.6",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@formatjs/intl-durationformat",
+      "version": "0.7.6",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@formatjs/intl-localematcher",
+      "version": "0.6.2",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex",
+      "version": "6.4.1",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex",
+      "version": "6.4.1",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex-mono",
+      "version": "2.5.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex-mono",
+      "version": "2.5.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex-sans-hebrew",
+      "version": "1.1.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex-sans-hebrew",
+      "version": "1.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex-sans-thai",
+      "version": "1.1.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex-sans-thai",
+      "version": "1.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex-serif",
+      "version": "2.0.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@ibm/plex-serif",
+      "version": "2.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@ibm/telemetry-js",
+      "version": "1.12.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@ibm/telemetry-js",
+      "version": "1.12.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@ibm/telemetry-js",
+      "version": "1.12.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@ibm/telemetry-js",
+      "version": "1.12.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@internationalized/date",
+      "version": "3.12.4",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@internationalized/number",
+      "version": "3.6.9",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@internationalized/number",
+      "version": "3.6.9",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@internationalized/string",
+      "version": "3.2.10",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@jsep-plugin/arrow",
+      "version": "1.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@jsep-plugin/new",
+      "version": "1.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@jsep-plugin/numbers",
+      "version": "1.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@jsep-plugin/regex",
+      "version": "1.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@jsep-plugin/template",
+      "version": "1.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@jsep-plugin/ternary",
+      "version": "1.2.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-api",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-config",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-context",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-dynamic-loading",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-emr-api",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-error-handling",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-expression-evaluator",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-extensions",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-feature-flags",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-globals",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-navigation",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-react-utils",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-routes",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-state",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-styleguide",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-translations",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@openmrs/esm-utils",
+      "version": "11.0.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@react-aria/utils",
+      "version": "3.34.1",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@react-types/shared",
+      "version": "3.37.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@swc/helpers",
+      "version": "0.5.23",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "@swc/helpers",
+      "version": "0.5.23",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@types/d3-array",
+      "version": "3.2.2",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@types/d3-array",
+      "version": "3.2.2",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@types/d3-array",
+      "version": "3.2.2",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@types/d3-dispatch",
+      "version": "3.0.7",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@types/d3-dispatch",
+      "version": "3.0.7",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@types/d3-dispatch",
+      "version": "3.0.7",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@types/d3-geo",
+      "version": "3.1.1",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@types/d3-geo",
+      "version": "3.1.1",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@types/d3-geo",
+      "version": "3.1.1",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@types/d3-random",
+      "version": "3.0.4",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@types/d3-random",
+      "version": "3.0.4",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@types/d3-random",
+      "version": "3.0.4",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@types/d3-selection",
+      "version": "3.0.12",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@types/d3-selection",
+      "version": "3.0.12",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@types/d3-selection",
+      "version": "3.0.12",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@types/d3-shape",
+      "version": "3.2.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@types/d3-shape",
+      "version": "3.2.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@types/d3-shape",
+      "version": "3.2.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@types/d3-zoom",
+      "version": "3.0.9",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "@types/d3-zoom",
+      "version": "3.0.9",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "@types/d3-zoom",
+      "version": "3.0.9",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "@types/debug",
+      "version": "4.1.13",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "@types/hast",
+      "version": "3.0.5",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "@types/hoist-non-react-statics",
+      "version": "3.3.7",
+      "under": "formik@2.4.6 (@openmrs/esm-patient-registration-app)"
+    },
+    {
+      "name": "@types/ms",
+      "version": "2.1.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "@types/unist",
+      "version": "2.0.11",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "@ungap/structured-clone",
+      "version": "1.4.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "any-date-parser",
+      "version": "2.2.4",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "aria-hidden",
+      "version": "1.2.6",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "copy-to-clipboard",
+      "version": "3.3.3",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "copy-to-clipboard",
+      "version": "3.3.3",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-array",
+      "version": "3.2.4",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-array",
+      "version": "3.2.4",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-array",
+      "version": "3.2.4",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-cloud",
+      "version": "1.2.9",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-cloud",
+      "version": "1.2.9",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-cloud",
+      "version": "1.2.9",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-contour",
+      "version": "4.0.2",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-contour",
+      "version": "4.0.2",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-contour",
+      "version": "4.0.2",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-delaunay",
+      "version": "6.0.4",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-delaunay",
+      "version": "6.0.4",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-delaunay",
+      "version": "6.0.4",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-format",
+      "version": "3.1.2",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-format",
+      "version": "3.1.2",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-format",
+      "version": "3.1.2",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-geo",
+      "version": "3.1.1",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-geo",
+      "version": "3.1.1",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-geo",
+      "version": "3.1.1",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-path",
+      "version": "3.1.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-path",
+      "version": "3.1.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-path",
+      "version": "3.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-scale-chromatic",
+      "version": "3.1.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-scale-chromatic",
+      "version": "3.1.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-scale-chromatic",
+      "version": "3.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-shape",
+      "version": "3.2.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-shape",
+      "version": "3.2.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-shape",
+      "version": "3.2.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "d3-time",
+      "version": "3.1.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "d3-time",
+      "version": "3.1.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "d3-time",
+      "version": "3.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "date-fns",
+      "version": "4.4.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "date-fns",
+      "version": "4.4.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "date-fns",
+      "version": "4.4.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "decode-named-character-reference",
+      "version": "1.3.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "delaunator",
+      "version": "5.1.0",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "delaunator",
+      "version": "5.1.0",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "delaunator",
+      "version": "5.1.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "dompurify",
+      "version": "3.4.17",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "dompurify",
+      "version": "3.4.17",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "dompurify",
+      "version": "3.4.17",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "es-toolkit",
+      "version": "1.52.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "es-toolkit",
+      "version": "1.52.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "hast-util-to-jsx-runtime",
+      "version": "2.3.6",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "html-parse-stringify",
+      "version": "3.1.0",
+      "under": "react-i18next@16.0.0 (the app shell)"
+    },
+    {
+      "name": "inline-style-parser",
+      "version": "0.2.7",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "is-arrayish",
+      "version": "0.3.4",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "is-arrayish",
+      "version": "0.3.4",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "jsep",
+      "version": "1.6.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "lodash-es",
+      "version": "4.17.21",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "lodash-es",
+      "version": "4.18.1",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "luxon",
+      "version": "3.7.2",
+      "under": "@datasert/cronjs-matcher@1.4.0 (@openmrs/esm-reports-app)"
+    },
+    {
+      "name": "mdast-util-from-markdown",
+      "version": "2.1.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "mdast-util-mdx-jsx",
+      "version": "3.2.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "mdast-util-to-markdown",
+      "version": "2.2.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "micromark",
+      "version": "4.0.3",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "micromark-core-commonmark",
+      "version": "2.0.4",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "micromark-factory-space",
+      "version": "2.1.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "micromark-util-edit-map",
+      "version": "1.0.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "micromark-util-subtokenize",
+      "version": "2.1.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "micromark-util-types",
+      "version": "2.0.3",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "parse-entities",
+      "version": "4.0.2",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "path-to-regexp",
+      "version": "8.4.2",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "property-information",
+      "version": "7.2.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "react-aria",
+      "version": "3.53.1",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "react-aria-components",
+      "version": "1.22.1",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "react-is",
+      "version": "18.3.1",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "react-is",
+      "version": "18.3.1",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "react-is",
+      "version": "18.3.1",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "react-is",
+      "version": "18.3.1",
+      "under": "formik@2.4.6 (@openmrs/esm-patient-registration-app)"
+    },
+    {
+      "name": "react-is",
+      "version": "18.3.1",
+      "under": "react-ace@14.0.1 (@openmrs/esm-implementer-tools-app)"
+    },
+    {
+      "name": "react-is",
+      "version": "18.3.1",
+      "under": "react-joyride@2.8.2 (@openmrs/esm-user-onboarding-app)"
+    },
+    {
+      "name": "react-is",
+      "version": "18.3.1",
+      "under": "react-waypoint@10.3.0 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "react-stately",
+      "version": "3.51.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "remark-rehype",
+      "version": "11.1.2",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "robust-predicates",
+      "version": "3.0.3",
+      "under": "@carbon/charts-react@1.27.18 (@openmrs/esm-generic-patient-widgets-app, @openmrs/esm-patient-growth-chart-app, @openmrs/esm-patient-tests-app, @openmrs/esm-patient-vitals-app)"
+    },
+    {
+      "name": "robust-predicates",
+      "version": "3.0.3",
+      "under": "@carbon/charts@1.27.18 (@openmrs/esm-patient-growth-chart-app)"
+    },
+    {
+      "name": "robust-predicates",
+      "version": "3.0.3",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "simple-swizzle",
+      "version": "0.2.4",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "simple-swizzle",
+      "version": "0.2.4",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "style-to-js",
+      "version": "1.1.21",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "style-to-object",
+      "version": "1.0.14",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "synchronous-promise",
+      "version": "2.0.18",
+      "under": "yup@0.29.3 (@openmrs/esm-patient-registration-app)"
+    },
+    {
+      "name": "tabbable",
+      "version": "6.5.0",
+      "under": "@carbon/react@1.92.1 (the app shell)"
+    },
+    {
+      "name": "tabbable",
+      "version": "6.5.0",
+      "under": "@openmrs/esm-framework@11.0.0 (the app shell)"
+    },
+    {
+      "name": "tree-changes",
+      "version": "0.11.3",
+      "under": "react-joyride@2.8.2 (@openmrs/esm-user-onboarding-app)"
+    },
+    {
+      "name": "trough",
+      "version": "2.2.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "type-fest",
+      "version": "4.41.0",
+      "under": "react-joyride@2.8.2 (@openmrs/esm-user-onboarding-app)"
+    },
+    {
+      "name": "unist-util-is",
+      "version": "6.0.1",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "unist-util-visit",
+      "version": "5.1.0",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "unist-util-visit-parents",
+      "version": "6.0.2",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    },
+    {
+      "name": "vfile-message",
+      "version": "4.0.3",
+      "under": "react-markdown@9.0.1 (@openmrs/esm-form-engine-lib)"
+    }
+  ]
+}

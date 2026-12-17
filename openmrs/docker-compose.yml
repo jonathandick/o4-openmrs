@@ -1,0 +1,39 @@
+# The test backend: the pre-filled pair (specs/prefilled-test-backend.md). OpenMRS release
+# 3.8.0 and MariaDB with the slow first start already done and saved, so it is ready about
+# a minute after `up`. Each image is named by its digest, the exact fingerprint of what
+# .github/workflows/backend-images.yml published. harness/backend-images/manifest.json
+# records what the pair holds, and `npm run check:pins` fails if the two disagree.
+#
+# The pair is public (since 4 Dec 2026), so any computer can download it with no login.
+# A machine that cannot reach GitHub's container registry uses
+# docker-compose.from-empty.yml instead.
+#
+# The two volumes start as copies of the data saved in the images. `docker compose down`
+# and `up` keep what was saved since; harness/reset.sh goes back to the images' contents.
+# If this machine ran an earlier backend, run harness/reset.sh once to get the pair's data.
+services:
+  backend:
+    image: ghcr.io/jonathandick/o4-prefilled-backend@sha256:672b50b28655f591e95eb1d87cf38c090fd1568b9dff7c898c274a1a3f1f805f
+    depends_on: [db]
+    environment:
+      OMRS_CONFIG_MODULE_WEB_ADMIN: 'true'
+      OMRS_CONFIG_AUTO_UPDATE_DATABASE: 'true'
+      OMRS_CONFIG_CREATE_TABLES: 'true'
+      OMRS_CONFIG_CONNECTION_SERVER: db
+      OMRS_CONFIG_CONNECTION_DATABASE: openmrs
+      OMRS_CONFIG_CONNECTION_USERNAME: openmrs
+      OMRS_CONFIG_CONNECTION_PASSWORD: openmrs
+    ports: ['127.0.0.1:8080:8080']
+    volumes: [openmrs-data:/openmrs/data]
+  db:
+    image: ghcr.io/jonathandick/o4-prefilled-db@sha256:a4480378f35cde5901ae4ece980d55bc89c6485f75b61d642f7d3ff07a5ea4e0
+    command: 'mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci'
+    environment:
+      MYSQL_DATABASE: openmrs
+      MYSQL_USER: openmrs
+      MYSQL_PASSWORD: openmrs
+      MYSQL_ROOT_PASSWORD: openmrs
+    volumes: [db-data:/var/lib/mysql]
+volumes:
+  openmrs-data:
+  db-data:

@@ -1,0 +1,942 @@
+{
+  "pageTitle": "O4 · OpenMRS",
+  "modules": {
+    "@openmrs/esm-active-visits-app": "12.1.1",
+    "@openmrs/esm-appointments-app": "12.1.1",
+    "@openmrs/esm-bed-management-app": "12.1.1",
+    "@openmrs/esm-billing-app": "1.5.0",
+    "@openmrs/esm-devtools-app": "11.0.0",
+    "@openmrs/esm-dispensing-app": "1.11.2",
+    "@openmrs/esm-fast-data-entry-app": "1.6.0",
+    "@openmrs/esm-form-engine-app": "13.0.1",
+    "@openmrs/esm-generic-patient-widgets-app": "13.0.1",
+    "@openmrs/esm-help-menu-app": "11.0.0",
+    "@openmrs/esm-home-app": "12.1.1",
+    "@openmrs/esm-implementer-tools-app": "11.0.0",
+    "@openmrs/esm-laboratory-app": "1.6.0",
+    "@openmrs/esm-login-app": "11.0.0",
+    "@openmrs/esm-metadataexport-app": "4.6.1",
+    "@openmrs/esm-openconceptlab-app": "4.6.1",
+    "@openmrs/esm-patient-allergies-app": "13.0.1",
+    "@openmrs/esm-patient-attachments-app": "13.0.1",
+    "@openmrs/esm-patient-banner-app": "13.0.1",
+    "@openmrs/esm-patient-chart-app": "13.0.1",
+    "@openmrs/esm-patient-conditions-app": "13.0.1",
+    "@openmrs/esm-patient-documents-admin-app": "4.6.1",
+    "@openmrs/esm-patient-flags-app": "13.0.1",
+    "@openmrs/esm-patient-forms-app": "13.0.1",
+    "@openmrs/esm-patient-growth-chart-app": "13.0.1",
+    "@openmrs/esm-patient-immunizations-app": "13.0.1",
+    "@openmrs/esm-patient-label-printing-app": "13.0.1",
+    "@openmrs/esm-patient-list-management-app": "12.1.1",
+    "@openmrs/esm-patient-lists-app": "13.0.1",
+    "@openmrs/esm-patient-medications-app": "13.0.1",
+    "@openmrs/esm-patient-notes-app": "13.0.1",
+    "@openmrs/esm-patient-orders-app": "13.0.1",
+    "@openmrs/esm-patient-programs-app": "13.0.1",
+    "@openmrs/esm-patient-registration-app": "12.1.1",
+    "@openmrs/esm-patient-search-app": "12.1.1",
+    "@openmrs/esm-patient-task-list-app": "13.0.1",
+    "@openmrs/esm-patient-tests-app": "13.0.1",
+    "@openmrs/esm-patient-vitals-app": "13.0.1",
+    "@openmrs/esm-patient-procedures-app": "13.0.1",
+    "@openmrs/esm-primary-navigation-app": "11.0.0",
+    "@openmrs/esm-reports-app": "4.6.1",
+    "@openmrs/esm-service-queues-app": "12.1.1",
+    "@openmrs/esm-stock-management-app": "3.3.1",
+    "@openmrs/esm-system-admin-app": "4.6.1",
+    "@openmrs/esm-user-onboarding-app": "4.1.1",
+    "@openmrs/esm-ward-app": "12.1.1"
+  },
+  "excluded": {
+    "@openmrs/esm-cohort-builder-app": {
+      "version": "4.0.7",
+      "reason": "Published without the files its own source needs: the package holds only dist/ (the prebuilt bundle O3 downloads) and src/. Its src/index.ts loads translations from a ../translations folder that is not in the package, and no build settings (rspack.config.js, tsconfig.json) are published. It cannot be compiled from its published source without adding files to it, and O3's packages are read-only. Standard O3 does not notice, because it uses the prebuilt dist/.",
+      "error": "Module not found: Can't resolve '../translations' in 'node_modules/@openmrs/esm-cohort-builder-app/src' (src/index.ts line 15: export const importTranslation = require.context('../translations', false, /.json$/, 'lazy');). It also imports dayjs without declaring it."
+    },
+    "@openmrs/esm-form-builder-app": {
+      "version": "3.6.0",
+      "reason": "Published without the files its own source needs: the package holds only dist/ and src/. Its source uses short import names (@hooks/..., @resources/..., @constants) that are defined in its own rspack.config.js, and that file is not published. The ../translations folder is not published either. It cannot be compiled from its published source without adding files to it, and O3's packages are read-only. Standard O3 does not notice, because it uses the prebuilt dist/.",
+      "error": "36 build errors. 28 of the kind: Module not found: Can't resolve '@hooks/useForm' in 'node_modules/@openmrs/esm-form-builder-app/src/components/action-buttons' (also @resources/forms.resource, @resources/form-validator.resource, @resources/concept.resource, @constants and 12 other @hooks names). 7 of the kind: Can't resolve '@dnd-kit/core' (also @dnd-kit/sortable, @dnd-kit/utilities: listed only as development dependencies). 1: Can't resolve '../translations' in src (src/index.ts line 8). It also imports ace-builds, classnames, react-error-boundary and react-router-dom without declaring them."
+    }
+  },
+  "libraries": {
+    "@openmrs/esm-patient-common-lib": {
+      "reason": "Not a module, but published as TypeScript and Sass source (its main file is src/index.ts) and imported by the patient chart and about twenty other modules of this site. In O3 each of those compiles it with O3's module rules (CSS modules for its Sass), so it is compiled with them here, once."
+    },
+    "@openmrs/esm-form-engine-lib": {
+      "reason": "Not a module, but its published files import .scss files and use them as CSS modules (`import styles from './x.scss'`). Imported by the form engine module, which in O3 compiles it with O3's module rules."
+    }
+  },
+  "undeclaredDependencies": {
+    "@openmrs/esm-login-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. Rule 2 (not shared by the app shell): openmrs-esm-core at v11.0.0 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-home-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. Rule 2 (not shared by the app shell): openmrs-esm-patient-management at v12.1.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-search-app": {
+      "uuid": {
+        "version": "8.3.2",
+        "reason": "Imported in src/utils/fhir-mapper.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-management at v12.1.1 had uuid 8.3.2 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-chart-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "fuzzy": {
+        "version": "0.1.3",
+        "reason": "Imported by the mark-patient-deceased form without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had fuzzy 0.1.3 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported by the visit and mark-patient-deceased forms without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported by the visit and mark-patient-deceased forms without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      },
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported by the visit and mark-patient-deceased forms without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-banner-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-common-lib": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-i18next": {
+        "version": "16.0.0",
+        "reason": "A shared library the app shell supplies at this version; this package imports it without declaring it as a peer dependency. Rule 1 (version rule for undeclared libraries): the app shell shares react-i18next with all modules, so the site's one copy, 16.0.0."
+      },
+      "react-router-dom": {
+        "version": "6.30.3",
+        "reason": "A shared library the app shell supplies at this version; this package imports it without declaring it as a peer dependency. Rule 1 (version rule for undeclared libraries): the app shell shares react-router-dom with all modules, so the site's one copy, 6.30.3."
+      },
+      "swr": {
+        "version": "2.5.1",
+        "reason": "A shared library the app shell supplies at this version; this package imports it without declaring it as a peer dependency. Rule 1 (version rule for undeclared libraries): the app shell shares swr with all modules, so the site's one copy, 2.5.1."
+      }
+    },
+    "@openmrs/esm-form-engine-lib": {
+      "lodash": {
+        "version": "4.18.1",
+        "reason": "Its published files import lodash (not lodash-es, which it declares) without declaring it. The form engine library is compiled inside the patient chart repository in O3, whose lockfile at v13.0.1 locks lodash 4.18.1 for the copy it installed (scenario 16 and its clarification 6; before that, 4.17.21 from the library's own repository)."
+      },
+      "semver": {
+        "version": "7.7.3",
+        "reason": "Its published forms loader imports semver without declaring it. The patient chart repository (v13.0.1), where O3 compiles the form engine library, locks four versions of semver (5.7.2, 6.3.1, 7.7.2, 7.7.3) and none is the library's own; as clarification 6 of the spec says, the version is the one that lockfile gives to the most packages that ask for it: 7.7.3 (27 of 39)."
+      }
+    },
+    "@openmrs/esm-appointments-app": {
+      "@openmrs/esm-utils": {
+        "version": "11.0.0",
+        "reason": "Imported in src/calendar/calendar-utils.ts without being declared. A part of the framework, imported directly and not through @openmrs/esm-framework. The version is the framework's own in this site (11.0.0). Its repository's copy is the prerelease of the next framework version, which is not a release."
+      },
+      "dayjs": {
+        "version": "1.11.13",
+        "reason": "Imported in src/appointments/scheduled/scheduled-appointments.component.tsx, src/calendar/appointments-calendar-view.component.tsx without being declared. Rule 1 (version rule for undeclared libraries): the app shell shares dayjs with all modules, so the site's one copy, 1.11.13."
+      }
+    },
+    "@openmrs/esm-billing-app": {
+      "dayjs": {
+        "version": "1.11.13",
+        "reason": "Imported in src/billing.resource.ts without being declared. Rule 1 (version rule for undeclared libraries): the app shell shares dayjs with all modules, so the site's one copy, 1.11.13."
+      },
+      "lodash": {
+        "version": "4.17.21",
+        "reason": "Imported in src/invoice/printable-invoice/printable-invoice-header.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-billing-app at v1.5.0 had lodash 4.17.21 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-devtools-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/devtools/devtools.component.tsx, src/devtools/import-map-list/list.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-core at v11.0.0 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-dispensing-app": {
+      "lodash": {
+        "version": "4.17.21",
+        "reason": "Imported in src/utils.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-dispensing at v1.11.2 had lodash 4.17.21 locked for the copy its modules import."
+      },
+      "react-router-dom": {
+        "version": "6.30.3",
+        "reason": "Imported in src/dashboard/dispensing-dashboard-link.component.tsx without being declared. Rule 1 (version rule for undeclared libraries): the app shell shares react-router-dom with all modules, so the site's one copy, 6.30.3."
+      }
+    },
+    "@openmrs/esm-generic-patient-widgets-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/obs-graph/obs-graph.component.tsx, src/obs-table-horizontal/obs-table-horizontal.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-implementer-tools-app": {
+      "ace-builds": {
+        "version": "1.43.3",
+        "reason": "Imported in src/configuration/json-editor/json-editor.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-core at v11.0.0 had ace-builds 1.43.3 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/configuration/json-editor/json-editor.component.tsx, src/ui-editor/ui-editor.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-core at v11.0.0 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-ace": {
+        "version": "14.0.1",
+        "reason": "Imported in src/configuration/json-editor/json-editor.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-core at v11.0.0 had react-ace 14.0.1 locked for the copy its modules import."
+      },
+      "zustand": {
+        "version": "4.5.5",
+        "reason": "Imported in src/configuration/interactive-editor/config-tree.component.tsx, src/configuration/interactive-editor/extension-slots-config-tree.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-core at v11.0.0 had zustand 4.5.5 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-openconceptlab-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/previous-imports/import-overview/import-overview.component.tsx, src/root.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-admin-tools at v4.6.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-allergies-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/allergies/allergies-form/allergy-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/allergies/allergies-form/allergy-form.workspace.tsx, src/allergies/allergies-list.extension.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/allergies/allergies-form/allergy-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/allergies/allergies-form/allergy-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-attachments-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/camera-media-uploader/file-review.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/camera-media-uploader/capture-photo.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/camera-media-uploader/file-review.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/camera-media-uploader/file-review.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-conditions-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/conditions/conditions-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/conditions/conditions-detailed-summary.component.tsx, src/conditions/conditions-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/conditions/conditions-form.workspace.tsx, src/conditions/conditions-widget.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/conditions/conditions-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-flags-app": {
+      "lodash-es": {
+        "version": "4.18.1",
+        "reason": "Imported in src/flags/flags-workspace/flags.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had lodash-es 4.18.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-immunizations-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/immunizations/immunizations-overview.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-lists-app": {
+      "fuzzy": {
+        "version": "0.1.3",
+        "reason": "Imported in src/workspaces/patient-list-details-table.component.tsx, src/workspaces/patient-lists.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had fuzzy 0.1.3 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-medications-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/add-drug-order/drug-order-form.resource.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/add-drug-order/drug-order-form.component.tsx, src/add-drug-order/drug-search/drug-browse-results.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/add-drug-order/drug-order-form.component.tsx, src/add-drug-order/drug-order-form.resource.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "react-to-print": {
+        "version": "2.14.13",
+        "reason": "Imported in src/components/medications-details-table.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-to-print 2.14.13 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/add-drug-order/drug-order-form.resource.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-notes-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/notes/visit-notes-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/notes/paginated-notes.component.tsx, src/notes/visit-notes-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/notes/visit-notes-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/notes/visit-notes-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-orders-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/lab-results/exported-lab-results-form.workspace.tsx, src/order-basket/general-order-type/general-order-form/general-order-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "@openmrs/esm-patient-medications-app": {
+        "version": "13.0.1",
+        "reason": "Imported in src/components/order-details-table.component.tsx without being declared. Reaches into another module's source of the same repository. The version is that module's own in this site (13.0.1)."
+      },
+      "@openmrs/esm-patient-tests-app": {
+        "version": "13.0.1",
+        "reason": "Imported in src/components/order-details-table.component.tsx without being declared. Reaches into another module's source of the same repository. The version is that module's own in this site (13.0.1)."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/components/test-order.component.tsx, src/lab-results/exported-lab-results-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/lab-results/exported-lab-results-form.workspace.tsx, src/lab-results/lab-results-form-field.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "react-to-print": {
+        "version": "2.14.13",
+        "reason": "Imported in src/components/order-details-table.component.tsx, src/lab-results/print-results/print-modal/print-results-modal.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-to-print 2.14.13 locked for the copy its modules import."
+      },
+      "uuid": {
+        "version": "8.3.2",
+        "reason": "Imported in src/order-favorites/helpers.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had uuid 8.3.2 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/lab-results/lab-results-schema.resource.tsx, src/order-basket/general-order-type/general-order-form/general-order-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-procedures-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/components/concept-search-field/concept-search-field.component.tsx, src/workspaces/procedures-form/procedures.form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-programs-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/programs/programs-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/programs/programs-detailed-summary.component.tsx, src/programs/programs-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/programs/programs-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/programs/programs-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-registration-app": {
+      "lodash": {
+        "version": "4.17.21",
+        "reason": "Imported in src/patient-registration/validation/patient-registration-validation.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-management at v12.1.1 had lodash 4.17.21 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-task-list-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/workspace/task-list-view.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-tests-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/test-orders/add-test-order/test-order-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/edit-test-results/modal/edit-lab-results.modal.tsx, src/test-orders/add-test-order/add-test-order.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "dayjs": {
+        "version": "1.11.13",
+        "reason": "Imported in src/test-results/print-modal/print-modal.extension.tsx without being declared. Rule 1 (version rule for undeclared libraries): the app shell shares dayjs with all modules, so the site's one copy, 1.11.13."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/test-orders/add-test-order/test-order-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "react-to-print": {
+        "version": "2.14.13",
+        "reason": "Imported in src/test-results/print-modal/print-modal.extension.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-to-print 2.14.13 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/test-orders/add-test-order/test-order-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-patient-vitals-app": {
+      "@hookform/resolvers": {
+        "version": "3.3.1",
+        "reason": "Imported in src/vitals-biometrics-form/exported-vitals-biometrics-form.workspace.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had @hookform/resolvers 3.3.1 locked for the copy its modules import."
+      },
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/biometrics/biometrics-chart.component.tsx, src/vitals-biometrics-form/vitals-biometrics-input.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had classnames 2.5.1 locked for the copy its modules import."
+      },
+      "lodash": {
+        "version": "4.18.1",
+        "reason": "Imported in src/vitals-biometrics-form/vitals-biometrics-form.utils.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had lodash 4.18.1 locked for the copy its modules import."
+      },
+      "react-hook-form": {
+        "version": "7.72.0",
+        "reason": "Imported in src/vitals-biometrics-form/exported-vitals-biometrics-form.workspace.tsx, src/vitals-biometrics-form/vitals-biometrics-input.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-hook-form 7.72.0 locked for the copy its modules import."
+      },
+      "react-to-print": {
+        "version": "2.14.13",
+        "reason": "Imported in src/vitals/vitals-overview.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had react-to-print 2.14.13 locked for the copy its modules import."
+      },
+      "zod": {
+        "version": "3.24.1",
+        "reason": "Imported in src/vitals-biometrics-form/schema.ts without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-chart at v13.0.1 had zod 3.24.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-reports-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/components/concept-search/concept-search-results.tsx, src/components/edit-scheduled-report/edit-scheduled-report-form.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-admin-tools at v4.6.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-service-queues-app": {
+      "dayjs": {
+        "version": "1.11.13",
+        "reason": "Imported in src/constants.ts, src/current-visit/current-visit-summary.component.tsx without being declared. Rule 1 (version rule for undeclared libraries): the app shell shares dayjs with all modules, so the site's one copy, 1.11.13."
+      }
+    },
+    "@openmrs/esm-stock-management-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imported in src/stock-items/add-stock-item/stock-item-details/stock-item-details.component.tsx, src/stock-items/add-stock-item/stock-item-rules/add-stock-rules.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-stock-management-app at v3.3.1 had classnames 2.5.1 locked for the copy its modules import."
+      }
+    },
+    "@openmrs/esm-ward-app": {
+      "@hookform/resolvers": {
+        "version": "3.10.0",
+        "reason": "Imported in src/ward-workspace/admit-patient-form-workspace/admit-patient-form.workspace.tsx, src/ward-workspace/cancel-admission-request-workspace/cancel-admission-request.component.tsx without being declared. Rule 2 (not shared by the app shell): openmrs-esm-patient-management at v12.1.1 had @hookform/resolvers 3.10.0 locked for the copy its modules import."
+      },
+      "dayjs": {
+        "version": "1.11.13",
+        "reason": "Imported in src/ward-patient-card/row-elements/ward-patient-time-on-ward.component.tsx, src/ward-patient-card/row-elements/ward-patient-time-since-admission.component.tsx without being declared. Rule 1 (version rule for undeclared libraries): the app shell shares dayjs with all modules, so the site's one copy, 1.11.13."
+      }
+    }
+  },
+  "o3Repositories": {
+    "openmrs-esm-core": {
+      "github": "openmrs/openmrs-esm-core",
+      "tag": "v11.0.0",
+      "commit": "5473276ce7e70c460e15b43a27f500dc452e6aa4",
+      "lockfile": "yarn.lock",
+      "sha256": "71276a20e4497135acef286a688ee434cbd22ea3571b9378e708016596772c82"
+    },
+    "openmrs-esm-patient-management": {
+      "github": "openmrs/openmrs-esm-patient-management",
+      "tag": "v12.1.1",
+      "commit": "ee87f30cbee9346257c3479aa57a4e1a15d21e1a",
+      "lockfile": "yarn.lock",
+      "sha256": "afda1440a814a213072a551d4c93e393196ff6ab9c7f6443e0337dfd53e7d480"
+    },
+    "openmrs-esm-patient-chart": {
+      "github": "openmrs/openmrs-esm-patient-chart",
+      "tag": "v13.0.1",
+      "commit": "45cb44919ca658d571a30355536c03e775552678",
+      "lockfile": "yarn.lock",
+      "sha256": "7289834b4b67461af692c759d6291aa957b49794731ff482c9609b1052e712a0"
+    },
+    "openmrs-esm-admin-tools": {
+      "github": "openmrs/openmrs-esm-admin-tools",
+      "tag": "v4.6.1",
+      "commit": "c23414f2f8e907eb21c4fbc3831057b541086aa1",
+      "lockfile": "yarn.lock",
+      "sha256": "dbb935c631c67e5357a954e7fa7f7a36c1f8b1de72e9fc9c09e7024f96671996"
+    },
+    "openmrs-esm-billing-app": {
+      "github": "openmrs/openmrs-esm-billing-app",
+      "tag": "v1.5.0",
+      "commit": "f40dd319c6061487204b46265719dbebb3aa35a0",
+      "lockfile": "yarn.lock",
+      "sha256": "845cdffc0908a166e9c8faf1d0e13e3e4b59eedf368667ca37055b96c7024038"
+    },
+    "openmrs-esm-dispensing": {
+      "github": "openmrs/openmrs-esm-dispensing",
+      "tag": "v1.11.2",
+      "commit": "dc7529238305523b99910fbfe2406638bfa913b2",
+      "lockfile": "yarn.lock",
+      "sha256": "db99729d182b02a32aa9bcd54a1ead65f54865ae1e261761b98df5881819cb81"
+    },
+    "openmrs-esm-fast-data-entry-app": {
+      "github": "openmrs/openmrs-esm-fast-data-entry-app",
+      "tag": "v1.6.0",
+      "commit": "e12278cd233218ab2af635553af94aff5a02ee05",
+      "lockfile": "yarn.lock",
+      "sha256": "d1d2223c90f8328c02b4c252ab9aa6768092b00a222da399d2e87378f3ab88f1"
+    },
+    "openmrs-esm-laboratory-app": {
+      "github": "openmrs/openmrs-esm-laboratory-app",
+      "tag": "v1.6.0",
+      "commit": "a8368280541c4fc42113bad55aeab8658e344109",
+      "lockfile": "yarn.lock",
+      "sha256": "baaa9c73da381f636b6fd02dd01694062fb83056a45c5ca718fb7b295c6cdcd6"
+    },
+    "openmrs-esm-stock-management-app": {
+      "github": "openmrs/openmrs-esm-stock-management-app",
+      "tag": "v3.3.1",
+      "commit": "6eef500d343c7ee1fc73f6c54ee2be0020e432c5",
+      "lockfile": "yarn.lock",
+      "sha256": "77a0cca5ccc4e56a7ca015e2463e6a71e27136097d21a50b5c78ccd83d33d21d"
+    },
+    "openmrs-esm-user-onboarding": {
+      "github": "openmrs/openmrs-esm-user-onboarding",
+      "tag": "v4.1.1",
+      "commit": "846ce261a071f3f970a28ff7a5a594fdafad25c1",
+      "lockfile": "yarn.lock",
+      "sha256": "13a22e06881c54f19fa49b0fd963182c1043612cc8a85e3e049afb3c25fc6119"
+    }
+  },
+  "sharedLibrariesFrom": "openmrs-esm-core",
+  "ownLibraries": {
+    "@openmrs/esm-active-visits-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {
+        "classnames": "2.5.1",
+        "lodash-es": "4.17.21"
+      }
+    },
+    "@openmrs/esm-appointments-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {
+        "@hookform/resolvers": "3.10.0",
+        "classnames": "2.5.1",
+        "lodash-es": "4.17.21",
+        "react-hook-form": "7.60.0",
+        "xlsx": "0.18.5",
+        "zod": "3.25.75"
+      }
+    },
+    "@openmrs/esm-bed-management-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {
+        "@hookform/resolvers": "3.10.0",
+        "classnames": "2.5.1",
+        "lodash-es": "4.17.21",
+        "react-hook-form": "7.60.0",
+        "zod": "3.25.75"
+      }
+    },
+    "@openmrs/esm-billing-app": {
+      "repository": "openmrs-esm-billing-app",
+      "libraries": {
+        "@hookform/resolvers": "3.3.4",
+        "classnames": "2.5.1",
+        "fuzzy": "0.1.3",
+        "lodash-es": "4.17.21",
+        "react-hook-form": "7.49.3",
+        "react-to-print": "3.1.1",
+        "zod": "3.22.4"
+      }
+    },
+    "@openmrs/esm-devtools-app": {
+      "repository": "openmrs-esm-core",
+      "libraries": {
+        "fuzzy": "0.1.3"
+      }
+    },
+    "@openmrs/esm-dispensing-app": {
+      "repository": "openmrs-esm-dispensing",
+      "libraries": {
+        "classnames": "2.5.1",
+        "react-to-print": "2.15.1"
+      }
+    },
+    "@openmrs/esm-fast-data-entry-app": {
+      "repository": "openmrs-esm-fast-data-entry-app",
+      "libraries": {
+        "lodash-es": "4.17.21",
+        "react-hook-form": "7.34.2",
+        "uuid": "9.0.1"
+      }
+    },
+    "@openmrs/esm-form-engine-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {}
+    },
+    "@openmrs/esm-generic-patient-widgets-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "@carbon/charts-react": "1.27.18"
+      }
+    },
+    "@openmrs/esm-help-menu-app": {
+      "repository": "openmrs-esm-core",
+      "libraries": {}
+    },
+    "@openmrs/esm-home-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {}
+    },
+    "@openmrs/esm-implementer-tools-app": {
+      "repository": "openmrs-esm-core",
+      "libraries": {
+        "lodash-es": "4.17.23"
+      }
+    },
+    "@openmrs/esm-laboratory-app": {
+      "repository": "openmrs-esm-laboratory-app",
+      "libraries": {
+        "lodash-es": "4.17.21"
+      }
+    },
+    "@openmrs/esm-login-app": {
+      "repository": "openmrs-esm-core",
+      "libraries": {
+        "@hookform/resolvers": "3.6.0",
+        "react-hook-form": "7.52.2",
+        "zod": "3.23.8"
+      }
+    },
+    "@openmrs/esm-metadataexport-app": {
+      "repository": "openmrs-esm-admin-tools",
+      "libraries": {}
+    },
+    "@openmrs/esm-openconceptlab-app": {
+      "repository": "openmrs-esm-admin-tools",
+      "libraries": {
+        "lodash-es": "4.17.21"
+      }
+    },
+    "@openmrs/esm-patient-allergies-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {}
+    },
+    "@openmrs/esm-patient-attachments-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "linkify-react": "4.3.2",
+        "react-html5-camera-photo": "1.5.11"
+      }
+    },
+    "@openmrs/esm-patient-banner-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {}
+    },
+    "@openmrs/esm-patient-chart-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "lodash-es": "4.18.1"
+      }
+    },
+    "@openmrs/esm-patient-conditions-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {}
+    },
+    "@openmrs/esm-patient-documents-admin-app": {
+      "repository": "openmrs-esm-admin-tools",
+      "libraries": {}
+    },
+    "@openmrs/esm-patient-flags-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {}
+    },
+    "@openmrs/esm-patient-forms-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "fuzzy": "0.1.3",
+        "lodash-es": "4.18.1"
+      }
+    },
+    "@openmrs/esm-patient-growth-chart-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "@carbon/charts": "1.27.18",
+        "@carbon/charts-react": "1.27.18"
+      }
+    },
+    "@openmrs/esm-patient-immunizations-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "@hookform/resolvers": "3.3.1",
+        "lodash-es": "4.18.1",
+        "react-hook-form": "7.72.0",
+        "rxjs": "6.6.7",
+        "zod": "3.24.1"
+      }
+    },
+    "@openmrs/esm-patient-label-printing-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {}
+    },
+    "@openmrs/esm-patient-list-management-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {
+        "classnames": "2.5.1",
+        "fuzzy": "0.1.3",
+        "lodash-es": "4.17.21",
+        "zod": "3.25.75"
+      }
+    },
+    "@openmrs/esm-patient-lists-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {}
+    },
+    "@openmrs/esm-patient-medications-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "lodash-es": "4.18.1"
+      }
+    },
+    "@openmrs/esm-patient-notes-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "html-entities": "2.6.0",
+        "lodash-es": "4.18.1"
+      }
+    },
+    "@openmrs/esm-patient-orders-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "lodash-es": "4.18.1"
+      }
+    },
+    "@openmrs/esm-patient-programs-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "lodash-es": "4.18.1"
+      }
+    },
+    "@openmrs/esm-patient-registration-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {
+        "classnames": "2.5.1",
+        "formik": "2.4.6",
+        "lodash-es": "4.17.21",
+        "uuid": "8.3.2",
+        "yup": "0.29.3"
+      }
+    },
+    "@openmrs/esm-patient-search-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {
+        "@tanstack/react-virtual": "3.13.26",
+        "classnames": "2.5.1",
+        "react-hook-form": "7.60.0"
+      }
+    },
+    "@openmrs/esm-patient-task-list-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "@hookform/resolvers": "3.3.1",
+        "react-hook-form": "7.72.0",
+        "zod": "3.24.1"
+      }
+    },
+    "@openmrs/esm-patient-tests-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "@carbon/charts-react": "1.27.18",
+        "lodash-es": "4.18.1"
+      }
+    },
+    "@openmrs/esm-patient-vitals-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "@carbon/charts-react": "1.27.18"
+      }
+    },
+    "@openmrs/esm-patient-procedures-app": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "@hookform/resolvers": "3.3.1",
+        "react-hook-form": "7.72.0",
+        "zod": "3.24.1"
+      }
+    },
+    "@openmrs/esm-primary-navigation-app": {
+      "repository": "openmrs-esm-core",
+      "libraries": {
+        "classnames": "2.5.1",
+        "lodash-es": "4.17.23"
+      }
+    },
+    "@openmrs/esm-reports-app": {
+      "repository": "openmrs-esm-admin-tools",
+      "libraries": {
+        "@datasert/cronjs-matcher": "1.4.0",
+        "@datasert/cronjs-parser": "1.4.0",
+        "cronstrue": "2.53.0",
+        "lodash-es": "4.17.21"
+      }
+    },
+    "@openmrs/esm-service-queues-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {
+        "@hookform/resolvers": "3.10.0",
+        "classnames": "2.5.1",
+        "lodash-es": "4.17.21",
+        "react-hook-form": "7.60.0",
+        "zod": "3.25.75"
+      }
+    },
+    "@openmrs/esm-stock-management-app": {
+      "repository": "openmrs-esm-stock-management-app",
+      "libraries": {
+        "@hookform/resolvers": "3.3.4",
+        "file-saver": "2.0.5",
+        "lodash-es": "4.17.21",
+        "react-hook-form": "7.49.3",
+        "react-to-print": "2.15.1",
+        "zod": "3.22.4"
+      }
+    },
+    "@openmrs/esm-system-admin-app": {
+      "repository": "openmrs-esm-admin-tools",
+      "libraries": {}
+    },
+    "@openmrs/esm-user-onboarding-app": {
+      "repository": "openmrs-esm-user-onboarding",
+      "libraries": {
+        "react-joyride": "2.8.2"
+      }
+    },
+    "@openmrs/esm-ward-app": {
+      "repository": "openmrs-esm-patient-management",
+      "libraries": {
+        "classnames": "2.5.1",
+        "react-hook-form": "7.60.0",
+        "zod": "3.25.75"
+      }
+    },
+    "@openmrs/esm-patient-common-lib": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "lodash-es": "4.18.1"
+      }
+    },
+    "@openmrs/esm-form-engine-lib": {
+      "repository": "openmrs-esm-patient-chart",
+      "libraries": {
+        "classnames": "2.5.1",
+        "lodash-es": "4.18.1",
+        "react-error-boundary": "4.0.13",
+        "react-hook-form": "7.72.0",
+        "react-markdown": "9.0.1",
+        "react-waypoint": "10.3.0",
+        "rxjs": "6.6.7"
+      }
+    }
+  },
+  "pinned": {
+    "@openmrs/esm-patient-common-lib": {
+      "version": "13.0.1",
+      "reason": "Ten modules of this site request it with the moving tag \"next\" (13.0.2-pre at the time of writing), which changes without notice. Pinned to 13.0.1, the release published one minute before the 13.0.1 modules (the others peer-depend on 13.x). Same pin as sites/reference."
+    },
+    "@openmrs/esm-form-engine-lib": {
+      "version": "5.0.0",
+      "reason": "The form engine module requests it with the moving tag \"next\" (5.0.1-pre.2811 at the time of writing). Pinned to 5.0.0, the release published 72 minutes before the form engine module 13.0.1; \"next\" at that moment was 5.0.1-pre.2729, built one minute after 5.0.0. Same pin as sites/reference."
+    },
+    "@openmrs/esm-framework": {
+      "version": "11.0.0",
+      "reason": "The framework every module runs against. Modules peer-depend on 11.x; the app shell 11.0.0 depends on exactly 11.0.0."
+    },
+    "@rspack/core": {
+      "version": "1.7.9",
+      "reason": "The bundler version the app shell 11.0.0 pins. The build checks the installed version against the shell's pin."
+    },
+    "@carbon/react": {
+      "version": "1.92.1",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range. Also required by the spec: @carbon/react 1.122.0 is broken."
+    },
+    "react": {
+      "version": "18.3.1",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "react-dom": {
+      "version": "18.3.1",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "react-router-dom": {
+      "version": "6.30.3",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "swr": {
+      "version": "2.5.1",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "i18next": {
+      "version": "25.5.3",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range. The fast data entry module depends on i18next ^21.10.0; the pin gives it the shell's copy, as the browser does in O3."
+    },
+    "react-i18next": {
+      "version": "16.0.0",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range. The fast data entry module peer-depends on react-i18next 11.x. In O3 the browser gives it the shell's copy anyway, so the pin matches what O3 does."
+    },
+    "dayjs": {
+      "version": "1.11.13",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "single-spa": {
+      "version": "6.0.3",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "react-is": {
+      "version": "18.3.1",
+      "reason": "Must match React's major version (React is 18.3.1). @carbon/react asks for it as a peer with a range that also allows 19, so npm installed 19.3.1. react-is 19 does not recognise React 18 elements, and Carbon's Tabs then draw no tabs at all. Found on 3 Dec 2026 by running O3's own browser tests: 11 chart tests failed waiting for a tab. Listed as a direct dependency of the site so the shared copy is 18.3.1."
+    },
+    "react-joyride": {
+      "version": "2.8.2",
+      "reason": "The user onboarding module declares ^2.8.2 and its own repository locked 2.8.2 at this release, which is the copy in O3's own build. Without the pin the date rule installs 2.9.3 (published before 20 Oct 2026), and all 7 of the module's tests fail on the site while they pass on O3: the tutorial's Next button is never found. See docs/status.md, 4 Dec 2026."
+    }
+  },
+  "librariesAsOf": "2026-10-20T18:38:44Z",
+  "release": "spa-assemble-config.json"
+}

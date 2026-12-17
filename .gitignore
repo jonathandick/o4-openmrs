@@ -1,0 +1,18 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.env
+test-results/
+e2e-report/
+
+# site builds
+sites/*/dist/
+sites/*/node_modules/
+harness/reference-o3/.work/
+
+# worktrees of agents started by a coding session
+.claude/worktrees/
+harness/reference-o3-full/.work/
+harness/o3-tests/.work/
+harness/o3-saved/.work/

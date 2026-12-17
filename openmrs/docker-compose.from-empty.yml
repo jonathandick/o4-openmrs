@@ -1,0 +1,38 @@
+# The same test backend as docker-compose.yml, but starting from an EMPTY database: the two
+# plain pinned images the pre-filled pair was built from. The first start takes about 17
+# minutes, because OpenMRS creates its tables, loads its concepts and generates its demo
+# patients.
+#
+# For machines that cannot download the pre-filled pair. A cloud session falls back to
+# this file by itself if the download fails (.claude/hooks/session-start.sh sets
+# OPENMRS_COMPOSE_FILE). Everything else uses docker-compose.yml.
+#
+# `npm run check:backend` does not apply to a backend started from this file: its counts
+# are compared with the published pair's manifest.
+name: openmrs
+services:
+  backend:
+    image: openmrs/openmrs-reference-application-3-backend:3.8.0@sha256:a065687b9086c0249ca1eaca10c3a8c82b124acca7eebd61364b16b26a30dc76
+    depends_on: [db]
+    environment:
+      OMRS_CONFIG_MODULE_WEB_ADMIN: 'true'
+      OMRS_CONFIG_AUTO_UPDATE_DATABASE: 'true'
+      OMRS_CONFIG_CREATE_TABLES: 'true'
+      OMRS_CONFIG_CONNECTION_SERVER: db
+      OMRS_CONFIG_CONNECTION_DATABASE: openmrs
+      OMRS_CONFIG_CONNECTION_USERNAME: openmrs
+      OMRS_CONFIG_CONNECTION_PASSWORD: openmrs
+    ports: ['8080:8080']
+    volumes: [openmrs-data:/openmrs/data]
+  db:
+    image: mariadb:10.11.20@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738
+    command: 'mysqld --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci'
+    environment:
+      MYSQL_DATABASE: openmrs
+      MYSQL_USER: openmrs
+      MYSQL_PASSWORD: openmrs
+      MYSQL_ROOT_PASSWORD: openmrs
+    volumes: [db-data:/var/lib/mysql]
+volumes:
+  openmrs-data:
+  db-data:

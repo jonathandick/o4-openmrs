@@ -1,0 +1,38 @@
+{
+  "name": "@o4/seam",
+  "version": "0.0.0",
+  "private": true,
+  "description": "O4's seam (specs/o4-seam.md): the door that answers the modules' import of @openmrs/esm-framework, slim answers to the names single-spa and single-spa-react, and O4's version of each replaced O3 file. Compiled into every site build.",
+  "type": "module",
+  "exports": {
+    ".": "./src/door.ts",
+    "./single-spa": "./src/single-spa.ts",
+    "./single-spa-react": "./src/single-spa-react.tsx",
+    "./parcel": "./src/parcel.ts",
+    "./render": "./src/render.tsx"
+  },
+  "peerDependencies": {
+    "@openmrs/esm-framework": "*",
+    "react": "*",
+    "react-dom": "*",
+    "single-spa-react": "*",
+    "@openmrs/esm-extensions": "*"
+  },
+  "peerDependenciesMeta": {
+    "@openmrs/esm-framework": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "single-spa-react": {
+      "optional": true
+    },
+    "@openmrs/esm-extensions": {
+      "optional": true
+    }
+  }
+}

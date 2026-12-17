@@ -1,0 +1,71 @@
+{
+  "name": "@o4/shell",
+  "version": "0.0.0",
+  "private": true,
+  "description": "O4's own shell: starts a site in place of O3's app shell. A plain React application with a router, the page's start-up as a named, ordered list of steps, and the pages O3's modules draw. Contract: specs/o4-shell-stage-2.md.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "@carbon/react": "*",
+    "@formatjs/intl-durationformat": "*",
+    "@openmrs/esm-framework": "*",
+    "@openmrs/esm-styleguide": "*",
+    "@openmrs/esm-translations": "*",
+    "@remix-run/router": "*",
+    "i18next": "*",
+    "i18next-browser-languagedetector": "*",
+    "react": "*",
+    "react-dom": "*",
+    "react-i18next": "*",
+    "react-router-dom": "*",
+    "semver": "*",
+    "single-spa": "*"
+  },
+  "peerDependenciesMeta": {
+    "@carbon/react": {
+      "optional": true
+    },
+    "@formatjs/intl-durationformat": {
+      "optional": true
+    },
+    "@openmrs/esm-framework": {
+      "optional": true
+    },
+    "@openmrs/esm-styleguide": {
+      "optional": true
+    },
+    "@openmrs/esm-translations": {
+      "optional": true
+    },
+    "@remix-run/router": {
+      "optional": true
+    },
+    "i18next": {
+      "optional": true
+    },
+    "i18next-browser-languagedetector": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "react-i18next": {
+      "optional": true
+    },
+    "react-router-dom": {
+      "optional": true
+    },
+    "semver": {
+      "optional": true
+    },
+    "single-spa": {
+      "optional": true
+    }
+  }
+}

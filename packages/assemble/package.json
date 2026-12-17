@@ -1,0 +1,13 @@
+{
+  "name": "@o4/assemble",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Builds a site's O3 modules, with O3's app shell and framework, into one application. Contract: specs/site-build-first-experiment.md.",
+  "type": "module",
+  "bin": {
+    "o4-assemble": "bin/o4-assemble.js"
+  },
+  "dependencies": {
+    "playwright": "1.63.0"
+  }
+}

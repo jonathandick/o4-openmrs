@@ -1,0 +1,160 @@
+{
+  "modules": {
+    "@openmrs/esm-login-app": "11.0.0",
+    "@openmrs/esm-primary-navigation-app": "11.0.0",
+    "@openmrs/esm-home-app": "12.1.1",
+    "@openmrs/esm-patient-search-app": "12.1.1",
+    "@openmrs/esm-patient-chart-app": "13.0.1",
+    "@openmrs/esm-patient-banner-app": "13.0.1",
+    "@madiro/esm-nutrition-app": "1.2.0"
+  },
+  "libraries": {
+    "@openmrs/esm-patient-common-lib": {
+      "reason": "Not a module, but published as TypeScript and Sass source (its main file is src/index.ts) and imported by the patient chart, patient banner and nutrition modules. In O3 each of those compiles it with O3's module rules (CSS modules for its Sass), so it is compiled with them here, once."
+    },
+    "@openmrs/esm-form-engine-lib": {
+      "reason": "Not a module, but its published files import .scss files and use them as CSS modules (`import styles from './x.scss'`). Imported by the nutrition module, which in O3 compiles it with O3's module rules."
+    }
+  },
+  "undeclaredDependencies": {
+    "@openmrs/esm-login-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. 2.5.1 is the version other O3 packages (form engine, patient search, primary navigation) declare."
+      }
+    },
+    "@openmrs/esm-home-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. 2.5.1 is the version other O3 packages (form engine, patient search, primary navigation) declare."
+      }
+    },
+    "@openmrs/esm-patient-search-app": {
+      "uuid": {
+        "version": "8.3.2",
+        "reason": "Imported in src/utils/fhir-mapper.ts without being declared. 8.3.2 is the version the patient chart and the patient common library declare (^8.3.2)."
+      }
+    },
+    "@openmrs/esm-patient-chart-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. 2.5.1 is the version other O3 packages (form engine, patient search, primary navigation) declare."
+      },
+      "fuzzy": {
+        "version": "0.1.3",
+        "reason": "Imported by the mark-patient-deceased form without being declared. 0.1.3 is the only release."
+      },
+      "react-hook-form": {
+        "version": "7.92.0",
+        "reason": "Imported by the visit and mark-patient-deceased forms without being declared. 7.92.0 is what the login and patient search modules' declared ranges (^7.52.2, ^7.54.0) install today."
+      },
+      "zod": {
+        "version": "3.25.76",
+        "reason": "Imported by the visit and mark-patient-deceased forms without being declared. 3.25.76 is what the login module's declared range (^3.23.8) installs today."
+      },
+      "@hookform/resolvers": {
+        "version": "3.10.0",
+        "reason": "Imported by the visit and mark-patient-deceased forms without being declared. 3.10.0 is what the login module's declared range (^3.6.0) installs today."
+      }
+    },
+    "@openmrs/esm-patient-banner-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. 2.5.1 is the version other O3 packages (form engine, patient search, primary navigation) declare."
+      }
+    },
+    "@madiro/esm-nutrition-app": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. 2.5.1 is the version other O3 packages (form engine, patient search, primary navigation) declare."
+      }
+    },
+    "@openmrs/esm-patient-common-lib": {
+      "classnames": {
+        "version": "2.5.1",
+        "reason": "Imports classnames without declaring it; in O3 it is compiled in from whatever its own monorepo installed. 2.5.1 is the version other O3 packages (form engine, patient search, primary navigation) declare."
+      },
+      "react-i18next": {
+        "version": "16.0.0",
+        "reason": "A shared library the app shell supplies at this version; this package imports it without declaring it as a peer dependency."
+      },
+      "react-router-dom": {
+        "version": "6.30.3",
+        "reason": "A shared library the app shell supplies at this version; this package imports it without declaring it as a peer dependency."
+      },
+      "swr": {
+        "version": "2.5.1",
+        "reason": "A shared library the app shell supplies at this version; this package imports it without declaring it as a peer dependency."
+      }
+    },
+    "@openmrs/esm-form-engine-lib": {
+      "lodash": {
+        "version": "4.17.21",
+        "reason": "Its published files import lodash (not lodash-es, which it declares) without declaring it. 4.17.21 is the version O3's own packages pin."
+      },
+      "semver": {
+        "version": "7.8.6",
+        "reason": "Its published forms loader imports semver without declaring it. 7.8.6 is what the app shell's declared range (^7.7.3) installs today."
+      }
+    }
+  },
+  "pinned": {
+    "_about": "Documentation only: why the site's package.json pins each entry of its \"overrides\". The build reads none of this. Every version anywhere in the site is exact.",
+    "@openmrs/esm-patient-common-lib": {
+      "version": "13.0.1",
+      "reason": "The patient banner requests it with the moving tag \"next\" (13.0.2-pre at the time of writing), which changes without notice. Pinned to 13.0.1, the release that matches the chart and banner 13.0.1 (both peer-depend on 13.x)."
+    },
+    "@openmrs/esm-form-engine-lib": {
+      "version": "5.0.0",
+      "reason": "The nutrition module requests it with the moving tag \"next\" (5.0.1-pre.2811 at the time of writing). Pinned to the latest release, 5.0.0."
+    },
+    "@openmrs/esm-framework": {
+      "version": "11.0.0",
+      "reason": "The framework every module runs against. Modules peer-depend on 11.x; the app shell 11.0.0 depends on exactly 11.0.0."
+    },
+    "@rspack/core": {
+      "version": "1.7.9",
+      "reason": "The bundler version the app shell 11.0.0 pins. The build checks the installed version against the shell's pin."
+    },
+    "@carbon/react": {
+      "version": "1.92.1",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range. Also required by the spec: @carbon/react 1.122.0 is broken."
+    },
+    "react": {
+      "version": "18.3.1",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "react-dom": {
+      "version": "18.3.1",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "react-router-dom": {
+      "version": "6.30.3",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "swr": {
+      "version": "2.5.1",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "i18next": {
+      "version": "25.5.3",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "react-i18next": {
+      "version": "16.0.0",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "dayjs": {
+      "version": "1.11.13",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "single-spa": {
+      "version": "6.0.3",
+      "reason": "Shared library (one copy for every module). Pinned to the version the published @openmrs/esm-app-shell 11.0.0 was built with: its dist/ files carry this version string. The shell's package.json only asks for a range."
+    },
+    "react-is": {
+      "version": "18.3.1",
+      "reason": "Must match React's major version (React is 18.3.1). @carbon/react asks for it as a peer with a range that also allows 19, so npm installed 19.3.1. react-is 19 does not recognise React 18 elements, and Carbon's Tabs then draw no tabs at all (the chart's Visits page was blank). Found on 3 Dec 2026 by running O3's own browser tests; see docs/misses.md. Listed as a direct dependency of the site so the shared copy is 18.3.1."
+    }
+  }
+}

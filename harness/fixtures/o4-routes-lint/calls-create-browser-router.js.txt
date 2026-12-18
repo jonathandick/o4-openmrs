@@ -1,0 +1,6 @@
+// Check fixture for specs/o4-routes.md, scenario 5: makes its own router (createBrowserRouter), which an O4 package must not.
+// Linted as if it were a file of the probe, an O4 package. Kept as .txt so the repo's own checks
+// leave it alone.
+import { createBrowserRouter } from 'react-router-dom';
+
+export const router = createBrowserRouter([{ path: '/', element: null }]);

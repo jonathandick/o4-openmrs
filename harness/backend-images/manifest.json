@@ -1,0 +1,22 @@
+{
+  "builtOn": "2026-12-03",
+  "builtFrom": {
+    "backend": "openmrs/openmrs-reference-application-3-backend@sha256:a065687b9086c0249ca1eaca10c3a8c82b124acca7eebd61364b16b26a30dc76",
+    "database": "mariadb@sha256:aed943ea1f5904cc600bc1459fb25fe09b1a4cf76b6c1ef9a65af57a8b9f1738"
+  },
+  "pair": {
+    "backend": "ghcr.io/jonathandick/o4-prefilled-backend@sha256:672b50b28655f591e95eb1d87cf38c090fd1568b9dff7c898c274a1a3f1f805f",
+    "database": "ghcr.io/jonathandick/o4-prefilled-db@sha256:a4480378f35cde5901ae4ece980d55bc89c6485f75b61d642f7d3ff07a5ea4e0"
+  },
+  "counts": {
+    "patients": 50,
+    "users": 6,
+    "concepts": 4390,
+    "locations": 61,
+    "visits": 281
+  },
+  "samplePatient": {
+    "name": "Betty Williams",
+    "identifier": "100000Y"
+  }
+}

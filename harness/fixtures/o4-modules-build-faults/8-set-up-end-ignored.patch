@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index a9f5e3c..ae9dab9 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -142,7 +142,7 @@ if [ "${result[build]}" = passed ]; then
+     set_up() {
+       O4_BACKEND_URL="${OPENMRS_URL:-http://localhost:8080/openmrs}" \
+         O4_BACKEND_USER="${OPENMRS_USER:-admin}" O4_BACKEND_PASSWORD="${OPENMRS_PASSWORD:-Admin123}" \
+-        node "$folder/$o4_set_up"
++        node "$folder/$o4_set_up" || true
+     }
+     part setup set_up
+   fi

@@ -16,14 +16,13 @@ import {
 } from './steps/events.ts';
 import {
   loadDurationFormat,
-  preparePages,
   registerCalendars,
   registerModules,
   setSiteVersion,
   startAddressHistory,
 } from './steps/modules.ts';
 import { setBaseAddress, setPageValues } from './steps/page-values.ts';
-import { registerO4Routes, showPages } from './steps/router.tsx';
+import { doneByThePageSwitch, showPages } from './steps/router.tsx';
 import {
   showErrorPageWhenBackendFails,
   showStartingPageWhileBackendStarts,
@@ -48,7 +47,7 @@ export const steps: readonly Step[] = [
   ['C3', announceLeavingPage],
   ['B16', loadDurationFormat],
   ['B17', registerModules],
-  ['B18', preparePages],
+  ['B18', doneByThePageSwitch],
   ['B6', provideConfigs],
   ['C4', watchPageLanguage],
   [
@@ -65,7 +64,7 @@ export const steps: readonly Step[] = [
   ['B20', setSiteVersion],
   ['B21', registerCalendars],
   ['B22', showPages],
-  ['C5', registerO4Routes],
+  ['C5', doneByThePageSwitch],
   ['B23', finishStart],
   ['B24', announceStarted],
 ];

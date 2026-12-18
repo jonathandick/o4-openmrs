@@ -1,0 +1,9 @@
+// Check fixture for specs/o4-routes.md, scenario 5: draws its own router (RouterProvider), which an O4 package must not.
+// Linted as if it were a file of the probe, an O4 package. Kept as .txt so the repo's own checks
+// leave it alone.
+import React from 'react';
+import { RouterProvider } from 'react-router-dom';
+
+export function OwnRouter() {
+  return React.createElement(RouterProvider, null, 'a screen with its own router');
+}

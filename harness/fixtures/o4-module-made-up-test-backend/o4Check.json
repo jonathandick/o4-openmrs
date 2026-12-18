@@ -1,0 +1,4 @@
+{
+  "setUp": "test-backend/set-up.mjs",
+  "siteSettings": "test-backend/site-settings.json"
+}

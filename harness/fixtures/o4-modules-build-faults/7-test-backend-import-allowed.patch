@@ -1,0 +1,12 @@
+diff --git a/packages/assemble/src/o4-modules.ts b/packages/assemble/src/o4-modules.ts
+index ffa163f..9f72bb2 100644
+--- a/packages/assemble/src/o4-modules.ts
++++ b/packages/assemble/src/o4-modules.ts
+@@ -251,6 +251,7 @@ export function ruleUses(file: ModuleFile): string[] {
+       );
+     }
+     if (
++      false &&
+       !file.path.startsWith(testBackendFolder) &&
+       where !== undefined &&
+       (where === 'test-backend' || where.startsWith(testBackendFolder))

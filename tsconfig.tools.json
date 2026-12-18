@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "outDir": "dist/tools",
+    "types": ["node"],
+    "rewriteRelativeImportExtensions": true
+  },
+  "include": [
+    "eslint.config.ts",
+    "vitest.config.ts",
+    "playwright.config.ts",
+    "scripts/pipeline/**/*.ts"
+  ]
+}

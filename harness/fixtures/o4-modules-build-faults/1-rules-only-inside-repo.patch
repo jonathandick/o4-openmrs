@@ -1,0 +1,23 @@
+diff --git a/packages/assemble/src/build.ts b/packages/assemble/src/build.ts
+index fe6b9f1..e4aae80 100644
+--- a/packages/assemble/src/build.ts
++++ b/packages/assemble/src/build.ts
+@@ -333,11 +333,16 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
+     const broken: string[] = [];
+     for (const module of o4Modules) {
+       const contract = contractOf(readJson(path.join(module.dir, 'package.json')));
+-      const bad = contractProblems(module.name, contract);
++      const insideRepo = !path
++        .relative(path.resolve(import.meta.dirname, '..', '..', '..'), module.dir)
++        .startsWith('..');
++      const bad = insideRepo ? contractProblems(module.name, contract) : [];
+       broken.push(...bad);
+       if (bad.length > 0 || typeof contract !== 'number') continue;
+       const files = moduleFiles(module.dir);
+-      broken.push(...backendCallProblems(module.name, files), ...ruleProblems(module.name, files));
++      if (insideRepo) {
++        broken.push(...backendCallProblems(module.name, files), ...ruleProblems(module.name, files));
++      }
+       o4ModuleReports.push({
+         name: module.name,
+         contract,

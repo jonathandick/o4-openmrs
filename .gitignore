@@ -16,3 +16,6 @@ harness/reference-o3/.work/
 harness/reference-o3-full/.work/
 harness/o3-tests/.work/
 harness/o3-saved/.work/
+
+# check:module work folder
+check-module-work/

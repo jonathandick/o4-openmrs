@@ -1,0 +1,13 @@
+diff --git a/packages/assemble/src/o4-modules.ts b/packages/assemble/src/o4-modules.ts
+index ffa163f..7de5667 100644
+--- a/packages/assemble/src/o4-modules.ts
++++ b/packages/assemble/src/o4-modules.ts
+@@ -32,7 +32,7 @@ export const testBackendFolder = 'test-backend/';
+ 
+ /** May the file at this place (from the module's folder) call the backend? */
+ export const mayCallBackend = (place: string): boolean =>
+-  place.startsWith(dataFolder) || place.startsWith(testBackendFolder);
++  place.startsWith(dataFolder) || place.split('/').slice(0, -1).includes('test-backend');
+ 
+ /** The contract a package.json names, if it names one. */
+ export function contractOf(packageJson: unknown): unknown {

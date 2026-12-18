@@ -4,3 +4,4 @@ coverage
 package-lock.json
 test-results
 e2e-report
+check-module-work

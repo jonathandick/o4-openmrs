@@ -6,4 +6,4 @@
 export { configure, settings, type ShellSettings } from './settings.ts';
 export { start, rowOf, runOf, type Step, type StartContext, type StepFunction } from './start.ts';
 export { steps } from './steps.ts';
-export { registerRoutesPage, type O4Route } from './steps/routes-page.tsx';
+export { type O4Route } from './steps/routes-page.tsx';

@@ -9,8 +9,6 @@ export interface ShellSettings {
   env: string;
   /** The site's config files, in the order they are applied. */
   configUrls: string[];
-  /** The seam (specs/o4-seam.md): O4's page switch draws the pages. Not set only in the build as it was before the seam. */
-  seam?: boolean;
 }
 
 let current: ShellSettings | undefined;

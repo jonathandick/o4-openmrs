@@ -1,0 +1,12 @@
+{
+  "o4Routes": [{ "path": "made-up-module", "component": "madeUpScreen" }],
+  "extensions": [
+    {
+      "name": "made-up-module-help-entry",
+      "slot": "help-menu-slot",
+      "component": "madeUpHelpEntry",
+      "online": true,
+      "offline": true
+    }
+  ]
+}

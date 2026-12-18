@@ -1,6 +1,5 @@
-// B14, B16 to B18, B20 and B21: the modules, their pages, and the values that depend on them.
+// B14, B16, B17, B20 and B21: the modules and the values that depend on them.
 import {
-  finishRegisteringAllApps,
   getConfig,
   getCoreTranslation,
   getCurrentRouteMap,
@@ -48,18 +47,6 @@ export async function registerModules(context: StartContext): Promise<void> {
     writable: false,
     configurable: false,
   });
-}
-
-/**
- * B18: prepares the pages: orders them by module name, makes a place for each inside its area
- * (the top bar's in the top-bar area, every other in the pages area) and hands each to the page
- * handling with its rule and its feature flag. The framework does this; it only has to be told
- * that every module is registered.
- */
-export async function preparePages(context: StartContext): Promise<void> {
-  // With the seam (specs/o4-seam.md), the pages are not handed to the page handling. O4's page switch has them.
-  if (context.settings.seam === true) return;
-  await Promise.resolve(finishRegisteringAllApps());
 }
 
 /** B20: the site's version, which the login page and the top bar show. */

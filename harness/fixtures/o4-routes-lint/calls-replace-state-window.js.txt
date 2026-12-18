@@ -1,0 +1,7 @@
+// Check fixture for specs/o4-routes.md, scenario 5: calls the browser's history.replaceState directly, through window, which an O4 package must not.
+// Linted as if it were a file of the probe, an O4 package. Kept as .txt so the repo's own checks
+// leave it alone.
+/* global window */
+export function stayHere() {
+  window.history.replaceState(null, '', '/openmrs/spa/probe');
+}

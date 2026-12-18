@@ -1,0 +1,12 @@
+// Check fixture for specs/o4-routes.md, scenario 5: exports a start function named startupApp, as every O3 module does, which an O4 package must not (decision 6, way C).
+// Linted as if it were a file of the probe, an O4 package. Kept as .txt so the repo's own checks
+// leave it alone.
+import { defineConfigSchema, Type } from '@openmrs/esm-framework';
+
+const moduleName = '@o4-fixtures/o4-probe';
+
+export function startupApp() {
+  defineConfigSchema(moduleName, {
+    greeting: { _type: Type.String, _default: 'hello' },
+  });
+}

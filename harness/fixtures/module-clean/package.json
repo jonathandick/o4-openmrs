@@ -1,0 +1,13 @@
+{
+  "name": "@o4-fixtures/esm-clean-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Check fixture: a minimal O3 module with one extension. Written for O4's checks.",
+  "browser": "dist/o4-fixtures-esm-clean-app.js",
+  "main": "src/index.js",
+  "source": true,
+  "peerDependencies": {
+    "@openmrs/esm-framework": "11.x",
+    "react": "18.x"
+  }
+}

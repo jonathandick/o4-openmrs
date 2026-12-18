@@ -1,0 +1,14 @@
+{
+  "name": "@o4-fixtures/made-up-module-piece-on-home-only",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Check fixture: planted fault 5 of specs/o4-modules.md. A module whose help-menu entry is there on the home page only, so it is missing on a patient's chart. Written for O4's checks from the spec's interface, not from the made-up module.",
+  "browser": "dist/o4-fixtures-made-up-module-piece-on-home-only.js",
+  "main": "src/index.js",
+  "source": true,
+  "o4Contract": 1,
+  "peerDependencies": {
+    "@openmrs/esm-framework": "11.x",
+    "react": "18.x"
+  }
+}

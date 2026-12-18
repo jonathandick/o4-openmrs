@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index afef205..d523b7f 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -74,7 +74,7 @@ part build build
+ # 4. The module's tests, on a copy inside this repo (so the libraries are found), no backend.
+ mkdir -p "$work/module"
+ (cd "$folder" && tar --exclude=node_modules --exclude=.git -cf - .) | tar -xf - -C "$work/module"
+-tests() { node_modules/.bin/vitest run --root "$work/module" --config "$root/scripts/module-check/vitest.config.mjs"; }
++tests() { node_modules/.bin/vitest run --root "$work/module" --config "$root/scripts/module-check/vitest.config.mjs" || true; }
+ part tests tests
+ 
+ # 3 and 5 need the backend and the build.

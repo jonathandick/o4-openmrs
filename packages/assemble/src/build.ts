@@ -39,6 +39,16 @@ import {
   type ActiveWhen,
   type O3Page,
 } from './o4-routes.ts';
+import {
+  backendCallProblems,
+  contractOf,
+  contractProblems,
+  declaredPieces,
+  moduleFiles,
+  planBackend,
+  ruleProblems,
+  type O4ModuleReport,
+} from './o4-modules.ts';
 import { readNotLocked } from './o3-locks.ts';
 import { spaPath } from './serve.ts';
 import {
@@ -315,6 +325,34 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
       problems: refused,
     };
   }
+  // O4 modules (specs/o4-modules.md): an O4 package whose package.json names a contract. The
+  // contract's rules are applied here, to the module's files where its author has them, before
+  // anything is compiled, wherever its folder is.
+  const o4ModuleReports: O4ModuleReport[] = [];
+  {
+    const broken: string[] = [];
+    for (const module of o4Modules) {
+      const contract = contractOf(readJson(path.join(module.dir, 'package.json')));
+      const bad = contractProblems(module.name, contract);
+      broken.push(...bad);
+      if (bad.length > 0 || typeof contract !== 'number') continue;
+      const files = moduleFiles(module.dir);
+      broken.push(...backendCallProblems(module.name, files), ...ruleProblems(module.name, files));
+      o4ModuleReports.push({
+        name: module.name,
+        contract,
+        screens: declaredRoutes({ name: module.name, routes: module.routes }),
+        pieces: declaredPieces(module.routes),
+      });
+    }
+    if (broken.length > 0) {
+      return {
+        ok: false,
+        outDir: path.resolve(options.outDir ?? path.join(found.dir, 'dist')),
+        problems: broken,
+      };
+    }
+  }
   // The seam is how a site is built (specs/o4-seam.md).
   {
     const require = siteRequire(found);
@@ -343,6 +381,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   const entryFile = path.join(genDir, 'entry.js');
   const seam = planSeam(workDir(site));
   const shellPlan = planShell(workDir(site), standInOptions);
+  const backendPlan = planBackend(workDir(site), o4ModuleReports.length > 0);
   const settingsFile = path.join(site.dir, settingsName);
   const hasSettings = existsSync(settingsFile);
   const configUrls = options.configUrls ?? (hasSettings ? [`${spaPath}${settingsName}`] : []);
@@ -375,14 +414,13 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
           spaPath: publicPath,
           env: 'production',
           configUrls,
-          seam: true,
         },
         routes: o4Routes,
       },
     }),
   );
   const registry = routesRegistry(entryModules);
-  const aliases = { ...shellPlan.aliases, ...seam.aliases };
+  const aliases = { ...shellPlan.aliases, ...seam.aliases, ...backendPlan.aliases };
   const { config, adjustments } = composeO4Config({
     site,
     rspack,
@@ -459,7 +497,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   // For people investigating a build: the statistics everything below is derived from.
   const statsFile = process.env['O4_ASSEMBLE_STATS'];
   if (statsFile !== undefined && statsFile !== '') writeFileSync(statsFile, JSON.stringify(json));
-  const owned = [...ownedPackages(site), ...shellPlan.owned, ...seam.owned];
+  const owned = [...ownedPackages(site), ...shellPlan.owned, ...seam.owned, ...backendPlan.owned];
   const problems: string[] = [];
   const ownErrors = (json.errors ?? []).flatMap((error) => {
     const file =
@@ -493,7 +531,8 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
   const libraryRecord = compiledLibraries(
     imports.resolved,
     ownedPackages(site),
-    sharedNames(sharedLibraries),
+    // The foundation's backend package is no library of the site's: it has no version to lock.
+    new Set([...sharedNames(sharedLibraries), ...backendPlan.folders.map((f) => f.name)]),
     (dir) => {
       const file = path.join(dir, 'package.json');
       if (!existsSync(file)) return undefined;
@@ -561,9 +600,11 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
     packages: packagesInBuild(modules, [
       ...seam.folders,
       ...shellPlan.folders,
+      ...backendPlan.folders,
       ...site.modules.map((m) => ({ dir: m.dir, name: m.name, version: m.version })),
     ]),
     o4Routes,
+    ...(o4ModuleReports.length === 0 ? {} : { o4Modules: o4ModuleReports }),
     timings: {},
     files: reportFiles(files, fileOwners(json, owners)),
   };

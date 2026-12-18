@@ -1,0 +1,15 @@
+{
+  "@openmrs/esm-login-app": {
+    "chooseLocation": {
+      "locationsPerRequest": 25
+    },
+    "logo": {
+      "alt": "Synthetic clinic logo"
+    },
+    "extensionSlots": {
+      "user-panel-slot": {
+        "remove": ["two-factor-authentication"]
+      }
+    }
+  }
+}

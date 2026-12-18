@@ -1,0 +1,13 @@
+diff --git a/packages/assemble/src/o4-modules.ts b/packages/assemble/src/o4-modules.ts
+index 3629e91..c84cbb9 100644
+--- a/packages/assemble/src/o4-modules.ts
++++ b/packages/assemble/src/o4-modules.ts
+@@ -328,7 +328,7 @@ export function contractProblems(moduleName: string, contract: unknown): string[
+       `${moduleName}: package.json: it names no o4Contract (a number). The contract numbers supported are: ${supported}`,
+     ];
+   }
+-  if (!supportedContracts.includes(contract)) {
++  if (false) {
+     return [
+       `${moduleName}: package.json: it names o4Contract ${String(contract)}, which this foundation does not support. The contract numbers supported are: ${supported}`,
+     ];

@@ -1,0 +1,10 @@
+{
+  "o4Routes": [{ "path": "made-up-module", "component": "faultyScreen" }],
+  "extensions": [
+    {
+      "name": "made-up-module-help-entry",
+      "slot": "help-menu-slot",
+      "component": "faultyHelpEntry"
+    }
+  ]
+}

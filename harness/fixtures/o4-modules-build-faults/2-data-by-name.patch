@@ -1,0 +1,13 @@
+diff --git a/packages/assemble/src/o4-modules.ts b/packages/assemble/src/o4-modules.ts
+index ffa163f..43b75f1 100644
+--- a/packages/assemble/src/o4-modules.ts
++++ b/packages/assemble/src/o4-modules.ts
+@@ -158,7 +158,7 @@ export function backendUses(file: ModuleFile): string[] {
+  */
+ export function backendCallProblems(moduleName: string, files: ModuleFile[]): string[] {
+   return files
+-    .filter((file) => !mayCallBackend(file.path))
++    .filter((file) => !file.path.includes('data'))
+     .flatMap((file) =>
+       backendUses(file).map(
+         (fault) =>

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json.openmrs.org/routes.schema.json",
+  "backendDependencies": {
+    "webservices.rest": ">=2.2.0"
+  },
+  "extensions": [
+    {
+      "name": "o4-fixture-note",
+      "slot": "top-nav-info-slot",
+      "component": "fixtureNote",
+      "online": true,
+      "offline": true,
+      "order": 50
+    }
+  ]
+}

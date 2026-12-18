@@ -4,7 +4,7 @@ An idea for the next OpenMRS frontend, built far enough to look at and discuss. 
 
 Early and unfinished. **Not affiliated with or endorsed by OpenMRS.** Not for use with real patients: everything here runs on synthetic data only.
 
-This repository is a snapshot of the code needed to build O4 and run it on your own computer. It is published from a private working repository from time to time; each commit here is one snapshot. The project's tests, specifications and working notes are not part of it.
+This repository is a snapshot of the code needed to build O4, run it on your own computer, and build and check a module for it. It is published from a private working repository from time to time; each commit here is one snapshot. Its tests and checks are part of it. The project's working specifications and notes are not; specifications come here only as reader's copies, in `specs/`, one at a time. The first is the module contract, [`specs/o4-modules.md`](specs/o4-modules.md).
 
 ## Why
 
@@ -29,7 +29,7 @@ As of 17 Dec 2026:
 - **The rest of O3's framework is kept as it is.** Settings, backend calls, the logged-in user, translations, dates and the shared look are O3's framework code, compiled in unchanged. Where it leaned on single-spa, O4 stands in at two points only: one file (the one that draws extensions in their slots) is left out and replaced by O4's version, and four functions modules use to hand over their pages are answered by O4. The replaced file is pinned by a fingerprint and the whole arrangement by the framework's version, so the build stops if O3 publishes something different (`packages/seam/seam.json`).
 - **O3's modules and framework are never edited.** They are used exactly as O3 publishes them (framework version 11).
 - **It runs the reference application:** 46 of O3's 48 reference modules on one site, against OpenMRS's own published backend, with synthetic data only.
-- **How it is checked** (in the working repository; the checks are not in this snapshot): fast checks and a smoke test on every change, browser checks of the page switch, and O3's own 122 browser tests run against O4 (121 pass; the one that fails also fails on standard O3). Checks run against a local Docker backend, never a public server.
+- **How it is checked** (the checks are in `e2e/` and beside the code they check; some suites need parts of the working repository and are not in this snapshot): fast checks and a smoke test on every change, browser checks of the page switch, and O3's own 122 browser tests run against O4 (121 pass; the one that fails also fails on standard O3). Checks run against a local Docker backend, never a public server.
 - **Not yet:** deployment to a real site, support for modules written for older framework versions, and backend changes.
 
 ## Decisions made, with what each gains and costs
@@ -67,18 +67,25 @@ Some of what would need working out together:
 
 ## What is here
 
-| Folder or file                                | What it is                                                                                                                         |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/assemble`                           | The build tool: compiles a site's O3 modules and O4's code into one application.                                                   |
-| `packages/shell`, `packages/seam`             | O4's own shell, page switch and router, and the point where O3's framework meets them.                                             |
-| `packages/core`, `clinical`, `forms`, ...     | Other O4 packages, some early.                                                                                                     |
-| `sites/reference-48`                          | The site you see: the 48 modules of O3's reference application, at exact versions (46 built, 2 left out, named in `modules.json`). |
-| `Dockerfile`, `docker-compose.yml`, `deploy/` | Build the site and serve it, beside a standard O3 and the backend.                                                                 |
-| `openmrs/`                                    | The OpenMRS backend and database, as two pre-filled images with synthetic data.                                                    |
-| `scripts/local.sh`                            | Starts it all on your own computer.                                                                                                |
-| `harness/add-forms.sh`, `harness/data/`       | Adds one synthetic form the backend images do not hold; `local.sh` runs it.                                                        |
+| Folder or file                                     | What it is                                                                                                                         |
+| -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/assemble`                                | The build tool: compiles a site's O3 modules and O4's code into one application.                                                   |
+| `packages/shell`, `packages/seam`                  | O4's own shell, page switch and router, and the point where O3's framework meets them.                                             |
+| `packages/core`, `clinical`, `forms`, ...          | Other O4 packages, some early.                                                                                                     |
+| `sites/reference-48`                               | The site you see: the 48 modules of O3's reference application, at exact versions (46 built, 2 left out, named in `modules.json`). |
+| `Dockerfile`, `docker-compose.yml`, `deploy/`      | Build the site and serve it, beside a standard O3 and the backend.                                                                 |
+| `openmrs/`                                         | The OpenMRS backend and database, as two pre-filled images with synthetic data.                                                    |
+| `scripts/local.sh`                                 | Starts it all on your own computer.                                                                                                |
+| `harness/add-forms.sh`, `harness/data/`            | Adds one synthetic form the backend images do not hold; `local.sh` runs it.                                                        |
+| `specs/o4-modules.md`                              | The module contract: what a module may use, what the build refuses, and how a module is checked.                                   |
+| `e2e/`, `harness/fixtures/`                        | Checks: browser scenarios and build checks against the Docker backend, and the small made-up inputs they use.                      |
+| `scripts/check-module.sh`, `scripts/module-check/` | `npm run check:module`, the one command that checks a module (see the contract).                                                   |
 
-Some comments in the code name specification files that are not in this snapshot.
+Some comments in the code and the checks name specification files and notes that are not in this snapshot.
+
+## Modules
+
+A feature can be built as a module in a folder of its own, outside this repository, and compiled into a site by the build. What a module may use, what it must not do, and the commands that check it are in the contract, [`specs/o4-modules.md`](specs/o4-modules.md). The build applies the contract to every module it compiles. Modules built so far are in [`o4-openmrs-modules`](https://github.com/jonathandick/o4-openmrs-modules).
 
 ## See it on your own computer
 

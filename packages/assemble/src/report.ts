@@ -11,6 +11,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { packageOfPath } from './site.ts';
+import type { O4ModuleReport } from './o4-modules.ts';
 import type { SeamReport } from './seam.ts';
 import type { PageEntry } from '../../shell/src/seam/pages-on.ts';
 import type { StatsAsset, StatsChunk, StatsJson, StatsModule } from './rspack-types.ts';
@@ -64,6 +65,11 @@ export interface BuildReport {
   pages?: PageEntry[];
   /** O4's routes (specs/o4-routes.md): each route's path, package and component. */
   o4Routes: { path: string; package: string; component: string }[];
+  /**
+   * O4 modules (specs/o4-modules.md): each module's name, contract number, screens and pieces.
+   * Present only when the site has one, so a site without gets the same report as before.
+   */
+  o4Modules?: O4ModuleReport[];
   /** The most memory the build process used at one time, in bytes. */
   peakMemoryBytes?: number;
   timings: Record<string, number>;

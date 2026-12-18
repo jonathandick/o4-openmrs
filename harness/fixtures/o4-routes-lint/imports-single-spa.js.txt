@@ -1,0 +1,8 @@
+// Check fixture for specs/o4-routes.md, scenario 5: imports single-spa, which an O4 package must not.
+// Linted as if it were a file of the probe, an O4 package. Kept as .txt so the repo's own checks
+// leave it alone.
+import { navigateToUrl } from 'single-spa';
+
+export function goHome() {
+  navigateToUrl('/openmrs/spa/home');
+}

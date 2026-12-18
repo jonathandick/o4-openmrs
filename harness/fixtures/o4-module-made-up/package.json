@@ -1,0 +1,16 @@
+{
+  "name": "@o4-fixtures/made-up-module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The made-up module of specs/o4-modules.md: a small O4 module with one screen, one piece (an entry in the help menu), one data file and one clinical function. It is built into a site from a folder outside the foundation's own packages. Synthetic content only.",
+  "browser": "dist/o4-fixtures-made-up-module.js",
+  "main": "src/index.js",
+  "source": true,
+  "o4Contract": 1,
+  "peerDependencies": {
+    "@o4/backend": "*",
+    "@openmrs/esm-framework": "11.x",
+    "react": "18.x",
+    "react-i18next": "16.x"
+  }
+}

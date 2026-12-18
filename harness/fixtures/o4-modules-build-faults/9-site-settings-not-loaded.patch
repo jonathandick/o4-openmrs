@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index a9f5e3c..9b7604b 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -100,7 +100,7 @@ module_settings_name=o4-module-site-settings.json
+ build() {
+   local urls=()
+   if [ -n "$o4_settings" ]; then
+-    urls=(--config-url /openmrs/spa/site-config.json --config-url "/openmrs/spa/$module_settings_name")
++    urls=(--config-url /openmrs/spa/site-config.json)
+   fi
+   node packages/assemble/bin/o4-assemble.js build --site sites/reference-48 --out "$work/dist" --o4-package "$name=$folder" "${urls[@]+"${urls[@]}"}" || return 1
+   if [ -n "$o4_settings" ]; then cp "$folder/$o4_settings" "$work/dist/$module_settings_name"; fi

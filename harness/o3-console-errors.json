@@ -1,0 +1,54 @@
+[
+  {
+    "screen": "chart",
+    "error": "Attempted to override the existing store order-basket"
+  },
+  {
+    "screen": "chart",
+    "error": "Attempted to override the existing store patient-chart-global-store"
+  },
+  {
+    "screen": "chart",
+    "error": "Unknown config key '@openmrs/esm-patient-chart-app.restrictByVisitLocationTag'"
+  },
+  {
+    "screen": "chart",
+    "error": "Unknown config key '@openmrs/esm-patient-chart-app.showUpcomingAppointments'"
+  },
+  {
+    "screen": "home",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  },
+  {
+    "screen": "home menu: Appointments",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  },
+  {
+    "screen": "home menu: Billing",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  },
+  {
+    "screen": "home menu: Laboratory",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  },
+  {
+    "screen": "home menu: Patient lists",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  },
+  {
+    "screen": "home menu: Service queues",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  },
+  {
+    "screen": "home menu: Wards",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  },
+  {
+    "screen": "logout",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  },
+  {
+    "screen": "visits",
+    "error": "Unknown config key '@openmrs/esm-laboratory-app.labTableColumns'"
+  }
+]

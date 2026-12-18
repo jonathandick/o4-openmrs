@@ -1,0 +1,25 @@
+// Check fixture for specs/o4-routes.md, scenario 5: an ordinary O4 screen that moves through react-router's own functions. It must pass.
+// Linted as if it were a file of the probe, an O4 package. Kept as .txt so the repo's own checks
+// leave it alone.
+import React from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+
+export function CleanScreen() {
+  const location = useLocation();
+  const navigate = useNavigate();
+  return React.createElement(
+    'p',
+    null,
+    React.createElement(Link, { to: '/probe/next' }, 'next'),
+    React.createElement(
+      'button',
+      {
+        type: 'button',
+        onClick: () => {
+          void navigate('/probe', { state: { from: location.pathname } });
+        },
+      },
+      'back to probe',
+    ),
+  );
+}

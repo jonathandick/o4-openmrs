@@ -1,0 +1,11 @@
+{
+  "@openmrs/esm-login-app": {
+    "chooseLocation": {
+      "locationsPerRequest": 25,
+      "o4UnknownSetting": true
+    },
+    "logo": {
+      "alt": "Synthetic clinic logo"
+    }
+  }
+}

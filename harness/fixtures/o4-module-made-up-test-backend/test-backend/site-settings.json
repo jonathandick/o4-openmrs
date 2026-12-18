@@ -1,0 +1,5 @@
+{
+  "@o4-fixtures/made-up-module": {
+    "madeUpSetting": "the made-up setting as the site sets it"
+  }
+}

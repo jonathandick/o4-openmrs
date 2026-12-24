@@ -3,9 +3,9 @@
 # minutes, because OpenMRS creates its tables, loads its concepts and generates its demo
 # patients.
 #
-# For machines that cannot download the pre-filled pair. A cloud session falls back to
-# this file by itself if the download fails (.claude/hooks/session-start.sh sets
-# OPENMRS_COMPOSE_FILE). Everything else uses docker-compose.yml.
+# For machines that cannot download the pre-filled pair. Set
+# OPENMRS_COMPOSE_FILE=openmrs/docker-compose.from-empty.yml and the harness scripts use this
+# file. Everything else uses docker-compose.yml.
 #
 # `npm run check:backend` does not apply to a backend started from this file: its counts
 # are compared with the published pair's manifest.

@@ -934,7 +934,7 @@
     },
     "react-joyride": {
       "version": "2.8.2",
-      "reason": "The user onboarding module declares ^2.8.2 and its own repository locked 2.8.2 at this release, which is the copy in O3's own build. Without the pin the date rule installs 2.9.3 (published before 20 Oct 2026), and all 7 of the module's tests fail on the site while they pass on O3: the tutorial's Next button is never found. See docs/status.md, 4 Dec 2026."
+      "reason": "The user onboarding module declares ^2.8.2 and its own repository locked 2.8.2 at this release, which is the copy in O3's own build. Without the pin the date rule installs 2.9.3 (published before 20 Oct 2026), and all 7 of the module's tests fail on the site while they pass on O3: the tutorial's Next button is never found. Found on 4 Dec 2026."
     }
   },
   "librariesAsOf": "2026-10-20T18:38:44Z",

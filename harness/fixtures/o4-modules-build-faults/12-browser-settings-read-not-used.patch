@@ -1,0 +1,37 @@
+diff --git a/scripts/module-check/playwright.config.mjs b/scripts/module-check/playwright.config.mjs
+index ac396fa..0c56d23 100644
+--- a/scripts/module-check/playwright.config.mjs
++++ b/scripts/module-check/playwright.config.mjs
+@@ -22,18 +22,22 @@ const own =
+     ? {}
+     : (await import(pathToFileURL(ownFile).href)).default;
+ 
++// Planted fault 12: the module's file is read, and the foundation's settings are used all the same.
++void own;
++const used = {};
++
+ export default defineConfig({
+   testDir: copy,
+   testMatch: '**/*.scenario.{ts,js}',
+   testIgnore: '**/node_modules/**',
+   globalSetup:
+-    own.globalSetup === undefined
++    used.globalSetup === undefined
+       ? path.join(import.meta.dirname, 'login.setup.mjs')
+       : path.resolve(path.dirname(ownFile), own.globalSetup),
+   fullyParallel: false,
+   workers: 1,
+   retries: 0, // A flaky check is a failing check (AGENTS.md).
+-  timeout: own.timeout ?? 3 * 60_000,
++  timeout: used.timeout ?? 3 * 60_000,
+   reporter: [['list']],
+   outputDir: path.join(copy, '..', 'playwright-output'),
+   use: {
+@@ -42,6 +46,6 @@ export default defineConfig({
+     baseURL: process.env['O4_MODULE_SITE_URL'] ?? 'http://localhost:4380/openmrs/spa/',
+     storageState: path.join(copy, '..', 'logged-in.json'),
+     trace: 'off',
+-    ...(own.use ?? {}),
++    ...(used.use ?? {}),
+   },
+ });

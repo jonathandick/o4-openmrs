@@ -1,0 +1,12 @@
+{
+  "name": "@o4-fixtures/made-up-module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Check fixture: a small O3 module written by hand, in the form O3's own build gives, with what scenarios 43 to 46 of specs/o4-modules.md look for on the page. It is not made from the made-up module and no conversion is in it: it shows that the checks' own O3 is a working one, and that those checks can pass and can go red. Synthetic content only.",
+  "browser": "built/hand-made.js",
+  "peerDependencies": {
+    "@openmrs/esm-framework": "11.x",
+    "react": "18.x",
+    "react-router-dom": "6.x"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json.openmrs.org/routes.schema.json",
+  "pages": [{ "component": "root", "route": "made-up-module", "online": true, "offline": true }],
+  "extensions": [
+    {
+      "name": "made-up-module-help-entry",
+      "slot": "help-menu-slot",
+      "component": "helpEntry",
+      "online": true,
+      "offline": true
+    }
+  ]
+}

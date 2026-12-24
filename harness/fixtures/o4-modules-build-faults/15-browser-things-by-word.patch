@@ -1,0 +1,12 @@
+diff --git a/packages/assemble/src/o4-modules.ts b/packages/assemble/src/o4-modules.ts
+index 6c9561c..796718d 100644
+--- a/packages/assemble/src/o4-modules.ts
++++ b/packages/assemble/src/o4-modules.ts
+@@ -309,7 +309,6 @@ function clinicalReads(node: ts.Node, own: Set<string>, found: Set<string>): voi
+   if (
+     ts.isIdentifier(node) &&
+     browserThings.has(node.text) &&
+-    !own.has(node.text) &&
+     !namesAPart(node)
+   ) {
+     const parent = node.parent;

@@ -1,0 +1,13 @@
+diff --git a/packages/assemble/src/build.ts b/packages/assemble/src/build.ts
+index 9af0ee0..eda1234 100644
+--- a/packages/assemble/src/build.ts
++++ b/packages/assemble/src/build.ts
+@@ -356,7 +356,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
+         contract,
+         screens: declaredRoutes({ name: module.name, routes: module.routes }),
+         pieces: declaredPieces(module.routes),
+-        ...(mocked === undefined ? {} : { mocked }),
++        // Planted fault 17: the build report leaves mocked out.
+       });
+     }
+     if (broken.length > 0) {

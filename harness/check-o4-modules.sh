@@ -7,7 +7,9 @@
 #      and 2). check:quick runs the same tests in its "one-build" step.
 #   3. Moment 2: bring up the Docker backend if it is not running, wait for it, and run the site
 #      group (scenarios 1, 3 and 4, port 4370), the planted group (fault 5, port 4372) and the
-#      command group (scenarios 12 and 13: `npm run check:module`, port 4380).
+#      command group (scenarios 12 and 13: `npm run check:module`, port 4380) and the o3 group
+#      (scenarios 43 to 46 of amendment 3: a module's O3 version in the pinned standard O3
+#      frontend, ports 4374 and 4375).
 #   4. Stop the backend if this script started it, and say how long each part took.
 #
 # Tests of what is not built yet (e2e/o4-modules/pending.json) are left out of every group, and
@@ -18,7 +20,8 @@
 #
 # Settings:
 #   KEEP_BACKEND=1            leave the backend running at the end either way
-#   CHECK_O4_MODULES_ONLY     run only some of: build,site,planted,command,pending (comma-separated). A
+#   CHECK_O4_MODULES_ONLY     run only some of: build,site,planted,command,o3,pending
+#                             (comma-separated). A
 #                             partial run never exits 0: it exits 2 when everything it ran passed.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -46,7 +49,7 @@ port_in_use() {
   curl -s -o /dev/null -m 2 "http://localhost:$1/"
   [ $? -ne 7 ] # 7: nothing is listening
 }
-for port in 4370 4372 4380; do
+for port in 4370 4372 4374 4375 4380; do
   if port_in_use "$port"; then
     echo "check:o4-modules: port ${port} is already in use. Stop whatever is using it and run again." >&2
     exit 1
@@ -66,7 +69,7 @@ if wanted build; then
 fi
 
 needs_backend=0
-if wanted site || wanted planted || wanted command || wanted pending; then needs_backend=1; fi
+if wanted site || wanted planted || wanted command || wanted o3 || wanted pending; then needs_backend=1; fi
 if [ "$needs_backend" = 1 ]; then
   if [ -z "$("${compose[@]}" ps -q --status running backend)" ]; then
     echo "Starting the backend..."
@@ -85,7 +88,7 @@ fi
 # 3. Moment 2.
 if [ "$needs_backend" = 1 ]; then
   scripts/openmrs-wait.sh "${OPENMRS_WAIT_TIMEOUT:-1500}" || exit 1
-  for group in site planted command; do
+  for group in site planted command o3; do
     if wanted "$group"; then
       part_at=$(date +%s)
       "${playwright[@]}" --project "$group" --grep-invert @o4-modules-pending || status=1

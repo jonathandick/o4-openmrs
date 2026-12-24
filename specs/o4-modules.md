@@ -1,6 +1,12 @@
 # The O4 module contract (contract 1)
 
-This is the reader's copy of the module contract: what a module may use from the O4 foundation, what it must not do, and how it is checked. It covers contract 1 and its one amendment so far (a module's own `test-backend/` folder). It is written for someone building a module.
+This is the reader's copy of the module contract: what a module may use from the O4 foundation, what it must not do, and how it is checked. It covers contract 1 and its three amendments:
+
+1. a module's own `test-backend/` folder (built);
+2. the one command runs every check a module has, and type-checks it; what "pure" means in `src/clinical/`; modules that make up their data (built);
+3. a module works in O3 too (**agreed, not built yet**: see "Amendment 3" below).
+
+The project owner approved the contract on 17 Dec 2026 and its amendments on 18, 19 and 24 Dec 2026. It is written for someone building a module.
 
 The authority is the code, not this page. The rules are applied by the foundation's build (`packages/assemble/src/o4-modules.ts`), and the same functions are given as a lint setting (`packages/assemble/o4-module-lint.config.mjs`). The checks of the contract itself are in `e2e/o4-modules/`. When the build refuses a module, its message ends "See the contract in specs/o4-modules.md": that is this file.
 
@@ -13,7 +19,9 @@ Synthetic data only, everywhere. A module's checks run against the Docker test b
 - **Site:** a list of modules and settings, compiled together into one application (`sites/reference-48` is one).
 - **Screen:** a page of the module's own, at its own address.
 - **Piece:** something a module adds to a page that is not its own: an entry in a menu, a button in the top bar, a panel. O3 calls these "extensions", and the place they go a "slot".
-- **The contract:** the list below. It has a number. This foundation supports contract 1 only.
+- **The contract:** the list below. It has a number. This foundation supports contract 1 only; no amendment changed the number.
+- **Mocked module:** a module that shows made-up data because the backend lacks what it needs.
+- **Rule numbers.** The checks and the build's comments cite the contract's rules by number. 1 to 9 are the contract's first rules (where a module lives, what it may use, what it must not do, `src/clinical/`, the contract number, the build's refusals, pieces, the one command, a site with no module). 10 to 15 are the `test-backend/` folder. 16 to 24 are amendment 2 and 25 to 31 amendment 3; those are marked where they stand below.
 
 ## What a module is
 
@@ -32,7 +40,7 @@ node packages/assemble/bin/o4-assemble.js build --site sites/reference-48 --o4-p
 
 The folder may be anywhere on the computer. A site that names no module is built exactly as before: same files, same build report.
 
-When a site has at least one module, the build report (`o4-build-report.json` in the built folder) gains `o4Modules`, one entry for each module: `{ "name", "contract", "screens": [{ "path", "component" }], "pieces": [{ "name", "slots": [...], "component" }] }`. A site with no module has no such key.
+When a site has at least one module, the build report (`o4-build-report.json` in the built folder) gains `o4Modules`, one entry for each module: `{ "name", "contract", "screens": [{ "path", "component" }], "pieces": [{ "name", "slots": [...], "component" }] }`. A mocked module's entry also has `mocked` (see "A module that makes up its data"). A site with no module has no such key.
 
 ## What a module may use
 
@@ -76,7 +84,14 @@ Each of these refusals ends "In a module only the files of src/data/ may call th
 
 **Use single-spa, a router of its own, or the browser's history.** Refused: an import of `single-spa`; drawing `BrowserRouter`, `HashRouter`, `MemoryRouter`, `RouterProvider` or `createBrowserRouter` imported from `react-router` or `react-router-dom`; any `.pushState` or `.replaceState`; exporting a function called `startupApp`.
 
-**Clinical logic that is not pure.** Clinical logic lives in `src/clinical/`, as pure functions with tests. A file in `src/clinical/` that imports `react`, `react-dom`, `react-i18next`, `react-router` or `react-router-dom`, anything under `@openmrs/` or `@o4/`, or a file of `src/data/`, is refused.
+**Clinical logic that is not pure** (rules 4 and 21). Clinical logic lives in `src/clinical/`, as pure functions with tests. The folder stands alone, and its functions give the same answer every time. Refused, in a file of `src/clinical/` that is not a test:
+
+- an import of anything but another file of `src/clinical/`: no library, no React or framework, nothing else of the module, an import of a type only included. This is what lets a check load the clinical rules in plain Node with nothing installed;
+- reading the clock: `Date.now`, `Date()`, or `new Date()` with nothing in the brackets. `new Date(text)`, with a time handed in, is allowed. The time is given by whoever calls the function;
+- chance: `Math.random`;
+- the browser's own things: `window`, `document`, `localStorage`, `sessionStorage`, `indexedDB`, `navigator`, `globalThis`. A name the file declares itself is its own, so a dosing window kept in a number called `window` is not refused; nor is a property of that name.
+
+**Made-up data that is not declared.** See "A module that makes up its data".
 
 **Import from `test-backend/`.** See below.
 
@@ -99,7 +114,23 @@ Each file is read as a program, with TypeScript's own parser. Nothing is run.
 - **An import by an absolute path.** Only a relative path that climbs out of the module's folder is refused; an import written as an absolute path (`/...`) is not.
 - **A call hidden inside a library.** The rule on backend calls reads the module's own files. It does not follow a call made inside a library the module installs.
 - **Tests for each clinical function.** `check:module` is red when a module has no test file at all; it does not check that each function in `src/clinical/` has one.
-- **Types.** No part of the checks type-checks a module.
+- **Types, in a site's build.** `check:module` type-checks a module; the build does not. A module nobody ran the command on can reach a site with a type error.
+- **The browser, reached through something handed in.** The rule for `src/clinical/` goes by what the file's own text says.
+- **Made-up data kept somewhere else.** The declaration of a mocked module is the module's own word. The build can hold it against one folder name only, and it does not check that the module's screen says its data is made up.
+
+## A module that makes up its data
+
+Rules 22 and 23. A module that makes up data says so, in its `package.json`, and keeps the made-up data in `src/data/mock/`:
+
+```json
+"o4Mocked": "<one sentence: what is made up>"
+```
+
+- **The declaration and the folder go together.** The build refuses a module that has `src/data/mock/` and no `o4Mocked`, and one that has `o4Mocked` and no such folder. The lint setting does not look at this: it reads one file at a time.
+- **A site decides whether to take one.** The build refuses a mocked module unless the site's module list (`modules.json`) says `"allowMocked": true`; the refusal gives the module's sentence and the line to add. The default is no, so that a page of made-up records cannot reach a real site because nobody noticed.
+- **The build report shows it.** The module's entry under `o4Modules` has `mocked`, holding the sentence. A module that is not mocked has no such key.
+
+`check:module` builds with mocked modules allowed, since it tries the module and deploys nothing, and says at the end that the module is mocked.
 
 ## A module's `test-backend/` folder
 
@@ -115,9 +146,9 @@ A module names what is in it for its checks, in its `package.json`:
 "o4Check": { "setUp": "test-backend/set-up.mjs", "siteSettings": "test-backend/site-settings.json" }
 ```
 
-Both are optional. Both must name a file inside `test-backend/`. The build does not read `o4Check`; only `check:module` does.
+Both are optional. Both must name a file inside `test-backend/`. The build does not read `o4Check`; only `check:module` does. (`o4Check` may also name the module's own browser settings; that file may be anywhere in the module. See "Checking a module".)
 
-- **The set-up script** is run by `check:module` as `node <module folder>/<setUp>`, on the computer that runs the command, against the Docker backend, after the build and before the module's browser scenarios. It is told the backend in three environment variables: `O4_BACKEND_URL` (OpenMRS's web application, `http://localhost:8080/openmrs` unless `OPENMRS_URL` is set), `O4_BACKEND_USER` and `O4_BACKEND_PASSWORD` (`admin` and `Admin123` unless `OPENMRS_USER` and `OPENMRS_PASSWORD` are set). Exit code 0 is a pass. It must be safe to run twice: the command runs it once on every run, on the same backend.
+- **The set-up script** is run by `check:module` as `node <module folder>/<setUp>`, on the computer that runs the command, against the Docker backend, after the build and before the module's browser scenarios. It is told the backend and the site in environment variables, the same ones every other check is given ("What every check is told", below). Exit code 0 is a pass. It must be safe to run twice: the command runs it once on every run, on the same backend.
 - **The site settings file** is in O3's settings-file form, keyed by the module's name: `{ "<module name>": { "<setting>": <value> } }`. The site the command builds loads the site's own settings first and then this file, so the module's values win. The file is copied into the built folder and loaded from there; nothing of it is compiled into the site's files.
 
 Checking someone else's module means running their code: their tests, and now their set-up script, run on the computer that runs the checks.
@@ -141,15 +172,59 @@ It runs these parts, and prints for each `check:module: <part>: running`, then `
 3. **the set-up**: only when `o4Check` names a set-up script; after the build;
 4. **the smoke test**: the foundation's smoke test (`e2e/smoke`) on that build, against the Docker backend;
 5. **the module's tests**;
-6. **the module's browser scenarios**.
+6. **the type check**: only when the module has a TypeScript file among the files the rules read (rule 20);
+7. **the module's browser scenarios**.
 
-It ends with a table of the parts and exits 0 only when every part passed, 1 otherwise. When the build is red, the smoke test and the browser scenarios are not run and count as red. When the set-up is red, the browser scenarios are not run (`not run, because the set-up is red`) and count as red; the smoke test still runs. When `o4Check` names a file outside `test-backend/`, or a file that is not there, the command says so on its error output with the module's name and the file, and builds nothing; the build counts as red. A module that names no `o4Check` gets five parts.
+It ends with a table of the parts and exits 0 only when every part passed, 1 otherwise. When the build is red, the smoke test and the browser scenarios are not run and count as red. When the set-up is red, the browser scenarios are not run (`not run, because the set-up is red`) and count as red; the smoke test still runs. When `o4Check` names a file outside `test-backend/`, or a file that is not there, the command says so on its error output with the module's name and the file, and builds nothing; the build counts as red. A module with no `o4Check` and no TypeScript file gets five parts (rules 15 and 24).
 
 It starts the Docker backend if it is not running and stops it again at the end (unless `KEEP_BACKEND=1`). It serves the built site at `http://localhost:4380/openmrs/spa/`. Its work is in `check-module-work/`.
 
-**A module's tests** are files named `*.test.js`, `*.test.jsx`, `*.test.mjs`, `*.test.ts` or `*.test.tsx`, anywhere in its folder but `node_modules`. They import `describe`, `it` and `expect` from `vitest`, and the module's own files by relative path. They run in this repository's Vitest (`scripts/module-check/vitest.config.mjs`), in Node, with no site and no backend, on a copy of the module's folder made inside this repository, so a module installs nothing. A module with no test file is red. A failing test is named by its file and names.
+**What every check is told** (rule 18). The set-up, the smoke test and the browser scenarios are given the same environment variables, and a module's checks read these names and none of their own:
+
+| Name                  | What it holds                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `O4_MODULE_SITE_URL`  | The site, ending `/openmrs/spa/`: `http://localhost:4380/openmrs/spa/`.                                    |
+| `O4_BACKEND_URL`      | OpenMRS's web application, ending `/openmrs`: `http://localhost:8080/openmrs` unless `OPENMRS_URL` is set. |
+| `O4_BACKEND_USER`     | `admin` unless `OPENMRS_USER` is set.                                                                      |
+| `O4_BACKEND_PASSWORD` | `Admin123` unless `OPENMRS_PASSWORD` is set.                                                               |
+
+**A module's tests** (rule 16) are its files named `*.test.*` or `*.spec.*`, anywhere in its folder but `node_modules`. Each is run by the runner it is written for, which is read from the file: one that imports `vitest` goes to this repository's Vitest (`scripts/module-check/vitest.config.mjs`), one that imports `node:test` to Node's own runner. They run with no site and no backend, on a copy of the module's folder made inside this repository, so a module installs nothing. A module with no test file is red. A failing test is named. **A file that neither runner takes, or that holds no test, is not passed over:** the part is red, and the file is named with the words `not run` and the reason.
+
+**The type check** (rule 20) runs this repository's TypeScript in strict mode over the module's TypeScript files (`scripts/module-check/typecheck.mjs`). Only errors in the module's own files make it red. Errors inside O3's packages or the foundation are not the module's; their number is given and not counted. The module's check files are not type-checked. A site's build does not type-check at all: a type error is a warning that a mistake is likely, and a build should not start to refuse a module because the type checker has a newer version.
 
 **A module's browser scenarios** are files named `*.scenario.js` or `*.scenario.ts`, anywhere in its folder but `node_modules`. They import `test` and `expect` from `@playwright/test`, and run in this repository's Playwright (`scripts/module-check/playwright.config.mjs`) against the built site and the Docker backend. Each starts logged in as the test backend's admin, with a location chosen; `baseURL` is the site's address, so `page.goto('my-module')` opens the module's screen. One at a time, never retried. A module with no browser scenario is red.
+
+**A module's own browser settings** (rule 17). `"o4Check": { "browserSettings": "<file>" }` names a Playwright settings file of the module. Its `use` (screen size, time zone, language), `timeout`, `expect` and `globalSetup` (its own way of logging in) win over the foundation's; what it leaves out stays as the foundation has it. A named file that is not there is red before anything is built.
+
+**The account** (rule 19). After the table, the output ends with an account of the module: for each part, how many files and tests ran and passed; every check file that was not run, with the reason; each kind of check the module does not have; whose browser settings were used; and whether the module is mocked, with its sentence. A part is `passed` only when everything in it ran and passed. Nothing that was not run is called passed. For example:
+
+```text
+the module's tests: 2 files, 5 tests: Vitest 1 file, 3 tests; Node's own runner 1 file, 2 tests; 5 passed
+the type check: not run, because the module has no TypeScript file
+mocked: no (the module declares no o4Mocked)
+```
+
+## Amendment 3: a module works in O3 too
+
+**Agreed on 24 Dec 2026 and not built yet.** There is no `module:for-o3` command and no "in O3" part today. The checks are written; those of scenarios 43 to 54 are on `e2e/o4-modules/pending.json` and are not run.
+
+The promise: a module written for this contract can be used by an O3 distribution, with no change to the module. O4 is not a fork, and a site should be able to take a module without deciding anything about O4. In a trial on 23 Dec 2026, with O3's framework and tools at 11.0.0, O3's own published frontend (3.8.0) and the Docker backend, all 15 modules then written ran in standard O3 after a small conversion made by a script; no module's own file was edited. What had to be converted: O3 does not know `o4Routes`, so a module's own page was blank there; and O3 gives a page no router, so a page that uses react-router's functions failed until the converted start file supplied one.
+
+What O4 must do:
+
+- **25. A module works in O3 with no change to its files,** unless it says why it cannot: `"o4Only": "<one sentence>"` in its `package.json`. It is a promise for every module, not something each one asks for.
+- **26. One command makes a module's O3 version:** `npm run module:for-o3 -- <folder> --out <folder>`. It applies the contract's rules first and stops if any is broken. It writes a package file that O3's own `openmrs assemble` takes, and nothing in the module's folder.
+- **27. The O3 version has everything the module declares:** its pages at the same addresses, its pieces, settings and translations. A page may use what a module may use, react-router included.
+- **28. It stands alone and says what it is for.** It asks an O3 site for no package of the foundation (`@o4/backend` is compiled in), and names the framework version it was made for: 11, the version the foundation is pinned to. Versions 9 and 10 are untried and not promised; versions before 9 lack functions the modules use. Nothing from `test-backend/` and no check file is in it.
+- **29. A mocked module gets no O3 version** unless the command is given `--allow-mocked`; then its version number ends in `-mocked`. O3 has nothing like `allowMocked`: once such a package exists, only its name and its screen say what it is.
+- **30. The one command checks it.** `check:module` gains a part, "in O3": it makes the O3 version, adds it to standard O3 against the Docker backend, runs the module's set-up, and opens each page and piece, which must draw with no error and read their data. The module's own browser scenarios are not run a second time in O3. For a mocked module it makes the version for this check only. For a module that declares `o4Only` the part is not run, and the account gives the module's reason.
+- **31. What the contract allows, O3 can do.** Anything added to the list of what a module may use says how it works in O3, or that a module using it must declare `o4Only`.
+
+What it gives up: something only O4 can offer costs a module its O3 sites, or is left out; a button that works in O4 and fails only in O3 would not be caught; and the rules are applied when the O3 version is made, not again by an O3 site's build. O4's own build does not change: it is still one build, with nothing loaded or joined at run time. The O3 version of a module is loaded at run time by O3, because that is how O3 works.
+
+Not in it: publishing O3 versions to a package registry; O3 sites on other framework versions; O4's own forms engine in O3. Not known: whether a site's own O3 set-up differs from the reference one in a way that matters, and whether Carbon's styles hold inside a converted module (no module imported it when this was tried).
+
+Nothing here is made or endorsed by OpenMRS.
 
 ## The scenarios
 
@@ -189,8 +264,87 @@ The `test-backend/` folder:
 21. With `o4Check` naming a file that is not there, or one outside `test-backend/`, the command fails and names the file.
 22. The module with no `o4Check` and no `test-backend/` gives the same parts from `check:module` as before the folder existed.
 
+Amendment 2, the command runs what the module has:
+
+23. With a second test file, written for Node's own runner (`checks/age.test.mts`), the command passes and says that two files ran and how many tests each runner ran.
+24. With that test made to fail, the command fails and names the test.
+25. A check file that cannot be run is not passed over: with `checks/other.test.js` written for neither runner, with `checks/other.spec.js`, or with a file for Node's runner that holds no test, the command is red, names the file and says it was not run.
+26. With a browser settings file that sets a time zone, and a scenario that passes only in that time zone and reaches the site by `O4_MODULE_SITE_URL`, the command passes. With `browserSettings` naming a file that is not there, it is red before anything is built, and names the file.
+27. In that run, the set-up script and a browser scenario each reach the backend by joining `/ws/rest/v1/session` to `O4_BACKEND_URL` as given, and each is answered as the logged-in admin.
+28. The output on the made-up module ends with the account: for each part the files and tests run; that there is no type check because the module has no TypeScript file; that it is not mocked. The lines that name the parts are what they were before.
+
+The type check:
+
+29. A TypeScript module with no error passes, and the output names the type check. Its screen uses O3's framework; the errors inside O3's own files do not turn the part red, and the account gives their number.
+30. A module with no TypeScript file has no such part.
+31. With a number handed to a function of the module's that takes text, the command fails, names the type check as the red part, and gives the file and the line.
+
+The clinical folder stands alone:
+
+32. A file in `src/clinical/` that imports a date library, and one that imports Carbon, are each refused.
+33. One that imports a file of the module outside `src/clinical/`, and one that imports only a type from it, are each refused.
+34. Files of `src/clinical/` that import each other and nothing else build. A test file there that imports a library builds.
+35. A file that calls `Date.now()`, one that calls `new Date()` with nothing in the brackets, and one that calls `Math.random()` are each refused. One that calls `new Date(text)` builds.
+36. A file that reads `window.sessionStorage`, one that reads `document`, and one that reads `localStorage` are each refused. A file with a number of its own called `window` builds.
+37. The lint setting agrees with the build on 32 to 36.
+
+A mocked module:
+
+38. The mocked copy builds at a site that allows mocked modules, and its entry in the build report holds `mocked` with the sentence.
+39. At a site that has not said yes it is refused; the message names the module, says it is mocked, and says what to add.
+40. A module with `src/data/mock/` and no `o4Mocked` is refused, and so is one with `o4Mocked` and no such folder.
+41. The made-up module as it stands builds at a site that does not allow mocked modules, and its entry in the build report is what it was.
+42. The command on the mocked copy passes, and its account says the module is mocked and gives the sentence.
+
+Amendment 3, a module works in O3 too (43 to 54 are not built; "in O3" means in the pinned standard O3 frontend, with the module's O3 version added, against the Docker backend):
+
+43. In O3, logged in, the made-up module's address shows its heading and the logged-in user's name, read from the backend.
+44. In O3, the help menu holds its entry, and choosing it opens the module's page.
+45. A copy with a page at an address with a changing part, using react-router's functions, shows that part in O3; its link to another such address shows the other.
+46. In O3, a value given in the site's settings file shows on the module's screen.
+47. `openmrs assemble`, given the package file, puts the module in the import map and the routes registry it writes, and exits 0.
+48. After the command, every file in the module's folder is as it was, and no file has been added.
+49. The package file names no package of the foundation among what it needs, names the framework version, and holds no file from `test-backend/` and no check file.
+50. A copy whose screen calls the backend gets no O3 version; the message names the file and the fault, as the build's does, and no package is written.
+51. A copy that declares `o4Mocked` gets no O3 version, and the message says what to add. With `--allow-mocked` one is made, and its version number ends in `-mocked`.
+52. `check:module` on the made-up module passes, and its output and account name the part "in O3" and what it opened.
+53. With a copy whose page draws in O4 and fails in O3, the command fails and names the page.
+54. With `o4Only` declared, the part is not run, the account gives the reason, and the other parts are as before. With `o4Only` declared and empty, the command is red.
+55. The full site built with the made-up module has the same files as before amendment 3.
+
+## The planted faults
+
+A check that has never gone red proves little. For each fault below, the build or the command is made wrong on purpose, and the scenario named must go red. `harness/plant-o4-modules-build-fault.sh <number>` does it for faults 1 to 4 and 6 to 17; fault 5 is a faulty module, tried in every run. Each of these was shown red in Dec 2026. On 24 Dec 2026 the patches of faults 1, 4, 8, 9 and 12 no longer fit the code they change and have to be made again before those faults can be planted. Faults 18 to 24 belong to amendment 3 and cannot be planted before it is built.
+
+1. The rules are applied only to a module whose folder is inside this repository. (5 to 10)
+2. Whether a file may call the backend is decided by its name, not its place. (6)
+3. The contract number is read and any number accepted. (9)
+4. The module's tests are run and their result not counted. (13)
+5. A module's entry in the help menu is drawn on the home page only. (3)
+6. A folder named `test-backend` is exempt wherever it is. (14)
+7. An import from `test-backend/` is not refused. (15)
+8. The set-up is run and how it ended is ignored. (20)
+9. The module's site settings are built in and never loaded. (19)
+10. The tests for Node's runner are run and how they ended is ignored. (24)
+11. A check file no runner takes is left out without a word. (25)
+12. The module's browser settings are read, and the foundation's used all the same. (26)
+13. The type check runs and its result is not counted. (31)
+14. The rule for `src/clinical/` goes by a list of libraries it knows, so another passes. (32)
+15. The browser's things are refused by the word alone, so a number called `window` is refused. (36)
+16. A site's setting on mocked modules is read and never applied. (39)
+17. The build report leaves `mocked` out. (38)
+18. The converted `routes.json` leaves the pages out. (43)
+19. The converted start file supplies no router. (45)
+20. The rules are not applied before the O3 version is made. (50)
+21. `--allow-mocked` is taken as given whether or not it is. (51)
+22. The "in O3" part runs and its result is not counted. (53)
+23. `@o4/backend` is left as something the site must supply. (49)
+24. The part calls a page drawn when O3 shows its own error message in the page's place. (53)
+
 ## Not yet
 
+- Amendment 3, all of it but its checks.
+- A band, drawn by the foundation, on every screen of a mocked module; and a module that is partly mocked saying which screens.
 - A module is named by its folder. Publishing modules or the foundation as packages with version numbers, and a site naming a module by version, is a later step. Until then a module's checks run from a checkout of this repository, beside the module.
 - One contract number at a time.
 - A module that replaces one of O3's own modules.

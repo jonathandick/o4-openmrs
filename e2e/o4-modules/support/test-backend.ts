@@ -163,5 +163,12 @@ export function firstAt(lines: PartLine[], part: string, said: PartLine['said'])
   return lines.find((l) => l.part === part && l.said === said)?.at ?? -1;
 }
 
+/**
+ * Amendment 3's part (rule 30: `check:module` gains a part, "in O3"). The checks
+ * 18 (both), 20, 22 and 28 leave this one name, and no other, out where they say which parts may
+ * be named: the project owner's yes of 24 Dec 2026 (the decisions record).
+ */
+export const inO3Part = 'in O3';
+
 /** The amendment's own word for the part: "the set-up". */
 export const setUpWord = /set[- ]?up/i;

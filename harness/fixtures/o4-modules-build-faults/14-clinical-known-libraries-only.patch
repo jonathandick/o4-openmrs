@@ -1,0 +1,26 @@
+diff --git a/packages/assemble/src/o4-modules.ts b/packages/assemble/src/o4-modules.ts
+index 6c9561c..a337857 100644
+--- a/packages/assemble/src/o4-modules.ts
++++ b/packages/assemble/src/o4-modules.ts
+@@ -362,7 +362,20 @@ export function ruleUses(file: ModuleFile): string[] {
+         found.add(`it draws ${name}, a router of its own (the shell draws the router)`);
+       }
+     }
+-    if (inClinical && !(where !== undefined && where.startsWith(clinicalFolder))) {
++    // Planted fault 14: the libraries refused are those on a list it knows; another passes.
++    const knownLibrary =
++      /^react(-dom|-i18next|-router(-dom)?)?($|\/)/.test(spec) ||
++      spec.startsWith('@openmrs/') ||
++      spec.startsWith('@o4/') ||
++      spec.startsWith('@carbon/') ||
++      spec === 'date-fns' ||
++      spec.startsWith('date-fns/') ||
++      spec === 'dayjs' ||
++      spec === 'moment';
++    if (
++      inClinical &&
++      (where !== undefined ? !where.startsWith(clinicalFolder) : knownLibrary)
++    ) {
+       found.add(
+         `it is in ${clinicalFolder} and imports ${spec}; ${clinicalFolder} stands alone: it imports only other files of ${clinicalFolder} (no library, no React or framework, nothing else of the module)`,
+       );

@@ -9,6 +9,8 @@
 //            Docker backend. Moment 2.
 //   planted  planted fault 5 in a running full site. Moment 2.
 //   command  scenarios 12 and 13: `npm run check:module`. Moment 2.
+//   o3       scenarios 43 to 46 (amendment 3): a module's O3 version in the pinned standard O3
+//            frontend (port 4374), against the Docker backend. Moment 2.
 // Tests of what the slice did not build are pending (pending.json, support/marks.ts).
 //
 // The files end in .scenario.ts, so the repo's main Playwright and Vitest runs leave them alone.
@@ -40,6 +42,7 @@ export default defineConfig({
     { name: 'build', testDir: './build', timeout: 10 * 60_000 },
     { name: 'site', testDir: './site', timeout: 5 * 60_000 },
     { name: 'planted', testDir: './planted', timeout: 5 * 60_000 },
+    { name: 'o3', testDir: './o3', timeout: 5 * 60_000 },
     { name: 'command', testDir: './command', timeout: 50 * 60_000 },
   ],
 });

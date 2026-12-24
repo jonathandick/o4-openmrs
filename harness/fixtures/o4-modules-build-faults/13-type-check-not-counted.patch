@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index 0b3536f..f39ea43 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -158,7 +158,7 @@ mkdir -p "$work/module"
+ (cd "$folder" && tar --exclude=node_modules --exclude=.git -cf - .) | tar -xf - -C "$work/module"
+ tests() { node scripts/module-check/tests.mjs "$work/module" "$root" "$work/account-tests.txt"; }
+ part tests tests
+-typecheck() { node scripts/module-check/typecheck.mjs "$work/module" "$root" "$work" "$work/account-typecheck.txt"; }
++typecheck() { node scripts/module-check/typecheck.mjs "$work/module" "$root" "$work" "$work/account-typecheck.txt" || true; }
+ if [ -n "$has_typescript" ]; then part typecheck typecheck; fi
+ 
+ # 3 and 5 need the backend and the build.

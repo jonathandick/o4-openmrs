@@ -1,9 +1,15 @@
 #!/bin/bash
-# Plants planted fault 1, 2, 3, 4, 6, 7, 8 or 9 of specs/o4-modules.md (6 to 9 are amendment 1's)
-# in the real build or command, runs the tests that must catch it, takes the plant out again, and
-# says whether it was caught.
+# Plants planted fault 1, 2, 3, 4, 6, 7, 8, 9 or 10 to 17 of specs/o4-modules.md (6 to 9 are
+# amendment 1's, 10 to 17 amendment 2's) in the real build or command, runs the tests that must
+# catch it, takes the plant out again, and says whether it was caught.
 #
-#   harness/plant-o4-modules-build-fault.sh 1|2|3|4|6|7|8|9
+#   harness/plant-o4-modules-build-fault.sh 1|2|3|4|6|7|8|9|10|11|12|13|14|15|16|17
+#
+# Faults 10 to 17: e2e/o4-modules/README.md, "For the planter of faults 10 to 17". Their patches
+# change scripts/module-check/tests.mjs (10, 11), scripts/module-check/playwright.config.mjs (12),
+# scripts/check-module.sh (13), packages/assemble/src/o4-modules.ts (14, 15) or
+# packages/assemble/src/build.ts (16, 17). Faults 10 to 13 run the command group's scenarios 23 to
+# 31 (the Docker backend up, left running); faults 14 to 17 the build group's 32 to 41, no backend.
 #
 # What each faulty build does, and which tests must go red and stay green, is in
 # e2e/o4-modules/README.md, "For the planter" (faults 1 to 4) and "For the planter of faults 6 to
@@ -37,8 +43,16 @@ case "$fault" in
   7) patch=harness/fixtures/o4-modules-build-faults/7-test-backend-import-allowed.patch ;;
   8) patch=harness/fixtures/o4-modules-build-faults/8-set-up-end-ignored.patch ;;
   9) patch=harness/fixtures/o4-modules-build-faults/9-site-settings-not-loaded.patch ;;
+  10) patch=harness/fixtures/o4-modules-build-faults/10-node-runner-end-ignored.patch ;;
+  11) patch=harness/fixtures/o4-modules-build-faults/11-unrun-file-left-out.patch ;;
+  12) patch=harness/fixtures/o4-modules-build-faults/12-browser-settings-read-not-used.patch ;;
+  13) patch=harness/fixtures/o4-modules-build-faults/13-type-check-not-counted.patch ;;
+  14) patch=harness/fixtures/o4-modules-build-faults/14-clinical-known-libraries-only.patch ;;
+  15) patch=harness/fixtures/o4-modules-build-faults/15-browser-things-by-word.patch ;;
+  16) patch=harness/fixtures/o4-modules-build-faults/16-allow-mocked-not-applied.patch ;;
+  17) patch=harness/fixtures/o4-modules-build-faults/17-report-leaves-mocked-out.patch ;;
   *)
-    echo "usage: $0 1|2|3|4|6|7|8|9" >&2
+    echo "usage: $0 1|2|3|4|6|7|8|9|10|11|12|13|14|15|16|17" >&2
     exit 2
     ;;
 esac
@@ -48,7 +62,11 @@ if [ ! -d sites/reference-48/node_modules ]; then
   exit 2
 fi
 guarded=packages/assemble
-case "$fault" in 4 | 8 | 9) guarded=scripts/check-module.sh ;; esac
+case "$fault" in
+  4 | 8 | 9 | 13) guarded=scripts/check-module.sh ;;
+  10 | 11) guarded=scripts/module-check/tests.mjs ;;
+  12) guarded=scripts/module-check/playwright.config.mjs ;;
+esac
 if [ -n "$(git status --porcelain -- "$guarded")" ]; then
   echo "plant: ${guarded} has changes of its own; commit or put them away first." >&2
   exit 2
@@ -70,8 +88,16 @@ case "$fault" in
   4) project=command grep='1[23]\. check:module ' ;;
   6 | 7) project=build grep='(^|\s)(6|1[4-7])\. (refused|builds|the lint setting|the same four)' ;;
   8 | 9) project=command grep='(^|\s)(1[89]|2[0-2])\. (check:module|in that same run|run a second time)' ;;
+  10) project=command grep=' 2[34]\. ' ;;
+  11) project=command grep=' 2[358]\. ' ;;
+  12) project=command grep=' 2[67]\. ' ;;
+  13) project=command grep=' (29|31)\. ' ;;
+  14) project=build grep=' 3[247]\. ' ;;
+  15) project=build grep=' 3[67]\. ' ;;
+  16) project=build grep=' (3[89]|41)\. ' ;;
+  17) project=build grep=' (3[89]|4[01])\. ' ;;
 esac
-case "$fault" in 4 | 8 | 9) export KEEP_BACKEND=1 ;; esac
+case "$fault" in 4 | 8 | 9 | 1[0-3]) export KEEP_BACKEND=1 ;; esac
 PLAYWRIGHT_JSON_OUTPUT_NAME="$results" npx playwright test -c e2e/o4-modules/playwright.config.ts \
   --project "$project" --trace off --reporter=list,json --grep "$grep"
 
@@ -153,6 +179,30 @@ if (fault === '6' || fault === '7') {
   const first = mustRed.find((t) => t.startsWith('18. '));
   const message = first && why.has(`${first}:full`) ? why.get(`${first}:full`) : '';
   if (!/check:module: the set-up: passed/.test(message)) problems0.push('the set-up part of 18 did not say passed (or 18 did not show its output)');
+} else if (Number(fault) >= 10) {
+  // Amendment 2 (faults 10 to 17): e2e/o4-modules/README.md, "For the planter of faults 10 to 17".
+  // Each entry is the start of a title; each must name at least one test that ran.
+  const table = {
+    10: { red: ['24. '], green: ['23. '] },
+    11: { red: ['25. '], green: ['23. ', '28. '], count: { '25. ': 3 } },
+    12: { red: ['26. check:module passes ', '27. '], green: ['26. check:module is red before anything is built'] },
+    13: { red: ['31. '], green: ['29. '] },
+    14: { red: ["32. refused: a file in src/clinical/ that imports a library on nobody's list", '37. the lint setting refuses '], green: ['34. '] },
+    15: { red: ['36. builds: ', '37. the lint setting passes ', '37. the lint setting refuses '], green: ['36. refused: '], count: { '36. refused: ': 3 } },
+    16: { red: ['39. '], green: ['38. ', '41. '] },
+    17: { red: ['38. '], green: ['39. ', '40. ', '41. '], count: { '40. ': 2 } },
+  }[fault];
+  const all = [...outcome.keys()];
+  const pick = (start) => {
+    const found = all.filter((t) => t.startsWith(start));
+    if (found.length === 0) problems0.push(`no test starting "${start}" ran`);
+    const n = table.count?.[start];
+    if (n !== undefined && found.length !== n) problems0.push(`expected ${n} tests starting "${start}", ran ${found.length}`);
+    return found;
+  };
+  mustRed = table.red.flatMap(pick);
+  mustGreen = table.green.flatMap(pick);
+  notNamed = all.filter((t) => !mustRed.includes(t) && !mustGreen.includes(t));
 } else if (fault === '1') {
   // The README: red every "5." to "10. refused" test but the one inside the repo; that one green.
   mustRed = everyRefused.filter((t) => !inside.includes(t));

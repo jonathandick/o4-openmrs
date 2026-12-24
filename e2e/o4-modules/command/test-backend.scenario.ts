@@ -25,6 +25,7 @@ import {
   copyWithTestBackend,
   firstAt,
   fiveParts,
+  inO3Part,
   o4Check,
   otherParts,
   partLines,
@@ -85,7 +86,7 @@ async function removeThing(): Promise<void> {
 
 /** The set-up's part: the one part named that is not one of the five, holding "set-up". */
 function setUpPart(lines: PartLine[], output: string): string {
-  const others = otherParts(lines);
+  const others = otherParts(lines).filter((part) => part !== inO3Part);
   expect(others, `one part besides the five is named: the set-up\n${output}`).toHaveLength(1);
   const part = others[0] ?? '';
   expect(part, `that part is named for the set-up\n${output}`).toMatch(setUpWord);
@@ -361,7 +362,10 @@ test(
     const output = shown(ran);
     expect(ran.code, `check:module passes\n${output}`).toBe(0);
     const lines = partLines(ran.output);
-    expect(otherParts(lines), `no part but the five is named\n${output}`).toEqual([]);
+    expect(
+      otherParts(lines).filter((part) => part !== inO3Part),
+      `no part but the five is named\n${output}`,
+    ).toEqual([]);
     for (const part of fiveParts) {
       expect(firstAt(lines, part, 'running'), `${part}: running\n${output}`).toBeGreaterThanOrEqual(
         0,

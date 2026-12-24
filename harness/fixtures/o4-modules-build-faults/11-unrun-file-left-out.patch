@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/tests.mjs b/scripts/module-check/tests.mjs
+index 9f66962..68bd83c 100644
+--- a/scripts/module-check/tests.mjs
++++ b/scripts/module-check/tests.mjs
+@@ -42,6 +42,8 @@ const imports = (text, name) =>
+ const vitestFiles = [];
+ const nodeFiles = [];
+ const notRun = [];
++// Planted fault 11: a check file no runner takes is left out without a word.
++notRun.push = () => notRun.length;
+ for (const file of found) {
+   const text = readFileSync(path.join(copy, file), 'utf8');
+   if (imports(text, 'vitest')) vitestFiles.push(file);

@@ -1,0 +1,13 @@
+diff --git a/packages/assemble/src/build.ts b/packages/assemble/src/build.ts
+index 9af0ee0..419f046 100644
+--- a/packages/assemble/src/build.ts
++++ b/packages/assemble/src/build.ts
+@@ -348,7 +348,7 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
+           module.name,
+           mocked,
+           existsSync(mockDir) && statSync(mockDir).isDirectory(),
+-          found.allowMocked,
++          found.allowMocked || true, // Planted fault 16: the site's setting is read, never applied.
+         ),
+       );
+       o4ModuleReports.push({

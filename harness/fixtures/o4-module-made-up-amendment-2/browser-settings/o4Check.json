@@ -1,0 +1,4 @@
+{
+  "setUp": "test-backend/session.mjs",
+  "browserSettings": "browser-settings.mjs"
+}

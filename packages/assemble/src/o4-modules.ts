@@ -232,6 +232,95 @@ const frameworkInside = (spec: string): boolean =>
   spec.startsWith('@openmrs/esm-framework/') ||
   (/^@openmrs\/esm-[^/]+/.test(spec) && spec !== '@openmrs/esm-framework');
 
+/** Every name the file declares itself (a constant, a parameter, a function, an import). */
+function declaredNames(tree: ts.SourceFile): Set<string> {
+  const names = new Set<string>();
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isIdentifier(node) &&
+      (ts.isVariableDeclaration(node.parent) ||
+        ts.isParameter(node.parent) ||
+        ts.isBindingElement(node.parent) ||
+        ts.isFunctionDeclaration(node.parent) ||
+        ts.isFunctionExpression(node.parent) ||
+        ts.isClassDeclaration(node.parent) ||
+        ts.isImportSpecifier(node.parent) ||
+        ts.isImportClause(node.parent) ||
+        ts.isNamespaceImport(node.parent)) &&
+      node.parent.name === node
+    ) {
+      names.add(node.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  return names;
+}
+
+/** The browser's own things a file in src/clinical/ may not read (rule 21, way B). */
+const browserThings = new Set([
+  'window',
+  'document',
+  'localStorage',
+  'sessionStorage',
+  'indexedDB',
+  'navigator',
+  'globalThis',
+]);
+
+/**
+ * Rule 21, way B: a file in src/clinical/ gives the same answer every time. It does not read the
+ * clock (`Date.now()`, `new Date()` with nothing in the brackets), chance (`Math.random()`) or
+ * the browser's own things. A name the file declares itself (a dosing `window`) is the file's own.
+ */
+function clinicalReads(node: ts.Node, own: Set<string>, found: Set<string>): void {
+  const why = 'src/clinical/ gives the same answer every time';
+  if (
+    ts.isPropertyAccessExpression(node) &&
+    ts.isIdentifier(node.expression) &&
+    !own.has(node.expression.text)
+  ) {
+    const from = node.expression.text;
+    if (from === 'Date' && node.name.text === 'now') {
+      found.add(`it reads the clock with Date.now; ${why}: the time is handed in by the caller`);
+    } else if (from === 'Math' && node.name.text === 'random') {
+      found.add(`it reads chance with Math.random; ${why}`);
+    }
+  }
+  if (
+    ts.isNewExpression(node) &&
+    ts.isIdentifier(node.expression) &&
+    node.expression.text === 'Date' &&
+    !own.has('Date') &&
+    (node.arguments === undefined || node.arguments.length === 0)
+  ) {
+    found.add(
+      `it reads the clock with new Date() and nothing in the brackets (Date); ${why}: the time is handed in by the caller`,
+    );
+  }
+  if (
+    ts.isCallExpression(node) &&
+    ts.isIdentifier(node.expression) &&
+    node.expression.text === 'Date' &&
+    !own.has('Date')
+  ) {
+    found.add(`it reads the clock with Date() (Date); ${why}: the time is handed in by the caller`);
+  }
+  if (
+    ts.isIdentifier(node) &&
+    browserThings.has(node.text) &&
+    !own.has(node.text) &&
+    !namesAPart(node)
+  ) {
+    const parent = node.parent;
+    const reached =
+      ts.isPropertyAccessExpression(parent) && parent.expression === node
+        ? `${node.text}.${parent.name.text}`
+        : node.text;
+    found.add(`it reads ${reached}, the browser's own thing; ${why}`);
+  }
+}
+
 /** Scenarios 5, 7, 8 and 10 for one file: what it does that a module must not. */
 export function ruleUses(file: ModuleFile): string[] {
   const tree = ts.createSourceFile(
@@ -243,6 +332,7 @@ export function ruleUses(file: ModuleFile): string[] {
   );
   const found = new Set<string>();
   const inClinical = file.path.startsWith(clinicalFolder);
+  const own = inClinical ? declaredNames(tree) : new Set<string>();
   for (const { spec, names } of importsOf(tree)) {
     const where = resolveRelative(file.path, spec);
     if (where !== undefined && (where.startsWith('..') || path.posix.isAbsolute(where))) {
@@ -272,20 +362,10 @@ export function ruleUses(file: ModuleFile): string[] {
         found.add(`it draws ${name}, a router of its own (the shell draws the router)`);
       }
     }
-    if (inClinical) {
-      const toData =
-        where !== undefined &&
-        (where === 'src/data' || where.startsWith(dataFolder) || where.startsWith('src/data.'));
-      if (
-        /^react(-dom|-i18next|-router(-dom)?)?($|\/)/.test(spec) ||
-        spec.startsWith('@openmrs/') ||
-        spec.startsWith('@o4/') ||
-        toData
-      ) {
-        found.add(
-          `it is in ${clinicalFolder} and imports ${spec}; clinical logic is pure functions that import no React, framework or data folder`,
-        );
-      }
+    if (inClinical && !(where !== undefined && where.startsWith(clinicalFolder))) {
+      found.add(
+        `it is in ${clinicalFolder} and imports ${spec}; ${clinicalFolder} stands alone: it imports only other files of ${clinicalFolder} (no library, no React or framework, nothing else of the module)`,
+      );
     }
   }
   const visit = (node: ts.Node): void => {
@@ -326,6 +406,7 @@ export function ruleUses(file: ModuleFile): string[] {
     ) {
       found.add('it exports startupApp; a module has no start function of its own');
     }
+    if (inClinical) clinicalReads(node, own, found);
     ts.forEachChild(node, visit);
   };
   visit(tree);
@@ -368,6 +449,48 @@ export interface O4ModuleReport {
   contract: number;
   screens: { path: string; component: string }[];
   pieces: O4Piece[];
+  /** Amendment 2, rule 22: what is made up, in the module's own sentence. Only a mocked module has it. */
+  mocked?: string;
+}
+
+/** Amendment 2, rule 22: the folder of a mocked module's made-up data. */
+export const mockFolder = 'src/data/mock';
+
+/** The `o4Mocked` sentence a package.json holds, if it holds one. */
+export function mockedOf(packageJson: unknown): string | undefined {
+  const value =
+    typeof packageJson === 'object' && packageJson !== null
+      ? (packageJson as Record<string, unknown>)['o4Mocked']
+      : undefined;
+  return typeof value === 'string' && value.trim() !== '' ? value : undefined;
+}
+
+/**
+ * Rules 22 and 23: the folder of made-up data and the declaration agree, and a site that has not
+ * said `"allowMocked": true` does not take a mocked module.
+ */
+export function mockedProblems(
+  moduleName: string,
+  mocked: string | undefined,
+  hasFolder: boolean,
+  siteAllows: boolean,
+): string[] {
+  if (mocked === undefined && hasFolder) {
+    return [
+      `${moduleName}: package.json: it has ${mockFolder}/ and no o4Mocked. A module that makes up data says so: add "o4Mocked": "<one sentence: what is made up>" to its package.json`,
+    ];
+  }
+  if (mocked !== undefined && !hasFolder) {
+    return [
+      `${moduleName}: package.json: it names o4Mocked and has no ${mockFolder}/ folder. Made-up data is kept in ${mockFolder}/`,
+    ];
+  }
+  if (mocked !== undefined && !siteAllows) {
+    return [
+      `${moduleName}: package.json: it is mocked (${mocked}) and this site's module list does not take mocked modules. Add "allowMocked": true to the site's module list to take it`,
+    ];
+  }
+  return [];
 }
 
 /** The pieces a module declares in its routes.json, as an O3 module does, under "extensions". */

@@ -118,6 +118,8 @@ export interface ModuleList {
   pageTitle: string | undefined;
   /** The default language the site asks for, if any. */
   defaultLocale: string | undefined;
+  /** Amendment 2, rule 23: the site takes mocked O4 modules (`"allowMocked": true`). */
+  allowMocked: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -345,6 +347,11 @@ export function parseModuleList(
     throw new Error(`${where}: "defaultLocale" must be a language code such as "fr" or "pt-BR"`);
   }
 
+  const rawAllowMocked = settings['allowMocked'];
+  if (rawAllowMocked !== undefined && typeof rawAllowMocked !== 'boolean') {
+    throw new Error(`${where}: "allowMocked" must be true or false`);
+  }
+
   return {
     modules,
     libraries,
@@ -352,6 +359,7 @@ export function parseModuleList(
     excluded,
     ownLibraries,
     o3Repositories,
+    allowMocked: rawAllowMocked === true,
     sharedLibrariesFrom: typeof rawShared === 'string' ? rawShared : undefined,
     release: rawRelease,
     pageTitle: typeof rawTitle === 'string' ? rawTitle : undefined,
@@ -507,6 +515,8 @@ export interface Site {
   pageTitle: string | undefined;
   defaultLocale: string | undefined;
   favicon: string | undefined;
+  /** Amendment 2, rule 23: the site's module list says `"allowMocked": true`. */
+  allowMocked: boolean;
 }
 
 /** The installed folder of a package, as seen from the site's top level. */
@@ -683,6 +693,7 @@ export function loadSite(siteDir: string, list: ModuleList): Site {
     declared,
     pageTitle: list.pageTitle,
     defaultLocale: list.defaultLocale,
+    allowMocked: list.allowMocked,
     favicon: existsSync(path.join(dir, 'favicon.ico')) ? path.join(dir, 'favicon.ico') : undefined,
   };
 }

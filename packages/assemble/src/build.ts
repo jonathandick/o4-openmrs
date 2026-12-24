@@ -44,6 +44,9 @@ import {
   contractOf,
   contractProblems,
   declaredPieces,
+  mockedOf,
+  mockedProblems,
+  mockFolder,
   moduleFiles,
   planBackend,
   ruleProblems,
@@ -338,11 +341,22 @@ export async function build(options: BuildOptions): Promise<BuildResult> {
       if (bad.length > 0 || typeof contract !== 'number') continue;
       const files = moduleFiles(module.dir);
       broken.push(...backendCallProblems(module.name, files), ...ruleProblems(module.name, files));
+      const mocked = mockedOf(readJson(path.join(module.dir, 'package.json')));
+      const mockDir = path.join(module.dir, ...mockFolder.split('/'));
+      broken.push(
+        ...mockedProblems(
+          module.name,
+          mocked,
+          existsSync(mockDir) && statSync(mockDir).isDirectory(),
+          found.allowMocked,
+        ),
+      );
       o4ModuleReports.push({
         name: module.name,
         contract,
         screens: declaredRoutes({ name: module.name, routes: module.routes }),
         pieces: declaredPieces(module.routes),
+        ...(mocked === undefined ? {} : { mocked }),
       });
     }
     if (broken.length > 0) {

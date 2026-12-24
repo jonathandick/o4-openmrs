@@ -168,7 +168,10 @@ export function createParcelMounter(): (config: ConfigInput, customProps: Props)
   return start;
 }
 
-/** O3's name: start an extension in a slot. The bookkeeping for settings is O3's, unchanged. */
+/**
+ * O3's name: start an extension in a slot. The bookkeeping for settings is O3's; only the moment
+ * the piece is told to it differs (after its module is loaded, see below).
+ */
 export async function renderExtension(
   domElement: HTMLElement | null,
   extensionSlotName: string,
@@ -199,7 +202,14 @@ export async function renderExtension(
       console.error(`Forgetting the extension '${extensionId}' failed`, error);
     }
   };
-  let config: Config;
+  // The piece's module is loaded first, and only then is the piece told to O3's settings
+  // bookkeeping. Telling it makes O3 read the site's settings for the piece's module at once,
+  // against whatever settings the module has declared by then; a module declares them when its
+  // start file is loaded. In the other order (O3's own) every setting a site gives the module is
+  // reported in the console as "Unknown config key ... Ignoring" until the file has arrived,
+  // although the module declares it. Nothing reads the piece's settings before it is started,
+  // which is after both.
+  const config: Config = await load();
   try {
     registerExtensionRendering({
       renderingId,
@@ -209,7 +219,6 @@ export async function renderExtension(
       slotName: extensionSlotName,
       slotModuleName: extensionSlotModuleName,
     });
-    config = await load();
   } catch (error) {
     forget();
     throw error;

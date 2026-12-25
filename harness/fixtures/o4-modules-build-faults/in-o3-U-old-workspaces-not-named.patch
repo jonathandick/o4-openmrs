@@ -1,0 +1,25 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..df1e6f6 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -334,7 +334,6 @@ const unaccounted = new Set([
+   ...pageAddresses.map((address) => `the page ${String(address)}`),
+   ...extensions.map((one) => `the piece ${one.name}`),
+   ...workspaces.map((one) => `the workspace ${one.name}`),
+-  ...(routes.workspaces ?? []).map((one) => `the workspace ${one.name}`),
+ ]);
+ 
+ let red = false;
+@@ -498,12 +497,6 @@ async function openWorkspaces(page, chart) {
+       await judged(page, what, await problemWith(page, drawn, 30_000));
+     }
+   }
+-  for (const { name } of routes.workspaces ?? []) {
+-    notOpened(
+-      `the workspace ${name}`,
+-      'it is declared under "workspaces", and this part opens only those under "workspaces2"',
+-    );
+-  }
+ }
+ 
+ // ---------------------------------------------------------------------------------------------

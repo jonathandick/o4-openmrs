@@ -1,0 +1,52 @@
+diff --git a/src/index.js b/src/index.js
+index a54f249..5813fac 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -32,3 +32,4 @@ export const appMenuLink = forO3(pieces.AppMenuLink, 'made-up-app-menu-link');
+ export const appMenuLinkThrows = forO3(pieces.AppMenuLinkThrows, 'made-up-app-menu-link-throws');
+ export const nowherePiece = forO3(pieces.NowherePiece, 'made-up-nowhere-piece');
+ export const helpEntry = forO3(pieces.HelpEntry, 'made-up-help-entry');
++export const emptyPanel = forO3(pieces.EmptyPanel, 'emptyPanel');
+diff --git a/src/pieces.js b/src/pieces.js
+index 6c55887..3d703ae 100644
+--- a/src/pieces.js
++++ b/src/pieces.js
+@@ -168,3 +168,8 @@ export function NowherePiece() {
+ export function HelpEntry() {
+   return h('p', null, 'Made-up help ', h(Read, { piece: 'made-up-help-entry', read: userName }));
+ }
++
++/** The probe's: a side panel with a title and nothing under it. */
++export function EmptyPanel() {
++  return h(Workspace2, { title: 'Made-up empty panel' });
++}
+diff --git a/src/routes.json b/src/routes.json
+index 98cd4a6..481931c 100644
+--- a/src/routes.json
++++ b/src/routes.json
+@@ -1,3 +1,24 @@
+ {
+-  "extensions": []
++  "workspaces2": [
++    {
++      "name": "made-up-panel",
++      "component": "panel",
++      "window": "made-up-panel-window"
++    },
++    {
++      "name": "made-up-empty-panel",
++      "component": "emptyPanel",
++      "window": "made-up-empty-panel-window"
++    }
++  ],
++  "workspaceWindows2": [
++    {
++      "name": "made-up-panel-window",
++      "group": "patient-chart"
++    },
++    {
++      "name": "made-up-empty-panel-window",
++      "group": "patient-chart"
++    }
++  ]
+ }

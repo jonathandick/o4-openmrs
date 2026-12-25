@@ -1,0 +1,23 @@
+diff --git a/src/routes.json b/src/routes.json
+index 98cd4a6..e73a889 100644
+--- a/src/routes.json
++++ b/src/routes.json
+@@ -1,3 +1,17 @@
+ {
+-  "extensions": []
++  "extensions": [
++    {
++      "name": "made-up-app-menu-link",
++      "slot": "app-menu-slot",
++      "component": "appMenuLink"
++    }
++  ],
++  "workspaces": [
++    {
++      "name": "made-up-old-panel",
++      "component": "panel",
++      "title": "Made-up old panel",
++      "type": "made-up"
++    }
++  ]
+ }

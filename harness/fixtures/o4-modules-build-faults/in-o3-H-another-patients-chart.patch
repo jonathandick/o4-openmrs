@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..e04df8d 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -385,7 +385,7 @@ async function openPages(page) {
+ const patientName = process.env['SMOKE_PATIENT'] ?? 'Joshua Johnson';
+ async function findPatient() {
+   const response = await fetch(
+-    `${backend.href}/ws/rest/v1/patient?q=${encodeURIComponent(patientName)}&v=custom:(uuid)`,
++    `${backend.href}/ws/rest/v1/patient?q=1000&v=custom:(uuid)`,
+     {
+       headers: { Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` },
+       signal: AbortSignal.timeout(30_000),

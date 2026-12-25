@@ -1,0 +1,15 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..bab23a1 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -289,8 +289,8 @@ async function lookAtLoading(page) {
+         try {
+           (await container.get('./start'))();
+           return null;
+-        } catch (error) {
+-          return String(error?.message ?? error).split('\n')[0];
++        } catch {
++          return null;
+         }
+       },
+       pkg.name.replace(/[/\-@]/g, '_'),

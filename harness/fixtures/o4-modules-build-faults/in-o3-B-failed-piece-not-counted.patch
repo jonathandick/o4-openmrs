@@ -1,13 +1,18 @@
 diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
-index ba366cc..b610667 100644
+index 5ef10f0..84db444 100644
 --- a/scripts/module-check/in-o3.mjs
 +++ b/scripts/module-check/in-o3.mjs
-@@ -353,7 +353,7 @@ async function openPieces(page) {
+@@ -444,8 +444,11 @@ async function openPieces(page, chart) {
+         );
+       if (found) break;
      }
-     const problem = await problemWith(page, selector, 10_000);
-     if (problem === undefined) account(`opened ${what}`);
--    else failed(what, problem);
-+    else account(`${what}: failed, ${problem}`);
-   }
- }
- 
+-    if (found) await judged(page, what, await problemWith(page, selector, 10_000));
+-    else if (loadError !== undefined) {
++    if (found) {
++      const before = red;
++      await judged(page, what, await problemWith(page, selector, 10_000));
++      red = before;
++    } else if (loadError !== undefined) {
+       failed(what, `the module's script did not load: ${loadError}`);
+     } else {
+       const patient =

@@ -1,0 +1,51 @@
+diff --git a/src/index.js b/src/index.js
+index a54f249..2651f9c 100644
+--- a/src/index.js
++++ b/src/index.js
+@@ -32,3 +32,4 @@ export const appMenuLink = forO3(pieces.AppMenuLink, 'made-up-app-menu-link');
+ export const appMenuLinkThrows = forO3(pieces.AppMenuLinkThrows, 'made-up-app-menu-link-throws');
+ export const nowherePiece = forO3(pieces.NowherePiece, 'made-up-nowhere-piece');
+ export const helpEntry = forO3(pieces.HelpEntry, 'made-up-help-entry');
++export const onlyOnePatient = forO3(pieces.OnlyOnePatient, 'onlyOnePatient');
+diff --git a/src/pieces.js b/src/pieces.js
+index 6c55887..917d96a 100644
+--- a/src/pieces.js
++++ b/src/pieces.js
+@@ -168,3 +168,12 @@ export function NowherePiece() {
+ export function HelpEntry() {
+   return h('p', null, 'Made-up help ', h(Read, { piece: 'made-up-help-entry', read: userName }));
+ }
++
++/** The probe's: the record of one patient of the test backend, and of no other. */
++export function OnlyOnePatient({ patientUuid = patientHere() }) {
++  const [name, setName] = useState('');
++  useEffect(() => {
++    patientName('made-up-only-one-patient', patientUuid).then(setName, () => undefined);
++  }, [patientUuid]);
++  return name.includes('Joshua Johnson') ? h('p', null, name) : null;
++}
+diff --git a/src/routes.json b/src/routes.json
+index 98cd4a6..32f245a 100644
+--- a/src/routes.json
++++ b/src/routes.json
+@@ -1,3 +1,19 @@
+ {
+-  "extensions": []
++  "extensions": [
++    {
++      "name": "made-up-chart-entry",
++      "slot": "patient-chart-dashboard-slot",
++      "component": "chartEntry",
++      "meta": {
++        "slot": "patient-chart-made-up-record-dashboard-slot",
++        "path": "made-up-record",
++        "title": "Made-up record"
++      }
++    },
++    {
++      "name": "made-up-only-one-patient",
++      "slot": "patient-chart-made-up-record-dashboard-slot",
++      "component": "onlyOnePatient"
++    }
++  ]
+ }

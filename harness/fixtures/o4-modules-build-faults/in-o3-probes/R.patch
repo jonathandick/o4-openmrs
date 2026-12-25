@@ -1,0 +1,20 @@
+diff --git a/src/routes.json b/src/routes.json
+index 98cd4a6..9955858 100644
+--- a/src/routes.json
++++ b/src/routes.json
+@@ -1,3 +1,14 @@
+ {
+-  "extensions": []
++  "extensions": [
++    {
++      "name": "made-up-help-entry",
++      "slot": "made-up-slot-no-page-has",
++      "component": "nowherePiece"
++    },
++    {
++      "name": "made-up-help-entry-two",
++      "slot": "help-menu-slot",
++      "component": "helpEntry"
++    }
++  ]
+ }

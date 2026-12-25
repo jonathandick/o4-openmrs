@@ -1,0 +1,20 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..cb8f300 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -406,14 +406,13 @@ const at = (address, menu) => ({ address, menu });
+ function placesFor({ slot }, chart) {
+   const places = [];
+   if (slot === 'app-menu-slot') places.push(at('home', 'App Menu'));
+-  if (slot === 'help-menu-slot') places.push(at('home', 'Help menu'));
+   const entry = extensions.find((one) => one.meta?.slot === slot);
+   const rest = entry?.meta.path ?? entry?.meta.name;
+   if (entry !== undefined && rest !== undefined) {
+     const under = entry.slot?.startsWith('patient-chart') ? chart : 'home';
+     if (under !== undefined) places.push(at(`${under}/${rest}`));
+   }
+-  places.push(at('home'), at('home', 'Help menu'), at('home', 'App Menu'));
++  places.push(at('home'), at('home', 'App Menu'));
+   places.push(...pageAddresses.filter(openable).map((address) => at(address)));
+   if (chart !== undefined) places.push(at(chart));
+   return places;

@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..7dc61c2 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -350,7 +350,7 @@ const failed = (what, why) => {
+   account(`${what}: failed, ${why}`);
+ };
+ /** Not opened turns the part red, unless the caller says it may pass (a page's changing address). */
+-const notOpened = (what, why, mayPass = false) => {
++const notOpened = (what, why, mayPass = true) => {
+   if (!mayPass) red = true;
+   unaccounted.delete(what);
+   account(`${what}: not opened, because ${why}`);

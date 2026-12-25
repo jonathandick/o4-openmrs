@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..127d30f 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -423,7 +423,7 @@ async function openPieces(page, chart) {
+   for (const extension of extensions) {
+     const { name, slot } = extension;
+     const what = `the piece ${name}`;
+-    const selector = `[data-extension-id="${name}"], [data-extension-id^="${name}#"]`;
++    const selector = `[data-extension-id="${name}"], [data-extension-id^="${name}"]`;
+     let found = false;
+     for (const [index, { address, menu }] of placesFor(extension, chart).entries()) {
+       failedCalls = [];

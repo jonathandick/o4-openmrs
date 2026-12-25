@@ -1,0 +1,12 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..c437dc0 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -307,7 +307,6 @@ async function problemWith(page, selector, ms) {
+       return `O3 shows "${said}"`;
+     }
+   }
+-  if (!shown || !(await hasContent(page, selector, 1_000))) return 'nothing of it is on the screen';
+   if (failedCalls.length > 0) {
+     return `a call to the backend failed: ${[...new Set(failedCalls)].join(', ')}`;
+   }

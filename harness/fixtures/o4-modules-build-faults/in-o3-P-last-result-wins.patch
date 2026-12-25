@@ -1,0 +1,12 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..713211c 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -341,6 +341,7 @@ let red = false;
+ let openedCount = 0;
+ const opened = (what) => {
+   openedCount += 1;
++  red = false;
+   unaccounted.delete(what);
+   account(`opened ${what}`);
+ };

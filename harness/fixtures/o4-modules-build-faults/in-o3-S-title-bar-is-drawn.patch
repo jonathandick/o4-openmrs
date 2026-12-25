@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..a0e1fc3 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -494,7 +494,7 @@ async function openWorkspaces(page, chart) {
+     if (refused !== null) failed(what, `O3 would not open it: ${refused}`);
+     else {
+       // What the workspace itself draws is what comes after the title bar O3 puts on it.
+-      const drawn = '#omrs-workspaces-container header ~ *';
++      const drawn = '#omrs-workspaces-container';
+       await judged(page, what, await problemWith(page, drawn, 30_000));
+     }
+   }

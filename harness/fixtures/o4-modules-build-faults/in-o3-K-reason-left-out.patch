@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..b17e90d 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -353,7 +353,7 @@ const failed = (what, why) => {
+ const notOpened = (what, why, mayPass = false) => {
+   if (!mayPass) red = true;
+   unaccounted.delete(what);
+-  account(`${what}: not opened, because ${why}`);
++  account(`${what}: not opened`);
+ };
+ /** A script that did not load is the reason, whatever else was seen. */
+ async function judged(page, what, problem) {

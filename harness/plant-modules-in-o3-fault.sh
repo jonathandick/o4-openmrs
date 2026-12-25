@@ -3,9 +3,10 @@
 # the real command, runs the checks that should catch it, takes the fault out, runs the same
 # checks again, and says which test went red and with what words.
 #
-#   harness/plant-modules-in-o3-fault.sh 18|19|20|21|22|23|23b|24|A|B|C|D|E
+#   harness/plant-modules-in-o3-fault.sh 18|19|20|21|22|23|23b|24|A to V
 #   harness/plant-modules-in-o3-fault.sh --applies      does every patch still fit the code? No run.
-#   harness/plant-modules-in-o3-fault.sh --probe A|B|C|D|E   the fault on a module that shows it
+#   harness/plant-modules-in-o3-fault.sh --probe A to E, G to I, L, O, Q to V   the fault on a
+#                                                       module that shows it
 #
 # 18 to 24 are the spec's ("The planted faults"); 23b is 23 with the package file not saying so
 # (the two ways of e2e/o4-modules/README.md, "For the planter of faults 18 to 24", whose table of
@@ -13,9 +14,13 @@
 # aimed at what docs/design/modules-in-o3.md says no check shows. What came of each when no check
 # saw them: docs/trials/modules-in-o3-planted-faults.md. Since then a check has been written for
 # each (52f, 52g, 53g to 53i; the README, "What the part in O3 sees"), and those are what is run
-# for A to E: the one that must go red, and one that must stay green.
+# for A to E: the one that must go red, and one that must stay green. F is 52h's: a page whose
+# address has a changing part is said to be opened. G to V are a second planter's, in the code that
+# opens pieces and workspaces: docs/trials/modules-in-o3-planted-faults-2.md. Those that slipped
+# (G to I, L, O, Q to V) have no line in the table below; the checks nearest them are run, and
+# "every test stayed green" is their expected end until a check is written.
 #
-# The faults are the patches harness/fixtures/o4-modules-build-faults/{18..24,in-o3-A..E}-*.patch,
+# The faults are the patches harness/fixtures/o4-modules-build-faults/{18..24,in-o3-A..V}-*.patch,
 # each a thin change to packages/assemble/src/for-o3.ts, scripts/module-check/in-o3.mjs or
 # scripts/check-module.sh. A patch that no longer fits the code stops this script with exit code 2
 # before anything runs. This script changes no check. The patch is taken out on exit, whatever
@@ -25,7 +30,8 @@
 # fault that does nothing. The probe is a copy of the made-up module, outside the repository, with
 # in-o3-probes/<letter>.patch on it. The part "in O3" alone is run on it, without the fault and with
 # it, and both accounts are printed. For A to C the part is red without the fault; for D and E the
-# page itself says when the setting or the translation did not come. Not a check.
+# page itself says when the setting or the translation did not come. Not a check. The probes from G
+# on are copies of the made-up pieces (harness/fixtures/o4-module-made-up-pieces).
 #
 # Needs: npm ci and npm run site-full:install; the Docker backend up for all but 20, 21 and
 # --applies (it is left running). AGAIN=0 leaves out the second run.
@@ -34,12 +40,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 faults=harness/fixtures/o4-modules-build-faults
-all=(18 19 20 21 22 23 23b 24 A B C D E)
+all=(18 19 20 21 22 23 23b 24 A B C D E F G H I J K L M N O P Q R S T U V)
 
 patch_of() {
   local found
   case "$1" in
-    [A-E]) found=("$faults/in-o3-$1"-*.patch) ;;
+    [A-V]) found=("$faults/in-o3-$1"-*.patch) ;;
     *) found=("$faults/$1"-*.patch) ;;
   esac
   [ -f "${found[0]}" ] && [ "${#found[@]}" = 1 ] && echo "${found[0]}"
@@ -68,8 +74,8 @@ case "${1:-}" in
   --probe) probe=1; shift ;;
 esac
 fault="${1:-}"
-if [[ " ${all[*]} " != *" $fault "* ]] || { [ "$probe" = 1 ] && [[ "$fault" != [A-E] ]]; }; then
-  echo "usage: $0 18|19|20|21|22|23|23b|24|A|B|C|D|E, or --applies, or --probe A|B|C|D|E" >&2
+if [[ " ${all[*]} " != *" $fault "* ]] || { [ "$probe" = 1 ] && [ ! -f "$faults/in-o3-probes/$fault.patch" ]; }; then
+  echo "usage: $0 18|19|20|21|22|23|23b|24|A to V, or --applies, or --probe <a letter with a patch in $faults/in-o3-probes>" >&2
   exit 2
 fi
 fits "$fault" || exit 2
@@ -93,8 +99,12 @@ trap 'exit 130' INT TERM
 
 if [ "$probe" = 1 ]; then
   work="$(mktemp -d)"
-  cp -R harness/fixtures/o4-module-made-up "$work/module"
-  cp -R harness/fixtures/o4-module-made-up-test-backend/test-backend "$work/module/"
+  if [[ "$fault" == [A-E] ]]; then
+    cp -R harness/fixtures/o4-module-made-up "$work/module"
+    cp -R harness/fixtures/o4-module-made-up-test-backend/test-backend "$work/module/"
+  else
+    cp -R harness/fixtures/o4-module-made-up-pieces "$work/module"
+  fi
   # git apply passes over files outside a repository's folder without a word, so not from here.
   (cd "$work/module" && GIT_CEILING_DIRECTORIES="$work" git apply "$OLDPWD/$faults/in-o3-probes/$fault.patch") || exit 2
   try() { # try <label>
@@ -126,6 +136,19 @@ case "$fault" in
   C) runs=("command: (53i|52g)\. ") ;;
   D) runs=("command: (52f|52g)\. ") ;;
   E) runs=("command: (52g|52f)\. ") ;;
+  F) runs=("command: (52h|52g)\. ") ;;
+  G) runs=("command: (52a|52c|53a|53c)\. ") ;;
+  H) runs=("command: (52a|52b|52d)\. ") ;;
+  I | S | V) runs=("command: (52b|53b)\. ") ;;
+  J) runs=("command: (53d|53e)\. ") ;;
+  K | M) runs=("command: (52e|53e)\. ") ;;
+  L) runs=("command: (53a|53b|53c|53f)\. ") ;;
+  N) runs=("command: 53f\. ") ;;
+  O) runs=("command: (53a|53c|53h)\. ") ;;
+  P) runs=("command: (53e|53h)\. ") ;;
+  Q) runs=("command: 53d\. ") ;;
+  R | T) runs=("command: (52e|53a|53e)\. ") ;;
+  U) runs=("command: (52b|52e|53e)\. ") ;;
 esac
 # Not in test-results/: the browser runs inside `check:module` empty that folder.
 work="$(mktemp -d)"
@@ -172,6 +195,13 @@ const table = {
   C: { red: ['53i. '], green: ['52g. '] },
   D: { red: ['52f. '], green: ['52g. '] },
   E: { red: ['52g. '], green: ['52f. '] },
+  F: { red: ['52h. '], green: ['52g. '] },
+  // README, "Pieces in O3".
+  J: { red: ['53e. '], green: ['53d. '] },
+  K: { red: ['52e. '], green: ['53e. '] },
+  M: { red: ['52e. '], green: ['53e. '] },
+  N: { red: ['53f. in that run'], green: ['53f. check:module fails'] },
+  P: { red: ['53e. '], green: ['53h. '] },
 }[fault];
 function read(which) {
   const found = new Map();

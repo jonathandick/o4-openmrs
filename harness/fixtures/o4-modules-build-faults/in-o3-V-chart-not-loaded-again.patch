@@ -1,0 +1,22 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..e572361 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -460,6 +460,7 @@ async function openPieces(page, chart) {
+ 
+ /** A workspace is asked for by name on the page its window's group belongs to, as O3 does it. */
+ async function openWorkspaces(page, chart) {
++  let open;
+   for (const { name, window: windowName } of workspaces) {
+     const what = `the workspace ${name}`;
+     const group = (routes.workspaceWindows2 ?? []).find((one) => one.name === windowName)?.group;
+@@ -468,7 +469,8 @@ async function openWorkspaces(page, chart) {
+       notOpened(what, `the backend has no patient named ${patientName}, whose chart to open`);
+       continue;
+     }
+-    await page.goto(new URL(under, base).href);
++    if (open !== under) await page.goto(new URL(under, base).href);
++    open = under;
+     const ready = await page
+       .waitForFunction(() => typeof window.o4CheckOpenWorkspace === 'function', undefined, {
+         timeout: 30_000,

@@ -1,0 +1,15 @@
+{
+  "name": "@o4-fixtures/made-up-pieces",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A second made-up module, for the checks of what amendment 3 of specs/o4-modules.md says of pieces: a patient chart's entry and the page behind it, a side panel, an app menu link, a piece no page of O3 has a place for, and twins of them that fail in O3. Each check declares only what it needs of it. Synthetic content only.",
+  "browser": "dist/o4-fixtures-made-up-pieces.js",
+  "main": "src/index.js",
+  "source": true,
+  "o4Contract": 1,
+  "peerDependencies": {
+    "@o4/backend": "*",
+    "@openmrs/esm-framework": "11.x",
+    "react": "18.x"
+  }
+}

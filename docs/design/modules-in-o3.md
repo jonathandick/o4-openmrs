@@ -1,6 +1,6 @@
 # A module works in O3 too: how
 
-For amendment 3 of `specs/o4-modules.md` (rules 25 to 31, scenarios 43 to 55). Written on 25 Dec 2026 with the first slice. The slice makes 14 of the 19 pending checks pass; the part "in O3" of `check:module` (scenarios 52 to 54) is not built, and the brief at the end is for whoever builds it.
+For amendment 3 of `specs/o4-modules.md` (rules 25 to 31, scenarios 43 to 55). Written on 25 Dec 2026 with the first slice. The first slice made 14 of the 19 pending checks pass; the part "in O3" of `check:module` (scenarios 52 to 54) was built the same day and makes the other five pass ("The part in O3", at the end).
 
 Nothing here is made or endorsed by OpenMRS.
 
@@ -70,9 +70,8 @@ Two things an author may do: declare `"o4Only": "<one sentence>"` when the modul
 
 ## What is not settled
 
-- **The part "in O3" of `check:module`** (rule 30): not built. See the brief.
-- **How a page with a changing part is opened by that part.** `made-up-module/places/:place` has no address to open until something gives `:place` a value. Rule 30 says each page is opened; it does not say with what. A decision for the project owner.
-- **How a piece is "opened" in general.** A help menu entry is reached by a click; an entry in a patient's chart needs a patient. The checks ask only that the account names the piece.
+- **How a page with a changing part is opened by that part.** `made-up-module/places/:place` has no address to open until something gives `:place` a value. Rule 30 says each page is opened; it does not say with what. Today such a page is not opened and the account says so (below). A decision for the project owner.
+- **How a piece is "opened" in general.** A help menu entry is reached by a click; an entry in a patient's chart needs a patient. The checks ask only that the account names the piece. Today a chart is not opened (below).
 - **Styles.** The command compiles scripts and JSON only. A module that imports a `.css` or `.scss` file gets a compile error, which the command reports. Whether Carbon's styles hold inside a converted module is the amendment's own open question; no module tried imports them.
 - **Translations** are carried (the start file exports `importTranslation`), and no check shows it: the made-up module's English texts are its defaults.
 - **Spare copies of shared libraries** (choice 4) may be wanted for O3 sites that share less than the reference one.
@@ -87,22 +86,20 @@ Two things an author may do: declare `"o4Only": "<one sentence>"` when the modul
 3. Mocked: without `--allow-mocked` the line says the module is mocked, gives its sentence and names the option. With it, the version ends in `-mocked`, and `description` and `o4.mocked` carry the sentence.
 4. The pages' names in the start file are `o4PageInO3_0`, `o4PageInO3_1` and so on, in the order of `o4Routes`.
 
-## Brief for the rest: the five pending checks
+## The part in O3, as built
 
-All five are in `e2e/o4-modules/command/in-o3.scenario.ts` and need the Docker backend. Run one with `npx playwright test -c e2e/o4-modules/playwright.config.ts --trace off --project command -g " 52\. "`. What the checks read is in the checks' README, "For the builder of amendment 3", points 7 to 10.
+`scripts/check-module.sh` runs `scripts/module-check/in-o3.mjs` as its last part, after the set-up, and counts its result. The script makes the O3 version (with `--allow-mocked` for a mocked module, for this check only), runs `openmrs assemble` on it, starts the frontend image `docker-compose.yml` pins (container `o4-module-check-o3-frontend`), joins the module's entries to its import map and routes registry, serves it and the Docker backend on one address (ports 4381 and 4382; `O4_MODULE_O3_PORT` moves them), logs in, opens the pages and looks for the pieces, and removes the container. A module's `o4Check.siteSettings` is given to O3 as one more settings address. The browser's console is never printed.
 
-What must exist, in this order:
+**Drawn** means: something of the page's or piece's own is on the screen (text, a picture or a control, in the element O3 mounts it in), O3's error words are nowhere on the page, and no call the page made to the backend failed or was answered with 400 or more.
 
-1. **A script that opens a module in O3** (new: `scripts/module-check/in-o3.mjs`, with Playwright, which `check:module` already uses). Given a module folder it: makes the O3 version (with `--allow-mocked` for a mocked module, for this check only); runs O3's `openmrs assemble` on it; starts the frontend image that `docker-compose.yml` pins, on a port of its own (not 4374 or 4375, which the checks use); joins the two entries to the image's import map and routes registry, and removes the packed copies of those two files (`.br`, `.gz`), which the image would serve first; serves the frontend and the backend on one address, since the gateway image does not start where there is no IPv6; logs in; opens each page and looks for each piece; and removes the container at the end, also when interrupted. It must not import the checks' support files; `e2e/o4-modules/support/o3.ts` shows one way that works.
-2. **What "drawn" means,** in that script: the page's own content is on the screen, O3's own error words are not (an error has occurred; something went wrong; page not found), and the browser reports no failed call to the backend from the page. A page whose place holds only O3's error message is not drawn (planted fault 24).
-3. **The part in `scripts/check-module.sh`:** `check:module: in O3: running`, then `passed` or `RED`; it needs the build part green and runs after the set-up. Its result counts toward the exit code (planted fault 22). It prints no `Unknown config key` line and does not go red for a type error.
-4. **The account:** a line with `in O3` and each page's address, and a line with `in O3` and each piece's name. For a failed page, a line with its address and `failed`.
-5. **`o4Only`:** read before anything is built. Empty or not a sentence: exit code 1, with `o4Only` in the output. A sentence: the part is not run, no `running`, `passed` or `RED` line for it, and the account says `in O3: not run` and gives the sentence word for word.
+**The account** has a line starting `in O3:` for each page and piece: `opened`, `failed, <why>`, or `not opened, because <why>`. The part is RED when anything failed, or when the O3 version could not be made or added.
 
-In order: `52-runs-it` and `52-names-the-piece` (steps 1 to 4), `53-goes-red` (step 2 is what it tests), then `54-o4-only` and `54-o4-only-empty` (step 5; these two can be built first if step 1 stalls, since they need no O3).
+`o4Only` is read before anything is built. Not a sentence (not text, or only spaces): exit code 1 at once. A sentence: no part "in O3", and the account says `in O3: not run` with the sentence as written. Whether it is one grammatical sentence is not judged.
 
-After that: scenario 55's comparison once (`harness/compare-module-build.sh <commit before the work>`), then the planted faults 18 to 24, which are a planter's work and not the builder's.
+**Choices the spec leaves open.** Each takes what the checks require and nothing more.
 
-**Budget:** one sitting of two hours. Steps 1 and 2: 60 minutes. Steps 3 and 4: 20 minutes. Step 5: 15 minutes. The whole `check:o4-modules` once at the end: 25 minutes (each `check:module` run in the command group builds the full site, so three more of them add about five minutes).
+1. **A page whose address is not complete as written** (a changing part `:name`, or a pattern in place of a route) is not opened. The account says so, and the part can still pass. This sits uneasily beside "a part is `passed` only when everything in it ran and passed": the other reading would make every module with such a page RED with no way to mend it.
+2. **A piece is opened** by looking for it on the home page, then in the help menu there, then on the module's own pages. A piece for the help menu that is in none of them has failed. A piece for any other slot that is in none of them (an entry in a patient's chart, say) is `not opened`, and does not turn the part red. No patient's chart is opened.
+3. **`modals` and `workspaces`** are neither pages nor pieces and are not opened.
 
-**Stop, and report, if:** the frontend container cannot be started from a shell script in the session; a page with a changing part must be opened and no decision says with what value (the made-up module has none, so the five checks do not need the answer); any earlier check of the command group changes its result (`first-runs-settings-known` and scenario 31's check are the two most at risk); or the budget is spent with `52-runs-it` not green.
+**Not shown by any check:** a failed backend call turning the part red; a piece that fails; a module's site settings or set-up data reaching O3; a mocked module in this part beyond scenario 42's run; the container's removal on interrupt. The planted faults 18 to 24 are a planter's work.

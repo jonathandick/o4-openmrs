@@ -19,8 +19,13 @@
 # its browser scenarios; every check and set-up is told O4_MODULE_SITE_URL, O4_BACKEND_URL,
 # O4_BACKEND_USER and O4_BACKEND_PASSWORD; a mocked module is built with mocked modules allowed;
 # and the output ends with an account of what ran and what did not.
+# Amendment 3 (rule 30): a last part, "in O3", makes the module's O3 version, adds it to the
+# standard O3 frontend against the Docker backend and opens its pages and pieces
+# (scripts/module-check/in-o3.mjs; ports 4381 and 4382). A module that declares `o4Only` with its
+# sentence has no such part, and the account gives the sentence; an `o4Only` that is empty or not
+# a sentence is red before anything is built.
 # Every part runs unless one it needs is red (the smoke test and the browser scenarios need the
-# build). The exit code is 1 if any part is red, 0 only when all five passed.
+# build). The exit code is 1 if any part is red, 0 only when every part passed.
 # Settings: KEEP_BACKEND=1 leaves the backend running if this script started it.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -37,6 +42,16 @@ rm -rf "$work"
 mkdir -p "$work"
 port=4380
 site_url="http://localhost:${port}/openmrs/spa/"
+
+# o4Only (rule 25): read before anything is built.
+o4_only_is="$(node -p "const o=require('$folder/package.json').o4Only; o===undefined?'none':typeof o==='string'&&o.trim()!==''?'sentence':'wrong'")"
+if [ "$o4_only_is" = wrong ]; then
+  echo "check:module: $name: package.json: o4Only must be one sentence that says why the module cannot work in O3" >&2
+  echo "check:module: RED" >&2
+  exit 1
+fi
+o4_only=""
+[ "$o4_only_is" = none ] || o4_only="$(node -p "require('$folder/package.json').o4Only")"
 
 [ -d node_modules ] || npm ci --no-audit --no-fund || exit 1
 [ -d sites/reference-48/node_modules ] || npm run site-full:install || exit 1
@@ -81,6 +96,7 @@ if [ -n "$has_typescript" ]; then
   parts=("${parts[@]/tests/tests typecheck}")
 fi
 read -r -a parts <<<"${parts[*]}"
+[ -n "$o4_only" ] || parts+=(ino3)
 label() {
   case "$1" in
     rules) echo "the rules" ;;
@@ -90,6 +106,7 @@ label() {
     typecheck) echo "the type check" ;;
     setup) echo "the set-up" ;;
     scenarios) echo "the module's browser scenarios" ;;
+    ino3) echo "in O3" ;;
   esac
 }
 part() { # part <key> <command...>: run, record, say
@@ -192,10 +209,16 @@ if [ "${result[build]}" = passed ]; then
   else
     part scenarios scenarios
   fi
+  # Rule 30: after the set-up; the module's browser scenarios are not run a second time.
+  if [ -z "$o4_only" ]; then
+    in_o3() { node scripts/module-check/in-o3.mjs "$folder" "$work" "$work/account-in-o3.txt"; }
+    if [ "${result[setup]:-}" = RED ]; then skip ino3 "the set-up"; else part ino3 in_o3; fi
+  fi
 else
   [ -z "$o4_set_up" ] || [ -n "${result[setup]:-}" ] || skip setup "the build"
   skip smoke "the build"
   skip scenarios "the build"
+  [ -n "$o4_only" ] || skip ino3 "the build"
 fi
 
 echo
@@ -239,6 +262,13 @@ if [ -n "$o4_browser_settings" ]; then
   echo "  browser settings: the module's own ($o4_browser_settings)"
 else
   echo "  browser settings: the foundation's (the module names none)"
+fi
+if [ -n "$o4_only" ]; then
+  echo "  in O3: not run, because the module is for O4 only. The module says: $o4_only"
+elif [ -s "$work/account-in-o3.txt" ]; then
+  sed 's/^/  /' "$work/account-in-o3.txt"
+else
+  echo "  in O3: not run"
 fi
 if [ -n "$o4_mocked" ]; then
   echo "  mocked: yes. The module says: $o4_mocked"

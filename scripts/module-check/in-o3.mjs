@@ -1,4 +1,4 @@
-/* global process, console, fetch, URL, AbortSignal, setTimeout, document */
+/* global process, console, fetch, URL, AbortSignal, setTimeout, document, window, Buffer */
 // The part "in O3" of `npm run check:module` (specs/o4-modules.md, amendment 3, rule 30;
 // docs/design/modules-in-o3.md).
 //
@@ -6,9 +6,11 @@
 //
 // It makes the module's O3 version, adds it with O3's own `openmrs assemble` to the standard O3
 // frontend that docker-compose.yml pins, serves that and the Docker backend on one address, logs
-// in, opens each page and looks for each piece. Exit 0 when everything it opened drew, else 1.
-// The account file says, in lines that start "in O3:", what was opened, what failed and what was
-// not opened. The browser's console is never printed. The container is removed at the end.
+// in, and opens each page, piece and workspace the module declares. Exit 0 only when something
+// was opened, nothing failed, and nothing was left unopened but a page whose address is not
+// complete; else 1. The account file says, in lines that start "in O3:", for each of them:
+// opened, failed, or not opened, with the reason. The browser's console is never printed. The
+// container is removed at the end.
 import { spawnSync } from 'node:child_process';
 import {
   appendFileSync,
@@ -59,29 +61,38 @@ function must(what, command, args) {
 }
 const docker = (...args) => must(`docker ${args[0]}`, 'docker', args);
 
+/** The package file of one folder's O3 version. */
+function forO3(folder, out, more = []) {
+  must('module:for-o3', process.execPath, [
+    'packages/assemble/bin/o4-assemble.js',
+    'for-o3',
+    folder,
+    '--out',
+    out,
+    ...more,
+  ]);
+  return path.join(
+    out,
+    readdirSync(out).find((file) => file.endsWith('.tgz')),
+  );
+}
+
 function assemble() {
-  const out = path.join(workDir, 'o3-package');
   const dir = path.join(workDir, 'o3-assembled');
   const config = path.join(workDir, 'o3-assemble-config.json');
   const mock = path.join(moduleDir, 'src', 'data', 'mock');
   // Rule 30: for a mocked module the version is made for this check only.
   const mocked = pkg.o4Mocked !== undefined || (existsSync(mock) && statSync(mock).isDirectory());
-  must('module:for-o3', process.execPath, [
-    'packages/assemble/bin/o4-assemble.js',
-    'for-o3',
-    moduleDir,
-    '--out',
-    out,
-    ...(mocked ? ['--allow-mocked'] : []),
-  ]);
-  const packageFile = path.join(
-    out,
-    readdirSync(out).find((file) => file.endsWith('.tgz')),
-  );
-  writeFileSync(
-    config,
-    JSON.stringify({ publicUrl: '.', frontendModules: { [pkg.name]: `file:${packageFile}` } }),
-  );
+  const frontendModules = {
+    [pkg.name]: `file:${forO3(moduleDir, path.join(workDir, 'o3-package'), mocked ? ['--allow-mocked'] : [])}`,
+  };
+  // The check's own helper, to open workspaces with (scripts/module-check/opener).
+  if (workspaces.length > 0) {
+    const opener = path.join(import.meta.dirname, 'opener');
+    frontendModules[readJson(path.join(opener, 'package.json')).name] =
+      `file:${forO3(opener, path.join(workDir, 'o3-opener'))}`;
+  }
+  writeFileSync(config, JSON.stringify({ publicUrl: '.', frontendModules }));
   must('openmrs assemble', process.execPath, [
     path.join(root, 'sites/reference-48/node_modules/openmrs/dist/cli.js'),
     'assemble',
@@ -264,6 +275,28 @@ async function hasContent(page, selector, ms) {
     );
 }
 
+/**
+ * Why the module's script did not load, once O3 has asked for it; `undefined` while nothing shows
+ * that it did not. O3 itself says nothing: it leaves the piece's place empty.
+ */
+let loadError;
+async function lookAtLoading(page) {
+  loadError ??=
+    (await page.evaluate(
+      async (name) => {
+        const container = window[name];
+        if (container === undefined) return null;
+        try {
+          (await container.get('./start'))();
+          return null;
+        } catch (error) {
+          return String(error?.message ?? error).split('\n')[0];
+        }
+      },
+      pkg.name.replace(/[/\-@]/g, '_'),
+    )) ?? undefined;
+}
+
 /** What is wrong with what is on the screen now, or `undefined`. */
 async function problemWith(page, selector, ms) {
   const shown = await hasContent(page, selector, ms);
@@ -281,11 +314,9 @@ async function problemWith(page, selector, ms) {
   return undefined;
 }
 
-let red = false;
-const failed = (what, why) => {
-  red = true;
-  account(`${what}: failed, ${why}`);
-};
+// ---------------------------------------------------------------------------------------------
+// What the module declares, and what became of each.
+// ---------------------------------------------------------------------------------------------
 
 /** The pages, in the order the O3 version has them: O3 numbers their places by that order. */
 const pageAddresses = [
@@ -295,65 +326,183 @@ const pageAddresses = [
 /** A page is opened only at an address that is complete as written. */
 const openable = (address) => typeof address === 'string' && !address.includes(':');
 
+const extensions = routes.extensions ?? [];
+const workspaces = routes.workspaces2 ?? [];
+
+/** Everything declared that the account has not yet spoken of. */
+const unaccounted = new Set([
+  ...pageAddresses.map((address) => `the page ${String(address)}`),
+  ...extensions.map((one) => `the piece ${one.name}`),
+  ...workspaces.map((one) => `the workspace ${one.name}`),
+  ...(routes.workspaces ?? []).map((one) => `the workspace ${one.name}`),
+]);
+
+let red = false;
+let openedCount = 0;
+const opened = (what) => {
+  openedCount += 1;
+  unaccounted.delete(what);
+  account(`opened ${what}`);
+};
+const failed = (what, why) => {
+  red = true;
+  unaccounted.delete(what);
+  account(`${what}: failed, ${why}`);
+};
+/** Not opened turns the part red, unless the caller says it may pass (a page's changing address). */
+const notOpened = (what, why, mayPass = false) => {
+  if (!mayPass) red = true;
+  unaccounted.delete(what);
+  account(`${what}: not opened, because ${why}`);
+};
+/** A script that did not load is the reason, whatever else was seen. */
+async function judged(page, what, problem) {
+  await lookAtLoading(page);
+  if (loadError !== undefined) failed(what, `the module's script did not load: ${loadError}`);
+  else if (problem === undefined) opened(what);
+  else failed(what, problem);
+}
+
 async function openPages(page) {
   for (const [index, address] of pageAddresses.entries()) {
     const what = `the page ${String(address)}`;
     if (!openable(address)) {
-      account(
-        `${what}: not opened, because its address is not complete as written (a changing part, or a pattern) and nothing says what to put there`,
+      notOpened(
+        what,
+        'its address is not complete as written (a changing part, or a pattern) and nothing says what to put there',
+        true,
       );
       continue;
     }
     failedCalls = [];
     await page.goto(new URL(address, base).href);
     const id = `single-spa-application:${pkg.name}-page-${String(index)}`;
-    const problem = await problemWith(page, `[id="${id}"]`, 60_000);
-    if (problem === undefined) account(`opened ${what}`);
-    else failed(what, problem);
+    await judged(page, what, await problemWith(page, `[id="${id}"]`, 60_000));
   }
 }
 
-/** A piece is looked for on the home page, in its help menu, and on the module's own pages. */
-async function openPieces(page) {
-  for (const { name, slot } of routes.extensions ?? []) {
+/** A patient of the test backend (the smoke test's), whose chart is opened. */
+const patientName = process.env['SMOKE_PATIENT'] ?? 'Joshua Johnson';
+async function findPatient() {
+  const response = await fetch(
+    `${backend.href}/ws/rest/v1/patient?q=${encodeURIComponent(patientName)}&v=custom:(uuid)`,
+    {
+      headers: { Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` },
+      signal: AbortSignal.timeout(30_000),
+    },
+  );
+  if (!response.ok) return undefined;
+  return (await response.json()).results[0]?.uuid;
+}
+
+/** One place a piece may be: an address, and the menu to open there. */
+const at = (address, menu) => ({ address, menu });
+
+/**
+ * Where to look for a piece, the likeliest first: the menu its slot names; the page behind the
+ * module's own entry whose slot it is in; then the home page, its help and app menus, the
+ * module's own pages and the patient's chart.
+ */
+function placesFor({ slot }, chart) {
+  const places = [];
+  if (slot === 'app-menu-slot') places.push(at('home', 'App Menu'));
+  if (slot === 'help-menu-slot') places.push(at('home', 'Help menu'));
+  const entry = extensions.find((one) => one.meta?.slot === slot);
+  const rest = entry?.meta.path ?? entry?.meta.name;
+  if (entry !== undefined && rest !== undefined) {
+    const under = entry.slot?.startsWith('patient-chart') ? chart : 'home';
+    if (under !== undefined) places.push(at(`${under}/${rest}`));
+  }
+  places.push(at('home'), at('home', 'Help menu'), at('home', 'App Menu'));
+  places.push(...pageAddresses.filter(openable).map((address) => at(address)));
+  if (chart !== undefined) places.push(at(chart));
+  return places;
+}
+
+async function openPieces(page, chart) {
+  for (const extension of extensions) {
+    const { name, slot } = extension;
     const what = `the piece ${name}`;
     const selector = `[data-extension-id="${name}"], [data-extension-id^="${name}#"]`;
-    const there = async (ms) =>
-      page
+    let found = false;
+    for (const [index, { address, menu }] of placesFor(extension, chart).entries()) {
+      failedCalls = [];
+      await page.goto(new URL(address, base).href);
+      await settle(page);
+      if (menu !== undefined) {
+        const button = page.getByRole('button', { name: menu, exact: true });
+        if ((await button.count()) === 0) continue;
+        await button.click();
+      }
+      found = await page
         .locator(selector)
         .first()
-        .waitFor({ state: 'attached', timeout: ms })
+        .waitFor({ state: 'attached', timeout: index === 0 ? 10_000 : 2_000 })
         .then(
           () => true,
           () => false,
         );
-    failedCalls = [];
-    await page.goto(new URL('home', base).href);
-    await settle(page);
-    let found = await there(1_000);
-    if (!found) {
-      const help = page.getByRole('button', { name: 'Help menu', exact: true });
-      if ((await help.count()) > 0) {
-        await help.click();
-        found = await there(10_000);
-      }
-    }
-    for (const address of pageAddresses.filter(openable)) {
       if (found) break;
-      failedCalls = [];
-      await page.goto(new URL(address, base).href);
-      await settle(page);
-      found = await there(1_000);
     }
-    if (!found && slot !== 'help-menu-slot') {
-      account(
-        `${what}: not opened, because it is not on the home page, in the help menu or on the module's pages (its slot: ${slot ?? 'none named'})`,
+    if (found) await judged(page, what, await problemWith(page, selector, 10_000));
+    else if (loadError !== undefined) {
+      failed(what, `the module's script did not load: ${loadError}`);
+    } else {
+      const patient =
+        chart === undefined ? `; the backend has no patient named ${patientName}` : '';
+      notOpened(
+        what,
+        `it is on none of the pages looked at: home and its menus, the module's pages, a patient's chart (its slot: ${slot ?? 'none named'}${patient})`,
       );
+    }
+  }
+}
+
+/** A workspace is asked for by name on the page its window's group belongs to, as O3 does it. */
+async function openWorkspaces(page, chart) {
+  for (const { name, window: windowName } of workspaces) {
+    const what = `the workspace ${name}`;
+    const group = (routes.workspaceWindows2 ?? []).find((one) => one.name === windowName)?.group;
+    const under = group === undefined || group === 'patient-chart' ? chart : 'home';
+    if (under === undefined) {
+      notOpened(what, `the backend has no patient named ${patientName}, whose chart to open`);
       continue;
     }
-    const problem = await problemWith(page, selector, 10_000);
-    if (problem === undefined) account(`opened ${what}`);
-    else failed(what, problem);
+    await page.goto(new URL(under, base).href);
+    const ready = await page
+      .waitForFunction(() => typeof window.o4CheckOpenWorkspace === 'function', undefined, {
+        timeout: 30_000,
+      })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (!ready) {
+      notOpened(what, "the check's own helper, which asks O3 for it, did not start");
+      continue;
+    }
+    await settle(page);
+    failedCalls = [];
+    const refused = await page.evaluate(async (workspace) => {
+      try {
+        await window.o4CheckOpenWorkspace(workspace);
+        return null;
+      } catch (error) {
+        return String(error?.message ?? error).split('\n')[0];
+      }
+    }, name);
+    if (refused !== null) failed(what, `O3 would not open it: ${refused}`);
+    else {
+      // What the workspace itself draws is what comes after the title bar O3 puts on it.
+      const drawn = '#omrs-workspaces-container header ~ *';
+      await judged(page, what, await problemWith(page, drawn, 30_000));
+    }
+  }
+  for (const { name } of routes.workspaces ?? []) {
+    notOpened(
+      `the workspace ${name}`,
+      'it is declared under "workspaces", and this part opens only those under "workspaces2"',
+    );
   }
 }
 
@@ -371,15 +520,24 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await logIn(page);
   watchCalls(page);
+  const uuid = await findPatient();
+  const chart = uuid === undefined ? undefined : `patient/${uuid}/chart`;
   await openPages(page);
-  await openPieces(page);
-  if (pageAddresses.length === 0 && (routes.extensions ?? []).length === 0) {
-    account('the module declares no page and no piece, so nothing was opened');
+  await openPieces(page, chart);
+  await openWorkspaces(page, chart);
+  if (loadError !== undefined) {
+    red = true;
+    account(`failed, the module's script did not load: ${loadError}`);
+  }
+  if (openedCount === 0) {
+    red = true;
+    account('failed, nothing the module declares was opened, so nothing was checked');
   }
 } catch (error) {
   red = true;
   account(`failed, ${String(error instanceof Error ? error.message : error)}`);
 } finally {
+  for (const what of unaccounted) notOpened(what, 'the run stopped before it came to it');
   await browser?.close();
   server?.close();
   server?.closeAllConnections();

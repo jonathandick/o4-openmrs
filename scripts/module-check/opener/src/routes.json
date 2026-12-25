@@ -1,0 +1,5 @@
+{
+  "extensions": [
+    { "name": "o4-check-opener", "slot": "top-nav-actions-slot", "component": "opener" }
+  ]
+}

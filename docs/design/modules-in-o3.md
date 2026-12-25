@@ -88,21 +88,32 @@ Two things an author may do: declare `"o4Only": "<one sentence>"` when the modul
 
 ## The part in O3, as built
 
-`scripts/check-module.sh` runs `scripts/module-check/in-o3.mjs` as its last part, after the set-up, and counts its result. The script makes the O3 version (with `--allow-mocked` for a mocked module, for this check only), runs `openmrs assemble` on it, starts the frontend image `docker-compose.yml` pins (container `o4-module-check-o3-frontend`), joins the module's entries to its import map and routes registry, serves it and the Docker backend on one address (ports 4381 and 4382; `O4_MODULE_O3_PORT` moves them), logs in, opens the pages and looks for the pieces, and removes the container. A module's `o4Check.siteSettings` is given to O3 as one more settings address. The browser's console is never printed.
+`scripts/check-module.sh` runs `scripts/module-check/in-o3.mjs` as its last part, after the set-up, and counts its result. The script makes the O3 version (with `--allow-mocked` for a mocked module, for this check only), runs `openmrs assemble` on it, starts the frontend image `docker-compose.yml` pins (container `o4-module-check-o3-frontend`), joins the module's entries to its import map and routes registry, serves it and the Docker backend on one address (ports 4381 and 4382; `O4_MODULE_O3_PORT` moves them), logs in, opens what the module declares, and removes the container. A module's `o4Check.siteSettings` is given to O3 as one more settings address. The browser's console is never printed.
 
-**Drawn** means: something of the page's or piece's own is on the screen (text, a picture or a control, in the element O3 mounts it in), O3's error words are nowhere on the page, and no call the page made to the backend failed or was answered with 400 or more.
+**Drawn** means: something of the page's, piece's or workspace's own is on the screen (text, a picture or a control, in the element O3 mounts it in; for a workspace, after the title bar O3 puts on it), O3's error words are nowhere on the page, and no call the page made to the backend failed or was answered with 400 or more.
 
-**The account** has a line starting `in O3:` for each page and piece: `opened`, `failed, <why>`, or `not opened, because <why>`. The part is RED when anything failed, or when the O3 version could not be made or added.
+**Where each is opened.**
+
+- A page: at its address.
+- A piece: in the app menu or the help menu when its slot is that menu's; on the page behind the module's own entry when its slot is that entry's (a patient chart's menu, or the home page's); else wherever it is found among the home page, its two menus, the module's pages and the patient's chart.
+- A patient's chart: that of the test backend's patient the smoke test uses (`SMOKE_PATIENT`, else Joshua Johnson).
+- A workspace (`workspaces2`): asked for by name on the chart, with the framework's `launchWorkspace2`; on the home page when its window's group is not `patient-chart`. O3 offers no address for a workspace, so the check adds a second small module to its own O3 frontend, `scripts/module-check/opener/`: a piece in the top bar that draws nothing and calls `launchWorkspace2` when asked. It is in no module's O3 version and in no site.
+
+**A script that does not load.** O3 says nothing: it leaves the piece's place empty. The O3 version is therefore built so that a file that threw while it was loaded throws again when asked again (`output.strictModuleErrorHandling`), and the part, after O3 has asked for the module, asks its container once more. The account then says that the script did not load, with the first line of the error.
+
+**The account** has a line starting `in O3:` for each page, piece and workspace the module declares: `opened`, `failed, <why>`, or `not opened, because <why>`. When the run stops early, what it did not come to is `not opened`. The part is RED when anything failed; when a piece or a workspace was not opened; when nothing at all was opened; or when the O3 version could not be made or added.
 
 `o4Only` is read before anything is built. Not a sentence (not text, or only spaces): exit code 1 at once. A sentence: no part "in O3", and the account says `in O3: not run` with the sentence as written. Whether it is one grammatical sentence is not judged.
 
-**Choices the spec leaves open.** Each takes what the checks require and nothing more.
+**Choices the spec leaves open.**
 
-1. **A page whose address is not complete as written** (a changing part `:name`, or a pattern in place of a route) is not opened. The account says so, and the part can still pass. This sits uneasily beside "a part is `passed` only when everything in it ran and passed": the other reading would make every module with such a page RED with no way to mend it.
-2. **A piece is opened** by looking for it on the home page, then in the help menu there, then on the module's own pages. A piece for the help menu that is in none of them has failed. A piece for any other slot that is in none of them (an entry in a patient's chart, say) is `not opened`, and does not turn the part red. No patient's chart is opened.
-3. **`modals` and `workspaces`** are neither pages nor pieces and are not opened.
+1. **A page whose address is not complete as written** (a changing part `:name`, or a pattern in place of a route) is not opened. The account says so, and the part can still pass when something else was opened. A piece or a workspace has no such exception.
+2. **`modals`** are not opened and the account does not name them.
+3. **Workspaces under `workspaces`** (O3's older form) are named and not opened, so such a module is RED.
 
-**Not shown by any check:** a failed backend call turning the part red; a piece that fails; a module's site settings or set-up data reaching O3; a mocked module in this part beyond scenario 42's run; the container's removal on interrupt. The planted faults 18 to 24 are a planter's work.
+**What the part cannot open,** so that a module with it is RED though it may work: a piece for a slot that is on none of the places above (a slot inside another of O3's chart pages, or one that shows only with a visit or a setting); a piece that draws nothing by design; a workspace that needs something handed to it by whoever opens it.
+
+**Not shown by any check:** a module's site settings or set-up data reaching O3; a mocked module in this part beyond scenario 42's run; the container's removal on interrupt. The planted faults A to E slipped every check there was before the pieces' (`docs/trials/modules-in-o3-planted-faults.md`).
 
 ## Decided by the project owner, 24 December 2026
 

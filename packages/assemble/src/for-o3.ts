@@ -305,7 +305,15 @@ export async function forO3(options: ForO3Options): Promise<ForO3Result> {
       target: 'web',
       devtool: false,
       entry: {},
-      output: { path: dist, publicPath: 'auto', uniqueName: pkg.name, hashFunction: 'xxhash64' },
+      output: {
+        path: dist,
+        publicPath: 'auto',
+        uniqueName: pkg.name,
+        hashFunction: 'xxhash64',
+        // A file that throws while it is loaded throws again when asked for again, and does not
+        // leave a half-made module behind that draws nothing and says nothing.
+        strictModuleErrorHandling: true,
+      },
       module: {
         rules: [
           {

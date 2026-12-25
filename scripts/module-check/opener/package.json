@@ -1,0 +1,13 @@
+{
+  "name": "@o4-check/opener",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Not a feature. The part \"in O3\" of check:module adds it to its own O3 frontend, beside the module being checked, so that it can ask O3 to open each of that module's workspaces by name. It goes into no site and into no module's O3 version.",
+  "browser": "dist/o4-check-opener.js",
+  "main": "src/index.js",
+  "o4Contract": 1,
+  "peerDependencies": {
+    "@openmrs/esm-framework": "11.x",
+    "react": "18.x"
+  }
+}

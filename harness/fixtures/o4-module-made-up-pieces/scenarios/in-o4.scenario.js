@@ -5,12 +5,12 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
-const routes = JSON.parse(
-  readFileSync(path.join(import.meta.dirname, '..', 'src', 'routes.json'), 'utf8'),
-);
-const extensions = routes.extensions ?? [];
-
 test('every piece this copy declares draws in O4, with its data', async ({ page }) => {
+  // This file's own place: the copy the command runs is read as a CommonJS or an ES module.
+  const own = path.dirname(test.info().file);
+  const routes = JSON.parse(readFileSync(path.join(own, '..', 'src', 'routes.json'), 'utf8'));
+  const extensions = routes.extensions ?? [];
+
   const read = (name) =>
     expect(
       page.locator(`[data-made-up-read="${name}"]`).first(),

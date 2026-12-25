@@ -4,12 +4,12 @@
 /* global window, setInterval, clearInterval */
 import React, { useEffect, useRef, useState } from 'react';
 import { ConfigurableLink, launchWorkspace2, Workspace2 } from '@openmrs/esm-framework';
+import { patientOfAddress } from './clinical/chart-address.js';
 import { inO3, nameOrFailInO3, patientName, sayDrawn, userName } from './data/reads.js';
 
 const h = React.createElement;
 
-/** The patient whose chart the address is of. */
-const patientOfAddress = () => /\/patient\/([^/]+)\/chart/.exec(window.location.pathname)?.[1];
+const patientHere = () => patientOfAddress(window.location.pathname);
 
 /** One name read from the backend, shown, and said to be shown once it can be seen. */
 function Read({ piece, patientUuid, read }) {
@@ -69,14 +69,14 @@ const chartEntry = (piece, path, words) =>
         null,
         words,
         ' ',
-        h(Read, { piece, patientUuid: patientOfAddress(), read: patientName }),
+        h(Read, { piece, patientUuid: patientHere(), read: patientName }),
       ),
     );
   };
 
 /** The page behind an entry of the chart's menu, with a button for each side panel it is given. */
 const chartRecord = (piece, words, { read = patientName, throws = false, panels = [] } = {}) =>
-  function MadeUpChartRecord({ patientUuid = patientOfAddress() }) {
+  function MadeUpChartRecord({ patientUuid = patientHere() }) {
     if (throws) throwInO3(piece);
     return h(
       'section',
@@ -97,7 +97,7 @@ const chartRecord = (piece, words, { read = patientName, throws = false, panels 
 const sidePanel = (piece, { read = patientName, throws = false } = {}) =>
   function MadeUpSidePanel({ groupProps }) {
     if (throws) throwInO3(piece);
-    const patientUuid = groupProps?.patientUuid ?? patientOfAddress();
+    const patientUuid = groupProps?.patientUuid ?? patientHere();
     return h(
       Workspace2,
       { title: 'Made-up side panel' },

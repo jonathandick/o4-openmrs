@@ -70,7 +70,7 @@ One passes today and is not pending: `55-o4-unchanged`, which holds the builder 
 
 ## Pieces in O3
 
-**Not finished yet.** Two sets of runs were still going when this was committed: the fourteen on the real command (so the column "Red today because" is what is expected, and is confirmed for none but `52a-chart-piece` to `52e-names-all`, seen red), and three of the nine wrong stand-ins below (O3's error message taken for a drawing, on `53c`; a failure not counted, beyond the first `53a`; whether the script loaded not looked at). The next commit says how they ended and takes this paragraph out.
+**Not finished yet.** The fourteen are being run on the real command again, so the column "Red today because" is what is expected and is not confirmed. An earlier run does not count: the made-up module then had no test of its own and a browser scenario that did not load, so the command was red for that, and not for its pieces. The next commit says how the new run ended and takes this paragraph out.
 
 For the builder who makes the part "in O3" open pieces, and for whoever reads a red one. Fourteen checks, letters added to scenarios 52 and 53, from nine runs of the command.
 
@@ -97,7 +97,7 @@ For the builder who makes the part "in O3" open pieces, and for whoever reads a 
 
 **Seen on the way, for the builder.** When the script does not load, O3 shows no error at all: the piece's element is on the page and empty, and the only word on the console is that an export "is not a function". Asked again for `./start`, the module's container gives an empty module, so the true reason (the library) has to be caught the first time. A browser sent the same call twice is answered 304, which is a good answer.
 
-**How they are known to be able to pass, and to go red** (25 Dec 2026, by hand, not kept). A stand-in for the part that opens charts, workspaces and the app menu turned all fourteen green. Made wrong in nine ways, each was caught at its own point: it says `opened` and opens nothing (52a to 52d, 53a); what is not opened does not count (53d, 53e); workspaces are left out (52b, 52e, 53b); failed calls are ignored (the two `no-data`); O3's error message counts as a drawing (the three `throws`); a failure is named and not counted (53a to 53c); the chart is of a patient who is not there (52a, 52b, 52d); only the first piece is opened (52a, 52d, 52e); whether the script loaded is not looked at (`53f-says-not-loaded` alone). In the stand-in's runs the command's five other parts were left out, to save time; in the runs on the real command they ran and passed.
+**How they are known to be able to pass, and to go red** (25 Dec 2026, by hand, not kept). A stand-in for the part that opens charts, workspaces and the app menu turned all fourteen green. Made wrong in nine ways, each was caught at its own point: it says `opened` and opens nothing (52a to 52d, 53a); what is not opened does not count (53d, 53e); workspaces are left out (52b, 52e, 53b); failed calls are ignored (the two `no-data`); O3's error message counts as a drawing (the three `throws`); a failure is named and not counted (53a to 53c); the chart is of a patient who is not there (52a, 52b, 52d); only the first piece is opened (52a, 52d, 52e); whether the script loaded is not looked at (`53f-says-not-loaded` alone). In the wrong stand-ins' runs the command's five other parts were left out, to save time.
 
 **Readings,** each the project owner's to overturn:
 

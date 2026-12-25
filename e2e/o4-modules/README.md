@@ -198,6 +198,31 @@ Four things the spec does not say. Each check marked "as built, not from the spe
 3. **What should happen to a side panel declared in O3's older way?** (`53q`) O3 has two ways to declare a side panel, an older key (`workspaces`) and the present one (`workspaces2`). The check opens only the present kind. A module with an older one is red: the panel is named as "not opened", and why. Example: a team brings an O3 module written two years ago, with one older panel. Everything else opens, and the module is red. (a) Red, as today, and write in the spec that a module uses the present way. (b) Teach the check to open the older kind too. (c) Say "not opened" and let the module pass. Recommended: (a). Not (c): the panel would reach a site unchecked.
 4. **Should a piece on one patient's chart that shows another patient's record be a failure?** (`52j`) Today it is not: the piece draws, its calls are answered, and the account says "opened". Example: a piece keeps the patient it was first given. A clinician opens the chart of one patient and reads the weight of another. (a) Leave it, and say in the spec that this is not checked. (b) Make it red when a piece on a chart asks the backend for the record of a patient other than the chart's. (c) As (b), but let a module say in one sentence that it reads other patients on purpose, for example a mother's record on her child's chart. Recommended: (c). It is the mistake with the worst result for a patient, and the check already sees every call the page makes. It would not catch a wrong record that is asked for without the patient's identifier in the address, nor a right record shown under a wrong name.
 
+### Where the suite's time goes
+
+The whole `npm run check:o4-modules` on 25 Dec 2026, with these twelve checks in it, nothing planted, the backend reset first and nothing else running: "every scenario passed", exit code 0, 162 tests, 3,885 seconds, against a stated budget of 900. The budget and the suite are as they were. This is for a later decision.
+
+| Group                    | Seconds | Tests |
+| ------------------------ | ------- | ----- |
+| the full site, no module | 27      |       |
+| `build`                  | 324     | 79    |
+| `site`                   | 55      | 7     |
+| `planted`                | 49      | 1     |
+| `command`                | 3,320   | 67    |
+| `o3`                     | 109     | 8     |
+
+The command group is 85 in 100 of it: 42 runs of `check:module`, about 79 seconds each. One run on a small copy, timed by itself, took 77 seconds: the build of the full site 35, the part "in O3" 22, the smoke test 11, the module's browser scenarios 4, the rest 5. So about 24 minutes of the hour is the same full site built 42 times with another small module in it.
+
+The ten slowest tests (the first test of a shared run carries the whole run): `53j` 198 s, `52e` 138, `53f` 114, `53a` 114, `53p` 114, `52b` 102, `52a` 102, `53b` 96, and, at 84 each, `53h`, `53d` and `52c`, which tie for the last two places. `53j`'s run holds six checks and waits 30 seconds for each of its two workspaces to draw something.
+
+What could be cut without losing a check, the surest first (none is done):
+
+1. **Run three at a time.** The six runs of these twelve checks took 606 seconds one after another and 228 side by side, in three copies of the repository on the same four processors. If the rest did the same, the command group would take about 20 minutes. It needs a setting for the command's port (4380) and for the container's name, which are fixed today; the ports of the part "in O3" can be set already.
+2. **Leave the part "in O3" out of the runs that are not about O3** (amendments 1 and 2, the first runs and scenario 13: about 18 runs, 22 seconds each, 6 to 7 minutes). It needs a way to say so, and an account that still says the part was not run.
+3. **Build the full site once for many copies.** The largest saving, and the most work: either the build keeps what it made of O3's own modules, or several copies go into one site. As long as each copy is still built and opened in O4, nothing is lost. Leaving the O4 parts out of the O3 checks would be simpler, but then nothing shows that a copy which fails in O3 is right in O4.
+
+With the first two the suite would still be over 900 seconds; with all three it might not be. These are estimates, not runs.
+
 **Not carried by the spec, so not checked:** a page that stays blank in O3 with no error (the part's one test for "nothing on the screen" is shared by pages, pieces and workspaces, and 53j holds it for a piece); a workspace on the home page; which of two failures is told when a piece has both.
 
 ## Not written

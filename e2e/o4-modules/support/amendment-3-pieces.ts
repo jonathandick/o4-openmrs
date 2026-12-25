@@ -18,7 +18,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { openmrsUrl } from '../../fixtures/openmrs-rest.js';
 import { run, tail, type Ran } from '../../site/support/commands.js';
-import { accountOf, editPackage } from './amendment-2.js';
+import { accountOf } from './amendment-2.js';
 import { repoRoot } from './env.js';
 import { addFile } from './module.js';
 import { partLines, type PartLine } from './test-backend.js';
@@ -171,24 +171,23 @@ export function removePieces(): void {
   for (const dir of made.splice(0)) rmSync(dir, { recursive: true, force: true });
 }
 
-/** A library O4's build supplies to a module and the O3 app does not share with one. */
-export const missingLibrary = 'lodash';
+/** What the script of a copy that does not load in O3 throws while it is being loaded. */
+export const loadFailure = 'made not to load by the check';
 
-/** Makes a copy ask its site for that library, as the contract has it asked for, and use it. */
-export function needMissingLibrary(moduleDir: string): void {
-  editPackage(moduleDir, (raw) => {
-    raw['peerDependencies'] = {
-      ...(raw['peerDependencies'] as Record<string, string>),
-      [missingLibrary]: '4.x',
-    };
-  });
+/**
+ * Makes a copy's script one that O3 cannot load and O4 can: a file its start file imports throws
+ * while it is being loaded. O3 then has nothing of the module, as when a library the module asks
+ * its site for is not there. That itself cannot be made here: O4's build takes no library from the
+ * site but the ones O3 shares too, and refuses the rest (README, "Pieces in O3").
+ */
+export function failToLoadInO3(moduleDir: string): void {
   addFile(
     moduleDir,
-    'src/words.js',
-    `// Added by a check: a use of a library O3 does not share.\nimport { startCase } from '${missingLibrary}';\n\nexport const madeUpWords = startCase('made up words');\n`,
+    'src/loaded.js',
+    `// Added by a check: this module's script does not load in O3.\nimport { inO3 } from './data/reads.js';\n\nif (inO3()) throw new Error('${loadFailure}');\n\nexport const loaded = true;\n`,
   );
   const start = path.join(moduleDir, 'src', 'index.js');
-  writeFileSync(start, `export { madeUpWords } from './words.js';\n`, { flag: 'a' });
+  writeFileSync(start, `export { loaded } from './loaded.js';\n`, { flag: 'a' });
 }
 
 // ---------------------------------------------------------------------------------------------

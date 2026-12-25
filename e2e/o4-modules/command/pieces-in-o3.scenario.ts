@@ -27,11 +27,11 @@ import {
   checkPieces,
   copyOfPieces,
   declares,
+  failToLoadInO3,
   givesReason,
   helpEntry,
   linesNaming,
-  missingLibrary,
-  needMissingLibrary,
+  loadFailure,
   nowherePiece,
   panel,
   panelNoData,
@@ -59,15 +59,15 @@ function theRunOf(what: keyof typeof declares): Promise<PiecesRun> {
   return started;
 }
 
-/** The run on a copy that asks its site for a library O4 gives a module and O3 does not. */
-let withoutLibrary: Promise<PiecesRun> | undefined;
-function theRunWithoutLibrary(): Promise<PiecesRun> {
-  withoutLibrary ??= (() => {
+/** The run on a copy whose script loads in O4 and not in O3. */
+let notLoaded: Promise<PiecesRun> | undefined;
+function theRunNotLoaded(): Promise<PiecesRun> {
+  notLoaded ??= (() => {
     const folder = copyOfPieces('script-not-loaded', declares.chart);
-    needMissingLibrary(folder);
+    failToLoadInO3(folder);
     return checkPieces(folder);
   })();
-  return withoutLibrary;
+  return notLoaded;
 }
 
 /** The module is right in O4: whatever is red is red for O3 alone. */
@@ -307,7 +307,7 @@ test.describe('53. It goes red: pieces', () => {
     marks('53f-script-not-loaded', '@piece'),
     async () => {
       test.setTimeout(long);
-      const run = await theRunWithoutLibrary();
+      const run = await theRunNotLoaded();
       expect(run.inO3, `the plant took: no piece of it ran in O3\n${run.said}`).toEqual([]);
       expectRedInO3(run);
       for (const { name } of declares.chart.extensions) {
@@ -324,17 +324,14 @@ test.describe('53. It goes red: pieces', () => {
     marks('53f-says-not-loaded', '@piece'),
     async () => {
       test.setTimeout(long);
-      const run = await theRunWithoutLibrary();
+      const run = await theRunNotLoaded();
       expect(
         linesWith(
           run.account,
           /\bin O3\b/,
-          new RegExp(
-            `\\b${missingLibrary}\\b|\\b(not|never|cannot|failed to)( be)? load(ed)?\\b`,
-            'i',
-          ),
+          new RegExp(`${loadFailure}|\\b(not|never|cannot|failed to)( be)? load(ed)?\\b`, 'i'),
         ),
-        `the account says the script did not load, or names the library ${missingLibrary}\n${run.said}`,
+        `the account says the script did not load, or gives its error\n${run.said}`,
       ).not.toEqual([]);
     },
   );

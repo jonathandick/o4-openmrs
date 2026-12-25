@@ -12,6 +12,8 @@ Amendment 3's scenarios 43 to 55 (a module works in O3 too; `build/for-o3.scenar
 
 Fourteen checks of what the part "in O3" does with a module's pieces (52a to 52e and 53a to 53f; `command/pieces-in-o3.scenario.ts`, `support/amendment-3-pieces.ts`) were written on 25 Dec 2026 by a sixth checks session, from the amendment's text, after a trial in which the part passed for fifteen modules and opened none of their 32 pieces. The part itself was built by then; its code was read only for the command's interface and the words of its account. All fourteen are pending. See "Pieces in O3".
 
+Six checks of what the part "in O3" must see (52f to 52h and 53g to 53i; `command/seen-in-o3.scenario.ts`, `support/amendment-3-seen.ts`) were written on 25 Dec 2026 by a seventh checks session, from the amendment's text, the design note and the page on the planted faults. The part was built by then; its file was not opened, though the patches of the planted faults show a few lines of it. None is pending. See "What the part in O3 sees".
+
 Command: `npm run check:o4-modules` (`harness/check-o4-modules.sh`). Fixtures: `harness/fixtures/README.md`, "Fixtures for the O4 modules checks". Planted faults: rows 69 to 73 of `harness/planted-bugs.md`.
 
 ## Groups
@@ -35,6 +37,7 @@ Command: `npm run check:o4-modules` (`harness/check-o4-modules.sh`). Fixtures: `
 | `o3`      | 43 to 46 (amendment 3)                       | 2      | the pinned O3 frontend image (ports 4374, 4375); the backend    |
 | `command` | 52 to 54 (amendment 3)                       | 2      | `npm run check:module` (port 4380); the backend                 |
 | `command` | 52a to 52e, 53a to 53f (pieces in O3)        | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | 52f to 52h, 53g to 53i (what the part sees)  | 2      | `npm run check:module` (port 4380); the backend                 |
 
 `check:quick` runs the build group's quick tests in its "one-build" step (the group is named `build`), after `site-full:install` and `site-full:build`; scenario 11's three tests are in it (`@quick`) and took about 5 s together on 18 Dec 2026. The command group's four tests took 4.1 minutes on 18 Dec (each `check:module` run that builds takes about 1.3 minutes). Measured on 17 Dec 2026: the build group's 22 quick tests took about 1 minute (most refusals end in under a second; the one passing build, scenario 6's data folder, takes about 20 s). The site and planted groups took 32 s and 38 s, each with one full build (about 20 s) in it; the moment 2 budget is 15 minutes.
 
@@ -113,6 +116,36 @@ For the builder who makes the part "in O3" open pieces, and for whoever reads a 
 
 **Not carried by the spec, so not checked:** that the account says of a good module that its script loaded; what a module that declares nothing at all gets (today the part passes); modals; how a module says what opens its workspace, or with what; a piece that needs a patient in some state (a visit, an enrolment); a setting that hides a piece on purpose.
 
+## What the part in O3 sees
+
+Six checks, letters added to scenarios 52 and 53, each one run of `npm run check:module` (`command/seen-in-o3.scenario.ts`, `support/amendment-3-seen.ts`). Five are for the planted faults A to E of `docs/trials/modules-in-o3-planted-faults.md`, which slipped every check there was; the sixth holds the project owner's decision of 24 Dec 2026 on a page whose address has a changing part. None is pending: the part as built does all six.
+
+**The copies** are of the made-up module, with `harness/fixtures/o4-module-made-up-seen-in-o3` put in and one of its pages (or its help menu entry) named in `routes.json`; 52h uses scenario 45's copy. Each is right in O4, so the command's five other parts pass and a red is O3's alone. The pages use the recorder of "Pieces in O3": each says at the backend's door which words of it are on the screen, and in which app. What stood on O3's screen is so not taken from the command's account.
+
+| Check                       | Fault | What it holds                                                                                                                                                                                                                                              | What wrong part it catches                                             |
+| --------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `53g-failed-call`           | A     | The page draws in O3 with its data, and one more call it makes is answered 404: RED, and one line of the account names the page and the call.                                                                                                              | One that does not count a failed call.                                 |
+| `53h-help-entry-throws`     | B     | The help menu entry throws in O3 and draws in O4: RED, the account says the entry `failed`, and the page `opened`.                                                                                                                                         | One that says a piece failed and does not count it.                    |
+| `53i-error-words-elsewhere` | C     | The page draws in O3 with its data while O3's error words stand in a box outside the page's own place: RED, and the page `failed`. **The spec says only "draw with no error"; that an error elsewhere on the screen counts is the design note's reading.** | One that looks for the words only where the page is.                   |
+| `52f-site-settings`         | D     | A page that draws nothing without the value in its site settings file (`o4Check.siteSettings`) is `opened`, with that value on O3's screen.                                                                                                                | One that does not give O3 the module's site settings.                  |
+| `52g-translations`          | E     | The title in the translation file is not the one in the code: the page shows the file's in O3.                                                                                                                                                             | An O3 version made without the translations (rule 27).                 |
+| `52h-changing-address`      | none  | The account says of `made-up-module/places/:place` that it was `not opened`, and why; no line of the output says it was `opened`; the part passes, and so does the command.                                                                                | One that says more was opened than was; one that fails for that alone. |
+
+**Seen green, red and green again on the real command** (25 Dec 2026; about 45 s a run, the six about 4.5 minutes). `harness/plant-modules-in-o3-fault.sh A` (to `E`) plants the fault, runs the check that must go red and one that must stay green, takes the fault out and runs both again.
+
+- **A, B, C:** the command ended with exit code 0, and the check said that `in O3` was never `RED`. In A and C the recorder had the page's words on O3's screen, and in A the 404.
+- **D:** the account did not say that the page was opened, and the page said no words from O3 (exit code 1).
+- **E:** the command ended with exit code 0, and the title on O3's screen was the code's.
+- **52h has no planted fault in the built code.** A stand-in put before `npm` (not kept) passed on what the real command printed, with one thing changed. Passed on as it was: green. With `opened` in place of `not opened`, with an `opened` line added beside the true one, with the reason left out, with the line left out, and with the part `RED` and exit code 1: red each time, at that point. The first was a run of the command; the other four used that run's output again. Then green on the real command.
+
+**Readings,** each the project owner's to overturn:
+
+1. **53i, an error elsewhere counts.** See the table. The box stands in for another module's; a real O3 module failing beside this one is not tried. A site with a broken module of its own would turn every module's part RED under this reading.
+2. **53g, a call the module can do without counts too.** The page goes on and says so quietly. As in "Pieces in O3", reading 3.
+3. **52h holds what is decided now.** `52e-names-all` lets such a page be `opened` or `not opened`; this one takes `not opened` only. When opening it with a made-up value is built (the design page's follow-up), the owner's decision has changed and so must this check.
+
+**Not carried by the spec, so not checked:** which words the account uses for an error elsewhere (53i asks only that the page is said to have failed); a call that fails after the part has left the page; a language other than English; a translation file that is missing.
+
 ## Not written
 
 Nothing in the spec's check plan is unwritten (24 Dec 2026). What stays open:
@@ -121,7 +154,7 @@ Nothing in the spec's check plan is unwritten (24 Dec 2026). What stays open:
 - **Amendment 1's planted faults 6 to 9 have each been shown red** (18 Dec 2026, after pull request 166; see "For the planter of faults 6 to 9").
 - **Amendment 2's planted faults 10 to 17 have not been planted** (a planter does that after the builder; see "For the planter of faults 10 to 17").
 - **Amendment 3's planted faults 18 to 24 have not been planted** (a planter does that after the builder; see "For the planter of faults 18 to 24").
-- **What amendment 3 says and no scenario of it asks,** so no check does: that a module's translations reach O3 (rule 27; the made-up module's English texts are the same words as its defaults, so a lost translation file would not show); what `module:for-o3` does with a module that declares `o4Only`; that a page which draws but cannot read its data turns the part "in O3" red (question 3, way A: "and the module's data is read"); a page that stays blank in O3 with no error message.
+- **What amendment 3 says and no scenario of it asks,** so no check does: that a module's translations reach O3 (rule 27; the made-up module's English texts are the same words as its defaults, so a lost translation file would not show); what `module:for-o3` does with a module that declares `o4Only`; that a page which draws but cannot read its data turns the part "in O3" red (question 3, way A: "and the module's data is read"); a page that stays blank in O3 with no error message. (Since then: `52g-translations` and `53g-failed-call`, in "What the part in O3 sees".)
 - **Scenario 11 checks the lint setting's files, not the contract number,** because the interface says the setting does not check it (scenario 9 is the build's alone).
 
 ## For the planter

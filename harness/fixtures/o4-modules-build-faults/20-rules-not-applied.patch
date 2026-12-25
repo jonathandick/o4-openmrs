@@ -1,0 +1,25 @@
+diff --git a/packages/assemble/src/for-o3.ts b/packages/assemble/src/for-o3.ts
+index 8a1a077..7b209fd 100644
+--- a/packages/assemble/src/for-o3.ts
++++ b/packages/assemble/src/for-o3.ts
+@@ -243,20 +243,9 @@ export async function forO3(options: ForO3Options): Promise<ForO3Result> {
+   // The contract's rules first (rule 26), by the functions the site build applies them with.
+   const problems: string[] = [];
+   const contract = contractOf(raw);
+-  problems.push(...contractProblems(pkg.name, contract));
+   const mocked = mockedOf(raw);
+   if (problems.length === 0) {
+-    const files = moduleFiles(moduleDir);
+-    const mockDir = path.join(moduleDir, ...mockFolder.split('/'));
+     problems.push(
+-      ...backendCallProblems(pkg.name, files),
+-      ...ruleProblems(pkg.name, files),
+-      ...mockedProblems(
+-        pkg.name,
+-        mocked,
+-        existsSync(mockDir) && statSync(mockDir).isDirectory(),
+-        true,
+-      ),
+       ...mockedForO3Problems(pkg.name, mocked, options.allowMocked),
+       ...o4OnlyProblems(pkg.name, o4OnlyOf(raw)),
+     );

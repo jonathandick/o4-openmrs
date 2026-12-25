@@ -1,0 +1,13 @@
+diff --git a/packages/assemble/src/for-o3.ts b/packages/assemble/src/for-o3.ts
+index 8a1a077..8828b02 100644
+--- a/packages/assemble/src/for-o3.ts
++++ b/packages/assemble/src/for-o3.ts
+@@ -257,7 +257,7 @@ export async function forO3(options: ForO3Options): Promise<ForO3Result> {
+         existsSync(mockDir) && statSync(mockDir).isDirectory(),
+         true,
+       ),
+-      ...mockedForO3Problems(pkg.name, mocked, options.allowMocked),
++      ...mockedForO3Problems(pkg.name, mocked, true),
+       ...o4OnlyProblems(pkg.name, o4OnlyOf(raw)),
+     );
+   }

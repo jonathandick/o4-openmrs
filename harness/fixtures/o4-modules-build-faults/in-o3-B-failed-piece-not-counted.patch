@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index ba366cc..b610667 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -353,7 +353,7 @@ async function openPieces(page) {
+     }
+     const problem = await problemWith(page, selector, 10_000);
+     if (problem === undefined) account(`opened ${what}`);
+-    else failed(what, problem);
++    else account(`${what}: failed, ${problem}`);
+   }
+ }
+ 

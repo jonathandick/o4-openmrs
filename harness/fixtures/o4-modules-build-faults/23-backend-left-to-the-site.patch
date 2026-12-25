@@ -1,0 +1,23 @@
+diff --git a/packages/assemble/src/for-o3.ts b/packages/assemble/src/for-o3.ts
+index 8a1a077..6e69580 100644
+--- a/packages/assemble/src/for-o3.ts
++++ b/packages/assemble/src/for-o3.ts
+@@ -203,7 +203,6 @@ export function o3Needs(
+ ): Record<string, string> {
+   const needs: Record<string, string> = {};
+   for (const [name, version] of Object.entries(peerDependencies)) {
+-    if (name.startsWith('@o4/')) continue;
+     needs[name] = version;
+   }
+   needs['@openmrs/esm-framework'] = `${String(frameworkMajor)}.x`;
+@@ -321,10 +320,6 @@ export async function forO3(options: ForO3Options): Promise<ForO3Result> {
+         // Libraries are looked up in the full site's installed packages and nowhere else: not in
+         // the folders above the module, wherever it lies.
+         modules: [siteModules],
+-        // `@o4/backend` is compiled in (rule 28): an O3 site has no such package to give.
+-        alias: {
+-          [`${backendPackage}$`]: path.join(import.meta.dirname, '../../backend/src/index.ts'),
+-        },
+       },
+       plugins: [
+         new rspack.container.ModuleFederationPluginV1({

@@ -1,0 +1,43 @@
+diff --git a/src/screen.js b/src/screen.js
+index 46132a8..b2ebf9d 100644
+--- a/src/screen.js
++++ b/src/screen.js
+@@ -6,7 +6,7 @@
+ // Two lines for amendment 1 of specs/o4-modules.md: the module's setting (as shipped, or as a
+ // site's settings file gives it), and whether the backend has the made-up thing the module's
+ // set-up script adds (looked up by name through the data folder).
+-/* global window */
++/* global window, document, setTimeout, clearTimeout */
+ import React, { Component, Suspense, useEffect, useState } from 'react';
+ import { useConfig, useLeftNav } from '@openmrs/esm-framework';
+ import { useTranslation } from 'react-i18next';
+@@ -82,6 +82,18 @@ export function MadeUpScreen() {
+   const [user, setUser] = useState({ state: 'loading' });
+   useLeftNav({ name: 'homepage-dashboard-slot', basePath: window.spaBase });
+ 
++  // Says on the page when the words of the translation file do not come.
++  const title = t('madeUpTitle', 'Made-up module');
++  useEffect(() => {
++    if (title !== 'Made-up module') return undefined;
++    const wait = setTimeout(() => {
++      const box = document.createElement('div');
++      box.textContent = 'Something went wrong: the translation file did not come';
++      document.body.append(box);
++    }, 800);
++    return () => clearTimeout(wait);
++  }, [title]);
++
+   useEffect(() => {
+     let shown = true;
+     loggedInUserName().then(
+diff --git a/translations/en.json b/translations/en.json
+index 618e36a..4fb3562 100644
+--- a/translations/en.json
++++ b/translations/en.json
+@@ -4,5 +4,5 @@
+   "madeUpHelpEntry": "Made-up module",
+   "madeUpLoading": "Reading who is logged in",
+   "madeUpLoggedInAs": "Logged in as",
+-  "madeUpTitle": "Made-up module"
++  "madeUpTitle": "Made-up module, in the words of the translation file"
+ }

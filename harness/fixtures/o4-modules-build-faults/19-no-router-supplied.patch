@@ -1,0 +1,21 @@
+diff --git a/packages/assemble/src/for-o3.ts b/packages/assemble/src/for-o3.ts
+index 8a1a077..3c474d7 100644
+--- a/packages/assemble/src/for-o3.ts
++++ b/packages/assemble/src/for-o3.ts
+@@ -175,15 +175,7 @@ export function o3StartFile(
+     `    if (Screen === undefined) {`,
+     `      throw new Error(moduleName + ': the start file exports no ' + exported + ', which o4Routes names');`,
+     `    }`,
+-    `    return React.createElement(`,
+-    `      BrowserRouter,`,
+-    `      { basename: window.getOpenmrsSpaBase().replace(/\\/$/, '') },`,
+-    `      React.createElement(`,
+-    `        Routes,`,
+-    `        null,`,
+-    `        React.createElement(Route, { path: '/' + address, element: React.createElement(Screen) }),`,
+-    `      ),`,
+-    `    );`,
++    `    return React.createElement(Screen);`,
+     `  };`,
+     `}`,
+     ``,

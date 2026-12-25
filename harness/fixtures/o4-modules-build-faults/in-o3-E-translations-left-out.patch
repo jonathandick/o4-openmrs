@@ -1,0 +1,12 @@
+diff --git a/packages/assemble/src/for-o3.ts b/packages/assemble/src/for-o3.ts
+index 8a1a077..8188278 100644
+--- a/packages/assemble/src/for-o3.ts
++++ b/packages/assemble/src/for-o3.ts
+@@ -166,6 +166,7 @@ export function o3StartFile(
+     `import { getSyncLifecycle } from '@openmrs/esm-framework';`,
+     `import * as theModule from ${from};`,
+     `export * from ${from};`,
++    `export const importTranslation = () => Promise.resolve({});`,
+     ``,
+     `const moduleName = ${JSON.stringify(moduleName)};`,
+     ``,

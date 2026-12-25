@@ -1,0 +1,13 @@
+diff --git a/packages/assemble/src/for-o3.ts b/packages/assemble/src/for-o3.ts
+index 8a1a077..df51011 100644
+--- a/packages/assemble/src/for-o3.ts
++++ b/packages/assemble/src/for-o3.ts
+@@ -142,7 +142,7 @@ export function o3Routes(
+ ): Record<string, unknown> {
+   const rest = withoutO4Routes(routes);
+   const own = Array.isArray(rest['pages']) ? (rest['pages'] as unknown[]) : [];
+-  return { ...rest, pages: [...own, ...o3Pages(routes, moduleName)] };
++  return { ...rest, pages: own };
+ }
+ 
+ /**

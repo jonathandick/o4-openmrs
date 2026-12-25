@@ -1,0 +1,17 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index ba366cc..f8e65de 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -268,12 +268,6 @@ async function hasContent(page, selector, ms) {
+ async function problemWith(page, selector, ms) {
+   const shown = await hasContent(page, selector, ms);
+   await settle(page);
+-  for (const words of errorWords) {
+-    if ((await page.getByText(words).count()) > 0) {
+-      const said = (await page.getByText(words).first().innerText()).split('\n')[0];
+-      return `O3 shows "${said}"`;
+-    }
+-  }
+   if (!shown || !(await hasContent(page, selector, 1_000))) return 'nothing of it is on the screen';
+   if (failedCalls.length > 0) {
+     return `a call to the backend failed: ${[...new Set(failedCalls)].join(', ')}`;

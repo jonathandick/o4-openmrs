@@ -1,0 +1,12 @@
+diff --git a/src/help-entry.js b/src/help-entry.js
+index 3ee5b21..e8f14eb 100644
+--- a/src/help-entry.js
++++ b/src/help-entry.js
+@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
+ 
+ export function MadeUpHelpEntry() {
+   const { t } = useTranslation();
++  if (typeof t === 'function') throw new Error('made to fail by the probe: this piece fails');
+   return React.createElement(
+     ConfigurableLink,
+     {

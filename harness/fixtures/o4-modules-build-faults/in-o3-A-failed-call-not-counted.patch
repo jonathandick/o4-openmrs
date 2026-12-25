@@ -1,0 +1,14 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index ba366cc..37cc3e3 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -275,9 +275,6 @@ async function problemWith(page, selector, ms) {
+     }
+   }
+   if (!shown || !(await hasContent(page, selector, 1_000))) return 'nothing of it is on the screen';
+-  if (failedCalls.length > 0) {
+-    return `a call to the backend failed: ${[...new Set(failedCalls)].join(', ')}`;
+-  }
+   return undefined;
+ }
+ 

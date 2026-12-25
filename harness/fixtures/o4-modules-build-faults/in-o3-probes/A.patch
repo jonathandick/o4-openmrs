@@ -1,0 +1,13 @@
+diff --git a/src/data/made-up-thing.js b/src/data/made-up-thing.js
+index c0c7c17..ca507e4 100644
+--- a/src/data/made-up-thing.js
++++ b/src/data/made-up-thing.js
+@@ -8,7 +8,7 @@ export const madeUpThingName = 'O4 made-up module: made-up encounter type';
+ /** The made-up thing's name when the backend has it; undefined when it does not. */
+ export async function madeUpThing() {
+   const found = await callBackend(
+-    `/ws/rest/v1/encountertype?q=${encodeURIComponent(madeUpThingName)}&v=custom:(uuid,name)`,
++    `/ws/rest/v1/no-such-thing?q=${encodeURIComponent(madeUpThingName)}&v=custom:(uuid,name)`,
+   );
+   const same = (found?.results ?? []).find((one) => one?.name === madeUpThingName);
+   return same?.name;

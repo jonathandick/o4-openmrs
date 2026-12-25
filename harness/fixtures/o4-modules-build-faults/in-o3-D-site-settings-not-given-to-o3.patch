@@ -1,0 +1,12 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index ba366cc..0aedd2b 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -117,7 +117,6 @@ function startFrontend(assembled) {
+   const settings = pkg.o4Check?.siteSettings;
+   const settingsName = 'o4-module-site-settings.json';
+   if (settings) {
+-    environment['SPA_CONFIG_URLS'] += `,${spa}${settingsName}`;
+     writeFileSync(path.join(assembled, settingsName), readFileSync(path.join(moduleDir, settings)));
+   }
+   removeContainer(); // what an interrupted run may have left

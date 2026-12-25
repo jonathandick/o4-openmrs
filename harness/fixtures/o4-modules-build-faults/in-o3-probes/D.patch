@@ -1,0 +1,37 @@
+diff --git a/package.json b/package.json
+index 1d8e0e7..71e3521 100644
+--- a/package.json
++++ b/package.json
+@@ -7,6 +7,7 @@
+   "main": "src/index.js",
+   "source": true,
+   "o4Contract": 1,
++  "o4Check": { "siteSettings": "test-backend/site-settings.json" },
+   "peerDependencies": {
+     "@o4/backend": "*",
+     "@openmrs/esm-framework": "11.x",
+diff --git a/src/screen.js b/src/screen.js
+index 46132a8..fb92339 100644
+--- a/src/screen.js
++++ b/src/screen.js
+@@ -6,7 +6,7 @@
+ // Two lines for amendment 1 of specs/o4-modules.md: the module's setting (as shipped, or as a
+ // site's settings file gives it), and whether the backend has the made-up thing the module's
+ // set-up script adds (looked up by name through the data folder).
+-/* global window */
++/* global window, document */
+ import React, { Component, Suspense, useEffect, useState } from 'react';
+ import { useConfig, useLeftNav } from '@openmrs/esm-framework';
+ import { useTranslation } from 'react-i18next';
+@@ -42,6 +42,11 @@ class SettingPart extends Component {
+ function Setting() {
+   const config = useConfig();
+   const value = String(config.madeUpSetting);
++  if (value === 'the made-up setting as shipped') {
++    const box = document.createElement('div');
++    box.textContent = 'Something went wrong: the site gave no setting';
++    document.body.append(box);
++  }
+   return h('p', { 'data-made-up-module-setting': value }, `Setting: ${value}`);
+ }
+ 

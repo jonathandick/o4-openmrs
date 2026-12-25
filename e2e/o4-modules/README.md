@@ -22,27 +22,27 @@ Command: `npm run check:o4-modules` (`harness/check-o4-modules.sh`). Fixtures: `
 
 ## Groups
 
-| Group     | Scenarios                                       | Moment | Needs                                                           |
-| --------- | ----------------------------------------------- | ------ | --------------------------------------------------------------- |
-| `build`   | 2, 5 to 10 (and the inputs of faults 1 to 3)    | 1      | the full site installed and built; no backend                   |
-| `build`   | 11 (the lint setting)                           | 1      | `npm ci` only: no site, no build, no backend                    |
-| `site`    | 1, 3, 4                                         | 2      | a build with the made-up module (port 4370); the backend        |
-| `planted` | fault 5                                         | 2      | a build with the checks' faulty module (port 4372); the backend |
-| `command` | 12, 13 (and the cases of fault 4)               | 2      | `npm run check:module` (port 4380); the backend                 |
-| `build`   | 14 to 16 (amendment 1)                          | 1      | the full site installed; no backend                             |
-| `build`   | 17 (the lint setting, amendment 1)              | 1      | `npm ci` only                                                   |
-| `command` | 18 to 22 (amendment 1)                          | 2      | `npm run check:module` (port 4380); the backend                 |
-| `build`   | 32 to 36, 38 to 41 (amendment 2)                | 1      | the full site installed; no backend                             |
-| `build`   | 37 (the lint setting, amendment 2)              | 1      | `npm ci` only                                                   |
-| `command` | 23 to 31, 42 (amendment 2)                      | 2      | `npm run check:module` (port 4380); the backend                 |
-| `command` | the first runs on real modules (A, B, C)        | 2      | `npm run check:module` (port 4380); the backend                 |
-| `build`   | 47 to 51 (amendment 3)                          | 1      | the full site installed (its `openmrs` tool); no backend        |
-| `build`   | 55 (amendment 3)                                | 1      | the full site installed and built; no backend                   |
-| `o3`      | 43 to 46 (amendment 3)                          | 2      | the pinned O3 frontend image (ports 4374, 4375); the backend    |
-| `command` | 52 to 54 (amendment 3)                          | 2      | `npm run check:module` (port 4380); the backend                 |
-| `command` | 52a to 52e, 53a to 53f (pieces in O3)           | 2      | `npm run check:module` (port 4380); the backend                 |
-| `command` | 52f to 52h, 53g to 53i (what the part sees)     | 2      | `npm run check:module` (port 4380); the backend                 |
-| `command` | 52i, 52j, 53j to 53s (what it must not mistake) | 2      | `npm run check:module` (port 4380); the backend                 |
+| Group     | Scenarios                                    | Moment | Needs                                                           |
+| --------- | -------------------------------------------- | ------ | --------------------------------------------------------------- |
+| `build`   | 2, 5 to 10 (and the inputs of faults 1 to 3) | 1      | the full site installed and built; no backend                   |
+| `build`   | 11 (the lint setting)                        | 1      | `npm ci` only: no site, no build, no backend                    |
+| `site`    | 1, 3, 4                                      | 2      | a build with the made-up module (port 4370); the backend        |
+| `planted` | fault 5                                      | 2      | a build with the checks' faulty module (port 4372); the backend |
+| `command` | 12, 13 (and the cases of fault 4)            | 2      | `npm run check:module` (port 4380); the backend                 |
+| `build`   | 14 to 16 (amendment 1)                       | 1      | the full site installed; no backend                             |
+| `build`   | 17 (the lint setting, amendment 1)           | 1      | `npm ci` only                                                   |
+| `command` | 18 to 22 (amendment 1)                       | 2      | `npm run check:module` (port 4380); the backend                 |
+| `build`   | 32 to 36, 38 to 41 (amendment 2)             | 1      | the full site installed; no backend                             |
+| `build`   | 37 (the lint setting, amendment 2)           | 1      | `npm ci` only                                                   |
+| `command` | 23 to 31, 42 (amendment 2)                   | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | the first runs on real modules (A, B, C)     | 2      | `npm run check:module` (port 4380); the backend                 |
+| `build`   | 47 to 51 (amendment 3)                       | 1      | the full site installed (its `openmrs` tool); no backend        |
+| `build`   | 55 (amendment 3)                             | 1      | the full site installed and built; no backend                   |
+| `o3`      | 43 to 46 (amendment 3)                       | 2      | the pinned O3 frontend image (ports 4374, 4375); the backend    |
+| `command` | 52 to 54 (amendment 3)                       | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | 52a to 52e, 53a to 53f (pieces in O3)        | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | 52f to 52h, 53g to 53i (what the part sees)  | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | 52i, 52j, 53j to 53s (not to be mistaken)    | 2      | `npm run check:module` (port 4380); the backend                 |
 
 `check:quick` runs the build group's quick tests in its "one-build" step (the group is named `build`), after `site-full:install` and `site-full:build`; scenario 11's three tests are in it (`@quick`) and took about 5 s together on 18 Dec 2026. The command group's four tests took 4.1 minutes on 18 Dec (each `check:module` run that builds takes about 1.3 minutes). Measured on 17 Dec 2026: the build group's 22 quick tests took about 1 minute (most refusals end in under a second; the one passing build, scenario 6's data folder, takes about 20 s). The site and planted groups took 32 s and 38 s, each with one full build (about 20 s) in it; the moment 2 budget is 15 minutes.
 

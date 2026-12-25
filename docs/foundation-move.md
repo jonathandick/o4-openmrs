@@ -1,6 +1,6 @@
-# Bringing O4's foundation into this repository: the plan and its first slice
+# Bringing O4's foundation into this repository: the plan and its first slices
 
-24 Dec 2026. One sitting. This page is on the branch `foundation-move`. Nothing is merged and `main` is untouched.
+24 Dec 2026. This page is on the branch `foundation-move`. Nothing is merged and `main` is untouched. Slices 0, 1 and 2 are done; the next is slice 3 ("What slice 3 needs", below). Sections 1 and 4 describe how things stood before slice 1 and are left as they were written.
 
 ## In short
 
@@ -13,7 +13,7 @@ Until now O4 was written in a private working repository, and this repository re
 
 The method is the one the forms engine's move uses:
 
-1. **Copy without history.** Files are copied as they stand at one commit of the private repository (`e73a357`, 24 Dec 2026). The private history does not come.
+1. **Copy without history.** Files are copied as they stand at one commit of the private repository (`e73a357` for slice 0, `0e44a78` for slices 1 and 2, both of 24 Dec 2026). The private history does not come.
 2. **Scrub by script before commit.** `scripts/scrub-for-publication.mjs` lists what it looks for and prints counts by kind. Nothing it refuses is committed.
 3. **The test is the figure.** Before anything is changed in the new home, each check command must print here the figure it printed in the old home. No check is changed, skipped or loosened to reach a figure. A figure that differs is reported as it is.
 
@@ -46,7 +46,7 @@ The copy of 18 Dec holds 311 files. The private repository at `e73a357` holds 2,
 Two things found in the copy of 18 Dec itself, as it stands on `main`:
 
 - **One unit test fails here.** `npm run test` prints 333 passed, 1 failed. The failing test (`e2e/backend/support/pins.unit.ts`) reads a specification that was not copied. It fails the same way before and after this branch's change.
-- **The scrub refuses three lines** already on `main`: two that carry the name of a coding tool's settings folder (`.gitignore` line 15, `openmrs/docker-compose.from-empty.yml` line 7), and one that names a private document (`sites/reference-48/modules.json` line 937). This branch does not change them; slice 1 does.
+- **The scrub refuses three lines** already on `main`: two that carry the name of a coding tool's settings folder (`.gitignore` line 15, `openmrs/docker-compose.from-empty.yml` line 7), and one that names a private document (`sites/reference-48/modules.json` line 937). Slice 1 mends them. (The script as committed refuses only the first two; it has no pattern for the third, which names the private status page.)
 
 ## 2. What goes where
 
@@ -83,19 +83,19 @@ Two things found in the copy of 18 Dec itself, as it stands on `main`:
 
 A slice is done when the check command named prints, here, the figure it printed in the old home at `e73a357`. Where the old figure was not found in the private status page or in the pull requests of 24 Dec, the table says so. A figure that is not on record must first be run in the old home, on `e73a357`, before the slice begins. Figures marked "this sitting" were run in this session in both homes.
 
-| Slice | What moves                                                                                                                                          | Its measure: the command and the figure it must print here                                                                                                                                                                                                                                                                                                  |
-| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0     | **Done on this branch.** The build tool and the seam, as they are on 24 Dec (4 files).                                                              | `npx vitest run --project unit packages/assemble packages/seam`: **114 passed in 11 files** (this sitting, both homes). `npm run typecheck`: exit 0 (both homes).                                                                                                                                                                                           |
-| 1     | What the copy of 18 Dec got wrong: the three refused lines; the specification the failing unit test reads, as a reader's copy.                      | `npm run test`: no failure. `node scripts/scrub-for-publication.mjs`: nothing that must go is left. Old figure for the one failing test: it passes in the old home (this sitting).                                                                                                                                                                          |
-| 2     | The module contract: a reader's copy with amendments 2 and 3, the command that checks a module, the contract's checks, planted faults and fixtures. | `npm run check:o4-modules`: exit 0. The last count on record is **102 tests** (work record; the date of that run was not established, and amendment 3's checks are not written). To be run on `e73a357` in the old home first.                                                                                                                              |
-| 3     | The Docker backend's checks and the harness that starts and resets it.                                                                              | `npm run check:pins`, `npm run check:backend`, `npm run check:local`: **no figure found** for any of the three. To be run in the old home first.                                                                                                                                                                                                            |
-| 4     | The checks of the seam, the shell and the routes, with their fixtures and reader's copies of their three specifications.                            | `npm run check:seam-site`: **5 of 5** (work record). `npm run check:seam-full`: passed, **count not found**. `npm run check:o4-shell`, `npm run check:o4-routes`: **no figure found**.                                                                                                                                                                      |
-| 5     | The checks of the two reference sites, and the harness that runs O3's own tests against O4.                                                         | `CHECK_SITE_FULL_ONLY=browser,o3-tests npm run check:site-full`: browser **11 of 11**; O3's own tests **121 of 122** on O4 and on standard O3 alike, the same one failing on both (status page). `npm run check:site`: last on record **28 of 28**, from early December; today's figure not found.                                                          |
-| 6     | The pipeline: the commands for each moment, and their own checks.                                                                                   | `npm run check:quick`: exit 0 (pull request of 24 Dec; no count is printed in the record). `npm run check:fast`: its unit-test step printed **392 passed in 36 files** in the old home (this sitting). Here it must print 392 less the forms engine's 81, **311**, if question 2 is answered as recommended. `npm run check:pipeline`: **no figure found**. |
-| 7     | The fresh public pages: `AGENTS.md`, the status page, the purpose page, the README rewritten.                                                       | No check prints a figure for a page. The measure is the scrub: nothing that must go, and every "listed" line read by a person.                                                                                                                                                                                                                              |
-| 8     | The switch: `o4-ampath`'s `foundation` points here (section 5). The private repository is made read-only by its owner.                              | In `o4-ampath`, its own check commands print what they printed with the private pin. Those figures are that repository's and were not collected here.                                                                                                                                                                                                       |
+| Slice | What moves                                                                                                                                                                   | Its measure: the command and the figure it must print here                                                                                                                                                                                                                                                                                                  |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0     | **Done on this branch.** The build tool and the seam, as they are on 24 Dec (4 files).                                                                                       | `npx vitest run --project unit packages/assemble packages/seam`: **114 passed in 11 files** (this sitting, both homes). `npm run typecheck`: exit 0 (both homes).                                                                                                                                                                                           |
+| 1     | **Done on this branch.** What the copy of 18 Dec got wrong: the three lines; the specification the failing unit test reads, as a reader's copy.                              | `npm run test`: **334 passed, none failed** (before: 333 passed, 1 failed). The scrub: nothing that must go is left.                                                                                                                                                                                                                                        |
+| 2     | **Done on this branch.** The module contract: a reader's copy with amendments 2 and 3, the command that checks a module, the contract's checks, planted faults and fixtures. | `npm run check:o4-modules`: **111 passed, 19 pending and not run, exit code 2** here; 111 passed, 19 pending and not run, exit code 2 in the old home. (The 102 first written here was an older count.)                                                                                                                                                     |
+| 3     | The Docker backend's checks and the harness that starts and resets it.                                                                                                       | `npm run check:pins`, `npm run check:backend`, `npm run check:local`: **no figure found** for any of the three. To be run in the old home first.                                                                                                                                                                                                            |
+| 4     | The checks of the seam, the shell and the routes, with their fixtures and reader's copies of their three specifications.                                                     | `npm run check:seam-site`: **5 of 5** (work record). `npm run check:seam-full`: passed, **count not found**. `npm run check:o4-shell`, `npm run check:o4-routes`: **no figure found**.                                                                                                                                                                      |
+| 5     | The checks of the two reference sites, and the harness that runs O3's own tests against O4.                                                                                  | `CHECK_SITE_FULL_ONLY=browser,o3-tests npm run check:site-full`: browser **11 of 11**; O3's own tests **121 of 122** on O4 and on standard O3 alike, the same one failing on both (status page). `npm run check:site`: last on record **28 of 28**, from early December; today's figure not found.                                                          |
+| 6     | The pipeline: the commands for each moment, and their own checks.                                                                                                            | `npm run check:quick`: exit 0 (pull request of 24 Dec; no count is printed in the record). `npm run check:fast`: its unit-test step printed **392 passed in 36 files** in the old home (this sitting). Here it must print 392 less the forms engine's 81, **311**, if question 2 is answered as recommended. `npm run check:pipeline`: **no figure found**. |
+| 7     | The fresh public pages: `AGENTS.md`, the status page, the purpose page, the README rewritten.                                                                                | No check prints a figure for a page. The measure is the scrub: nothing that must go, and every "listed" line read by a person.                                                                                                                                                                                                                              |
+| 8     | The switch: `o4-ampath`'s `foundation` points here (section 5). The private repository is made read-only by its owner.                                                       | In `o4-ampath`, its own check commands print what they printed with the private pin. Those figures are that repository's and were not collected here.                                                                                                                                                                                                       |
 
-Slices 2 to 6 need the Docker backend. **This session had no Docker**, so none of them could have been shown here today.
+Slices 2 to 6 need the Docker backend. The session that did slice 0 had none; the one that did slices 1 and 2 had.
 
 ### The first slice, and why this one
 
@@ -127,6 +127,93 @@ Read these honestly:
 | Everything that must go (names, emails, links, and so on) | 0     | Nothing to do. Nothing was rewritten.                               |
 | A document named by its path that is not here             | 7     | Left. They are comments that name specifications of slices 4 and 5. |
 | Every other listed kind                                   | 0     |                                                                     |
+
+### Slice 1: the copy of 18 Dec mended
+
+**What moved:** `specs/prefilled-test-backend.md`, a reader's copy of the test backend's specification: its purpose, pins, manifest, commands, rules and scenarios. Left out: who approved what in which words, how it was planned and landed, and its open questions of 3 Dec. The pins table is the original's, row for row.
+
+**Lines changed** (none is in a check):
+
+| Where                                                                           | Before, in short                                                                         | Now                                              |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `.gitignore`, the worktrees rule and its comment                                | named a coding tool's settings folder                                                    | `/.*/worktrees/`, which still covers that folder |
+| `openmrs/docker-compose.from-empty.yml`, comment, lines 6 to 8                  | said a script in that folder sets `OPENMRS_COMPOSE_FILE` by itself, which is not so here | says to set `OPENMRS_COMPOSE_FILE` yourself      |
+| `sites/reference-48/modules.json`, line 937, the `reason` of one pinned library | named the private status page                                                            | "Found on 4 Dec 2026."                           |
+
+**The figures:**
+
+| Command                                     | Old home, `0e44a78`  | Here, before                   | Here, after          |
+| ------------------------------------------- | -------------------- | ------------------------------ | -------------------- |
+| `npm run test`                              | 392 passed, 36 files | 333 passed, 1 failed, 27 files | 334 passed, 27 files |
+| `npx vitest run --project unit e2e/backend` | 124 passed, 5 files  | not run on its own             | 124 passed, 5 files  |
+| `npm run typecheck`, `lint`, `format:check` | not run              | not run                        | exit 0, each         |
+
+The old home's 392 and the 334 here differ for the reason given under slice 0: the forms engine's tests are not here, and older stubs of them are.
+
+### Slice 2: the module contract
+
+**What moved:** 45 files, new here or changed since 18 Dec, copied from the old home at `0e44a78`, and the contract's reader's copy written up to amendment 3.
+
+- `e2e/o4-modules/` whole (29 files, 17 of them new or changed), with the pending list (19 checks of amendment 3) and the README;
+- `scripts/check-module.sh` and `scripts/module-check/` (`lint-module.sh` had not changed);
+- the fixtures: the made-up module's additions for amendments 2 and 3, the hand-made O3 module, and the patches of planted faults 10 to 17;
+- of the harness, the least the checks need: `harness/check-o4-modules.sh`, `harness/plant-o4-modules-build-fault.sh` and `harness/compare-module-build.sh`. **The backend's compose files, pins, wait and reset scripts were already here and did not have to change.** The old home's reset also loads test concepts for the forms engine; that step stays out, and no check of this slice needed it;
+- `specs/o4-modules.md`: amendment 2 worked into the text, amendment 3 as a section marked agreed and not built, the rules' numbers, scenarios 23 to 55 and the list of planted faults.
+
+**The figures.** The same command, run in both homes one after the other on the same computer, the backend reset before each run (`harness/reset.sh`, then `npm run check:o4-modules`):
+
+| Group            | Old home, `0e44a78` | Here, `9afbdf7` |
+| ---------------- | ------------------- | --------------- |
+| build            | 69 passed           | 69 passed       |
+| site             | 7 passed            | 7 passed        |
+| planted          | 1 passed            | 1 passed        |
+| command          | 30 passed           | 30 passed       |
+| o3               | 4 passed            | 4 passed        |
+| **All**          | **111 passed**      | **111 passed**  |
+| Pending, not run | 19                  | 19              |
+| Exit code        | 2                   | 2               |
+| Time             | 1,103 s             | 1,028 s         |
+
+The 111 checks that passed are the same ones, by file and title. Exit code 2 is the command's own way of saying that everything it ran passed and something is pending. Its time budget of 900 s is printed, not enforced, and both runs were over it.
+
+A known trouble did not show: about one reset in seven leaves the backend with a broken list of languages. A concept search was tried before and after each run and answered properly.
+
+**Lines reworded.** Seven, all comments or prose; no title, no assertion and no line that runs. The first run above in this home was made after the rewording, so the figure is that of the files as they stand.
+
+| Where                                                       | Before, in short                       | Now                                          |
+| ----------------------------------------------------------- | -------------------------------------- | -------------------------------------------- |
+| `e2e/o4-modules/README.md`, line 3                          | approved by a person, by name          | approved by the project owner                |
+| the same, line 83                                           | two sessions' ids                      | the ids taken out                            |
+| the same, line 197                                          | for a person, by name, to overturn     | for the project owner to overturn            |
+| the same, line 207                                          | the wording is that person's to settle | the wording is the project owner's to settle |
+| the same, line 240                                          | the path of a private document         | "the decisions record" (by the script)       |
+| `e2e/o4-modules/command/in-o3.scenario.ts`, line 9, comment | the same path                          | "the decisions record" (by the script)       |
+| `e2e/o4-modules/support/test-backend.ts`, line 169, comment | the same path                          | "the decisions record" (by the script)       |
+
+**What the scrub found in the 45 files as copied:**
+
+| Kind                                      | Lines       | What was done                                                              |
+| ----------------------------------------- | ----------- | -------------------------------------------------------------------------- |
+| A personal name                           | 3           | Reworded by hand                                                           |
+| A session's id                            | 1 (two ids) | Taken out by hand                                                          |
+| A private working document                | 3           | Rewritten by the script                                                    |
+| Every other kind that must go             | 0           |                                                                            |
+| Listed: a role beside a date              | 4           | Left: they say that the project owner decided, and when                    |
+| Listed: a pull request's number           | 5           | Left: numbers of the private repository, of no use to a reader and no harm |
+| Listed: a sum of money                    | 6           | Left: they are shell variables (`$1`), not money                           |
+| Listed: a document named that is not here | 1           | Left (`docs/misses.md`, in a comment)                                      |
+
+**Found on the way.** The patches of planted faults 1, 4, 8, 9 and 12 no longer apply, in either home: the code they change has moved on. Those five faults cannot be planted until their patches are made again. Nothing was changed; the contract says so.
+
+**What still leans on the old home.** Named in comments or prose, and not here: `harness/planted-bugs.md` (the record of planted faults), `harness/fixtures/README.md`, `harness/backend-images/build.sh`, `docs/misses.md`, and the specifications of slices 4 and 5. Nothing the command runs is missing.
+
+### What slice 3 needs
+
+- `npm run check:pins`, `npm run check:backend` and `npm run check:local` run in the old home first: no figure is on record for any of them. `check:backend` wipes and resets the backend, so the two homes are measured one after the other.
+- From the old home: `harness/check-backend.sh`, `e2e/backend/backend.check.ts`, the three scripts in `harness/backend-images/`, and the two files of `e2e/local/` that were left out.
+- `harness/reset.sh` differs between the homes by the forms engine's concepts. Decide that this home's shorter one stays; the figures above say nothing leans on the longer one so far.
+- `specs/prefilled-test-backend.md` says that `check:backend` and `build.sh` are not here yet: two rows to correct.
+- `specs/local-view.md`, as a reader's copy.
 
 ## 4. What cannot move as it is, and why
 
@@ -183,6 +270,8 @@ After the move:
 
 ## 7. Three questions for the owner
 
+Questions 1 and 3 were settled on 24 Dec 2026 as recommended: the account's name may stand inside the address of a repository or an image and nowhere else, and comments and check titles may be reworded only to take names and quoted words out, with every changed line listed. Question 2 is open.
+
 **1. The hosting account's name inside addresses.** This repository's rule is that no person's name appears in any file. But the address of this repository, of the modules repository and of the backend images contains the account's name, and six lines on `main` carry it today.
 Recommendation: let the account's name through only inside such an address, counted by the scrub each time, as the earlier guard did. The other way is to move the repositories and images to an account that is not a person's, which is a new home and needs your word.
 Example: the README's line that tells a stranger how to clone this repository cannot be written without the address.
@@ -197,8 +286,8 @@ Example: a comment saying that a named person set the page's loading time limit 
 
 ## Unsure
 
-- Whether the count of 102 for `check:o4-modules` is the latest: it is the last one found in the work record, not a run on `e73a357`.
+- Whether `check:o4-modules` always prints this figure: it was run once in each home.
+- The reader's copies of the two specifications were written by hand from the working ones. No check compares them, apart from the pins table.
 - The file counts in section 1 for the harness and its fixtures are rounded; the split between forms and foundation was made by folder name.
 - The private parts were searched by pattern, not read through.
-- Whether the three refused lines on `main` should have been corrected on this branch. They were left, so that the first slice holds only what it says.
 - The proposal on the engine's first slice is not in the private repository at `e73a357`; it was read at the commit after it.

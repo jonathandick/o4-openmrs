@@ -10,8 +10,10 @@
 # 18 to 24 are the spec's ("The planted faults"); 23b is 23 with the package file not saying so
 # (the two ways of e2e/o4-modules/README.md, "For the planter of faults 18 to 24", whose table of
 # what must go red and what must stay green is the one used here). A to E are the planter's own,
-# aimed at what docs/design/modules-in-o3.md says no check shows. What came of each:
-# docs/trials/modules-in-o3-planted-faults.md.
+# aimed at what docs/design/modules-in-o3.md says no check shows. What came of each when no check
+# saw them: docs/trials/modules-in-o3-planted-faults.md. Since then a check has been written for
+# each (52f, 52g, 53g to 53i; the README, "What the part in O3 sees"), and those are what is run
+# for A to E: the one that must go red, and one that must stay green.
 #
 # The faults are the patches harness/fixtures/o4-modules-build-faults/{18..24,in-o3-A..E}-*.patch,
 # each a thin change to packages/assemble/src/for-o3.ts, scripts/module-check/in-o3.mjs or
@@ -19,7 +21,7 @@
 # before anything runs. This script changes no check. The patch is taken out on exit, whatever
 # happens; it does not start if those files have changes of their own.
 #
-# --probe: the checks have no module that would show faults A to E, so a slip there could be a
+# --probe: when the checks had no module that shows faults A to E, a slip there could have been a
 # fault that does nothing. The probe is a copy of the made-up module, outside the repository, with
 # in-o3-probes/<letter>.patch on it. The part "in O3" alone is run on it, without the fault and with
 # it, and both accounts are printed. For A to C the part is red without the fault; for D and E the
@@ -27,7 +29,7 @@
 #
 # Needs: npm ci and npm run site-full:install; the Docker backend up for all but 20, 21 and
 # --applies (it is left running). AGAIN=0 leaves out the second run.
-# Exit 0: caught (18 to 24: as the README's table says); 1: slipped, or a test that must stay green
+# Exit 0: caught, as the README's tables say; 1: slipped, or a test that must stay green
 # went red, or red again without the fault; 2: could not run.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -119,8 +121,11 @@ case "$fault" in
   21) runs=(unit "build: 51\. ") ;;
   22 | 24) runs=("command: 5[23]\. ") ;;
   23 | 23b) runs=(unit "build: (49|50)\. " "o3: 43\. ") ;;
-  A | B | C | D) runs=("command: (18|19|42|5[234])\. ") ;;
-  E) runs=(unit "build: 4[789]\. " "o3: 4[3456]\. ") ;;
+  A) runs=("command: (53g|52g)\. ") ;;
+  B) runs=("command: (53h|52g)\. ") ;;
+  C) runs=("command: (53i|52g)\. ") ;;
+  D) runs=("command: (52f|52g)\. ") ;;
+  E) runs=("command: (52g|52f)\. ") ;;
 esac
 # Not in test-results/: the browser runs inside `check:module` empty that folder.
 work="$(mktemp -d)"
@@ -161,6 +166,12 @@ const table = {
   23: { red: ['49. '], green: ['50. '] },
   '23b': { red: ['43. '], green: ['50. '] },
   24: { red: ['53. '], green: ['52. '] },
+  // README, "What the part in O3 sees".
+  A: { red: ['53g. '], green: ['52g. '] },
+  B: { red: ['53h. '], green: ['52g. '] },
+  C: { red: ['53i. '], green: ['52g. '] },
+  D: { red: ['52f. '], green: ['52g. '] },
+  E: { red: ['52g. '], green: ['52f. '] },
 }[fault];
 function read(which) {
   const found = new Map();

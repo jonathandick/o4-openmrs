@@ -2,62 +2,6 @@
   "about": "The o4-modules checks written before what they check is built (specs/o4-modules.md: scenarios 5 and 7 to 13 were the builder's; amendment 1's scenarios 14 to 21 were the next builder's; amendment 2's scenarios 23 to 42 were the next builder's; amendment 3's scenarios 43 to 54 are the next builder's). Each entry's tests carry @piece and @o4-modules-pending, so check:quick does not run them and `CHECK_O4_MODULES_ONLY=pending npm run check:o4-modules` runs exactly them. When the builder's work for an entry is in, the builder's pull request deletes the entry, and nothing else: the test then carries its own mark (e2e/o4-modules/support/marks.ts). Never edit a pending test to make it pass; never add an entry to take a failing test out of check:quick.",
   "pending": [
     {
-      "id": "43-page-draws",
-      "scenario": 43
-    },
-    {
-      "id": "44-piece-draws",
-      "scenario": 44
-    },
-    {
-      "id": "45-changing-address",
-      "scenario": 45
-    },
-    {
-      "id": "46-settings-reach",
-      "scenario": 46
-    },
-    {
-      "id": "47-assemble-takes-it",
-      "scenario": 47
-    },
-    {
-      "id": "48-untouched",
-      "scenario": 48
-    },
-    {
-      "id": "49-stands-alone",
-      "scenario": 49
-    },
-    {
-      "id": "50-screen-calls-backend",
-      "scenario": 50
-    },
-    {
-      "id": "50-eval",
-      "scenario": 50
-    },
-    {
-      "id": "50-imports-test-backend",
-      "scenario": 50
-    },
-    {
-      "id": "50-contract-number",
-      "scenario": 50
-    },
-    {
-      "id": "51-mocked-refused",
-      "scenario": 51
-    },
-    {
-      "id": "51-mocked-allowed",
-      "scenario": 51
-    },
-    {
-      "id": "51-not-mocked",
-      "scenario": 51
-    },
-    {
       "id": "52-runs-it",
       "scenario": 52
     },

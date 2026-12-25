@@ -3,6 +3,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 import { build } from './build.ts';
 import { checkConfig } from './check-config.ts';
+import { forO3 } from './for-o3.ts';
 import { lock } from './lock.ts';
 import { parseO4Packages } from './o4-packages.ts';
 import { parseStandIns } from './standins.ts';
@@ -18,6 +19,9 @@ const usage = `Usage:
   o4-assemble serve --dir <built dir> [--port <n>]
   o4-assemble check-config --site <dir> --config <file>
   o4-assemble lock --site <dir>
+  o4-assemble for-o3 <module folder> --out <dir> [--allow-mocked] [--site <dir>]
+      (a module's O3 version: one package file that O3's own "openmrs assemble" takes; --site is
+      the site whose installed tools are used, sites/reference-48 by default)
 
 serve: the port defaults to $PORT, then 4300. Requests under /openmrs/ that are not app files
 go to $OPENMRS_BACKEND (default http://localhost:8080).`;
@@ -104,6 +108,37 @@ async function runLock(args: string[]): Promise<number> {
   return 0;
 }
 
+async function runForO3(args: string[]): Promise<number> {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      out: { type: 'string' },
+      site: { type: 'string' },
+      'allow-mocked': { type: 'boolean' },
+    },
+  });
+  const [folder, ...more] = positionals;
+  if (folder === undefined || more.length > 0 || values.out === undefined) {
+    return fail(`for-o3 needs one module folder and --out\n${usage}`);
+  }
+  const result = await forO3({
+    moduleDir: folder,
+    outDir: values.out,
+    allowMocked: values['allow-mocked'] === true,
+    siteDir: values.site ?? path.join(import.meta.dirname, '../../../sites/reference-48'),
+  });
+  if (!result.ok) {
+    console.error(
+      `\no4-assemble: no O3 version was made (${String(result.problems.length)} problem(s)):`,
+    );
+    for (const problem of result.problems) console.error(`\n  - ${problem}`);
+    return 1;
+  }
+  console.log(`o4-assemble: the module's O3 version is ${String(result.packageFile)}`);
+  return 0;
+}
+
 export async function main(argv: string[]): Promise<number> {
   const [command, ...rest] = argv;
   try {
@@ -114,6 +149,8 @@ export async function main(argv: string[]): Promise<number> {
         return await runServe(rest);
       case 'lock':
         return await runLock(rest);
+      case 'for-o3':
+        return await runForO3(rest);
       case 'check-config':
         return await runCheckConfig(rest);
       default:

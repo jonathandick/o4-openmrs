@@ -29,6 +29,7 @@
     "check:o4-modules": "harness/check-o4-modules.sh",
     "check:module": "scripts/check-module.sh",
     "lint:module": "scripts/lint-module.sh",
+    "module:for-o3": "node packages/assemble/bin/o4-assemble.js for-o3",
     "check:seam-site": "playwright test -c e2e/seam/playwright.config.ts --project=site --grep-invert @seam-pending --trace off",
     "check:seam-full": "playwright test -c e2e/seam/playwright.config.ts --project=full --grep-invert @seam-pending --trace off",
     "check:seam-pending": "harness/check-seam-pending.sh",

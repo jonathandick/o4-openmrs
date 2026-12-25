@@ -103,3 +103,16 @@ Two things an author may do: declare `"o4Only": "<one sentence>"` when the modul
 3. **`modals` and `workspaces`** are neither pages nor pieces and are not opened.
 
 **Not shown by any check:** a failed backend call turning the part red; a piece that fails; a module's site settings or set-up data reaching O3; a mocked module in this part beyond scenario 42's run; the container's removal on interrupt. The planted faults 18 to 24 are a planter's work.
+
+## Decided by the project owner, 24 December 2026
+
+A page that the part "in O3" cannot open, because its address has a changing part or is a
+pattern, is reported as "not opened" with the reason, and the part may still pass. The report
+must show "not opened" plainly, so that a pass is never read as more than was checked.
+
+Follow-up, not built: open such pages with a made-up patient (or another made-up value) from the
+test backend, with a way for a module to say what value its changing part takes.
+
+A run by the coordinating session on commit 32b96f9, backend reset first: `check:o4-modules`
+printed every scenario passed (build 79, site 7, planted 1, command 35, o3 8), exit code 0, in
+1,894 seconds; `npm run test` 341 passed.

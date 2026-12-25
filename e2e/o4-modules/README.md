@@ -176,7 +176,7 @@ The table is in the order of the harm the fault does, worst first. First come th
 | `53s-failed-call-of-another`    | T     | `oneAfterAnother` | An app menu piece whose call is answered 404, then a good help menu piece: the first `failed`, the second `opened`.                                                                                                                                               | One that puts one piece's failed call on the next.                                        |
 | `52j-other-patient`             | none  | `empty`           | **As built, not from the spec.** A chart's piece that reads and shows the record of another patient than the chart's is said to be `opened`. This is a gap written down, not a promise: if the project owner decides that it should fail, this check must change. | None that is known to be wrong. It goes red when the part begins to compare the patients. |
 
-RESULTS
+**Seen green on the code as built** (25 Dec 2026), all twelve. The runs with each fault planted are under way and are not reported here yet.
 
 **Readings,** each the project owner's to overturn:
 

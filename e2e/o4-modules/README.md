@@ -12,6 +12,8 @@ Amendment 3's scenarios 43 to 55 (a module works in O3 too; `build/for-o3.scenar
 
 Fourteen checks of what the part "in O3" does with a module's pieces (52a to 52e and 53a to 53f; `command/pieces-in-o3.scenario.ts`, `support/amendment-3-pieces.ts`) were written on 25 Dec 2026 by a sixth checks session, from the amendment's text, after a trial in which the part passed for fifteen modules and opened none of their 32 pieces. The part itself was built by then; its code was read only for the command's interface and the words of its account. All fourteen are pending. See "Pieces in O3".
 
+> **Added on 25 Dec 2026, later the same day.** The fourteen are no longer pending: the part "in O3" opens pieces, workspaces and menu links since commit `179d20d`, all fourteen are green there, and `pending.json` is empty. What is said of them as pending or "red today", here and in "Pieces in O3", is how it stood when they were written.
+
 Six checks of what the part "in O3" must see (52f to 52h and 53g to 53i; `command/seen-in-o3.scenario.ts`, `support/amendment-3-seen.ts`) were written on 25 Dec 2026 by a seventh checks session, from the amendment's text, the design note and the page on the planted faults. The part was built by then; its file was not opened, though the patches of the planted faults show a few lines of it. None is pending. See "What the part in O3 sees".
 
 Command: `npm run check:o4-modules` (`harness/check-o4-modules.sh`). Fixtures: `harness/fixtures/README.md`, "Fixtures for the O4 modules checks". Planted faults: rows 69 to 73 of `harness/planted-bugs.md`.
@@ -74,6 +76,8 @@ One passes today and is not pending: `55-o4-unchanged`, which holds the builder 
 ## Pieces in O3
 
 For the builder who makes the part "in O3" open pieces, and for whoever reads a red one. Fourteen checks, letters added to scenarios 52 and 53, from nine runs of the command.
+
+> **Added on 25 Dec 2026, later the same day.** All fourteen pass at `179d20d` and none is pending. The column "Red today because" is of `f4eff01`. The faults planted in the part since then, caught and slipped, are in `docs/trials/modules-in-o3-planted-faults-2.md`.
 
 **The made-up module** is a second one, `harness/fixtures/o4-module-made-up-pieces`. Its start file exports everything; each check's copy has a `routes.json` that declares only what the check needs (`declares`, in `support/amendment-3-pieces.ts`). It is laid out as the demonstration modules are: an entry in the chart's own menu (`patient-chart-dashboard-slot`, with `meta.slot` and `meta.path`), the piece behind it in that slot, and a workspace (`workspaces2`, in a window of O3's `patient-chart` group) that a button on that piece opens, called `Open <workspace's name>`. The twins draw in O4 and fail in O3, as scenario 53's copy does. The module's own browser scenario opens every piece in O4 in the same run, so a red is O3's alone.
 

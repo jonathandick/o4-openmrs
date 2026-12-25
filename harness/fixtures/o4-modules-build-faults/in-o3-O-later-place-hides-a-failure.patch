@@ -1,5 +1,5 @@
 diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
-index 5ef10f0..35ad7fb 100644
+index 5ef10f0..c77f99e 100644
 --- a/scripts/module-check/in-o3.mjs
 +++ b/scripts/module-check/in-o3.mjs
 @@ -425,6 +425,7 @@ async function openPieces(page, chart) {
@@ -10,12 +10,22 @@ index 5ef10f0..35ad7fb 100644
      for (const [index, { address, menu }] of placesFor(extension, chart).entries()) {
        failedCalls = [];
        await page.goto(new URL(address, base).href);
-@@ -442,9 +443,11 @@ async function openPieces(page, chart) {
+@@ -434,7 +435,7 @@ async function openPieces(page, chart) {
+         if ((await button.count()) === 0) continue;
+         await button.click();
+       }
+-      found = await page
++      const here = await page
+         .locator(selector)
+         .first()
+         .waitFor({ state: 'attached', timeout: index === 0 ? 10_000 : 2_000 })
+@@ -442,9 +443,12 @@ async function openPieces(page, chart) {
            () => true,
            () => false,
          );
 -      if (found) break;
-+      if (!found) continue;
++      if (!here) continue;
++      found = true;
 +      problem = await problemWith(page, selector, 10_000);
 +      if (problem === undefined) break;
      }

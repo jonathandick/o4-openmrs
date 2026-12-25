@@ -4,6 +4,8 @@
 
 Nothing here is made or endorsed by OpenMRS.
 
+> **Added on 25 Dec 2026, later the same day.** This page says that A to E slip every check. That was so at `f4eff01`. Since then a check has been written for each (`53g`, `53h`, `53i`, `52f`, `52g`), and at `179d20d` all five are caught. Fault B's patch was made again, because the code it changes had changed. The second round, with seventeen new faults for the new code: [modules-in-o3-planted-faults-2.md](modules-in-o3-planted-faults-2.md). The rest of this page is as it was written.
+
 ## In short
 
 - **Faults 18 to 24: all seven caught,** each by the check the spec names, and each gone when the fault was taken out.

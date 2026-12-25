@@ -3,7 +3,7 @@
 # the real command, runs the checks that should catch it, takes the fault out, runs the same
 # checks again, and says which test went red and with what words.
 #
-#   harness/plant-modules-in-o3-fault.sh 18|19|20|21|22|23|23b|24|A to V
+#   harness/plant-modules-in-o3-fault.sh 18|19|20|21|22|23|23b|24|A to W
 #   harness/plant-modules-in-o3-fault.sh --applies      does every patch still fit the code? No run.
 #   harness/plant-modules-in-o3-fault.sh --probe A to E, G to I, L, O, Q to V   the fault on a
 #                                                       module that shows it
@@ -15,12 +15,12 @@
 # saw them: docs/trials/modules-in-o3-planted-faults.md. Since then a check has been written for
 # each (52f, 52g, 53g to 53i; the README, "What the part in O3 sees"), and those are what is run
 # for A to E: the one that must go red, and one that must stay green. F is 52h's: a page whose
-# address has a changing part is said to be opened. G to V are a second planter's, in the code that
+# address has a changing part is said to be opened. G to W are a second planter's, in the code that
 # opens pieces and workspaces: docs/trials/modules-in-o3-planted-faults-2.md. Those that slipped
 # (G to I, L, O, Q to V) have no line in the table below; the checks nearest them are run, and
 # "every test stayed green" is their expected end until a check is written.
 #
-# The faults are the patches harness/fixtures/o4-modules-build-faults/{18..24,in-o3-A..V}-*.patch,
+# The faults are the patches harness/fixtures/o4-modules-build-faults/{18..24,in-o3-A..W}-*.patch,
 # each a thin change to packages/assemble/src/for-o3.ts, scripts/module-check/in-o3.mjs or
 # scripts/check-module.sh. A patch that no longer fits the code stops this script with exit code 2
 # before anything runs. This script changes no check. The patch is taken out on exit, whatever
@@ -40,12 +40,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 faults=harness/fixtures/o4-modules-build-faults
-all=(18 19 20 21 22 23 23b 24 A B C D E F G H I J K L M N O P Q R S T U V)
+all=(18 19 20 21 22 23 23b 24 A B C D E F G H I J K L M N O P Q R S T U V W)
 
 patch_of() {
   local found
   case "$1" in
-    [A-V]) found=("$faults/in-o3-$1"-*.patch) ;;
+    [A-W]) found=("$faults/in-o3-$1"-*.patch) ;;
     *) found=("$faults/$1"-*.patch) ;;
   esac
   [ -f "${found[0]}" ] && [ "${#found[@]}" = 1 ] && echo "${found[0]}"
@@ -75,7 +75,7 @@ case "${1:-}" in
 esac
 fault="${1:-}"
 if [[ " ${all[*]} " != *" $fault "* ]] || { [ "$probe" = 1 ] && [ ! -f "$faults/in-o3-probes/$fault.patch" ]; }; then
-  echo "usage: $0 18|19|20|21|22|23|23b|24|A to V, or --applies, or --probe <a letter with a patch in $faults/in-o3-probes>" >&2
+  echo "usage: $0 18|19|20|21|22|23|23b|24|A to W, or --applies, or --probe <a letter with a patch in $faults/in-o3-probes>" >&2
   exit 2
 fi
 fits "$fault" || exit 2
@@ -125,11 +125,11 @@ fi
 # e2e/o4-modules, each with the narrowest pattern that holds the README's red and green tests.
 export KEEP_BACKEND=1
 case "$fault" in
-  18) runs=(unit "build: 4[789]\. " "o3: 4[3456]\. " "command: 52\. ") ;;
+  18) runs=(unit "build: 4[789]\. " "o3: 4[3456]\. " "command: 52\. (check|in that)") ;;
   19) runs=(unit "o3: 4[3456]\. ") ;;
   20) runs=(unit "build: (47|50)\. ") ;;
   21) runs=(unit "build: 51\. ") ;;
-  22 | 24) runs=("command: 5[23]\. ") ;;
+  22 | 24) runs=("command: 5[23]\. (check|in that)") ;;
   23 | 23b) runs=(unit "build: (49|50)\. " "o3: 43\. ") ;;
   A) runs=("command: (53g|52g)\. ") ;;
   B) runs=("command: (53h|52g)\. ") ;;
@@ -145,6 +145,7 @@ case "$fault" in
   L) runs=("command: (53a|53b|53c|53f)\. ") ;;
   N) runs=("command: 53f\. ") ;;
   O) runs=("command: (53a|53c|53h)\. ") ;;
+  W) runs=("command: (52a|53a|53c|53h)\. ") ;;
   P) runs=("command: (53e|53h)\. ") ;;
   Q) runs=("command: 53d\. ") ;;
   R | T) runs=("command: (52e|53a|53e)\. ") ;;
@@ -202,6 +203,7 @@ const table = {
   M: { red: ['52e. '], green: ['53e. '] },
   N: { red: ['53f. in that run'], green: ['53f. check:module fails'] },
   P: { red: ['53e. '], green: ['53h. '] },
+  W: { red: ['53a. ', '53c. '], green: ['52a. '] },
 }[fault];
 function read(which) {
   const found = new Map();

@@ -16,30 +16,33 @@ Fourteen checks of what the part "in O3" does with a module's pieces (52a to 52e
 
 Six checks of what the part "in O3" must see (52f to 52h and 53g to 53i; `command/seen-in-o3.scenario.ts`, `support/amendment-3-seen.ts`) were written on 25 Dec 2026 by a seventh checks session, from the amendment's text, the design note and the page on the planted faults. The part was built by then; its file was not opened, though the patches of the planted faults show a few lines of it. None is pending. See "What the part in O3 sees".
 
+Twelve checks of what the part "in O3" must not mistake for something else (52i, 52j and 53j to 53s; `command/mistaken-in-o3.scenario.ts`, `support/amendment-3-mistaken.ts`) were written on 25 Dec 2026 by an eighth checks session, from the page on the second round of planted faults, the amendment's text and the design note. The part was built by then and its file was read. None is pending. See "What the part in O3 must not mistake".
+
 Command: `npm run check:o4-modules` (`harness/check-o4-modules.sh`). Fixtures: `harness/fixtures/README.md`, "Fixtures for the O4 modules checks". Planted faults: rows 69 to 73 of `harness/planted-bugs.md`.
 
 ## Groups
 
-| Group     | Scenarios                                    | Moment | Needs                                                           |
-| --------- | -------------------------------------------- | ------ | --------------------------------------------------------------- |
-| `build`   | 2, 5 to 10 (and the inputs of faults 1 to 3) | 1      | the full site installed and built; no backend                   |
-| `build`   | 11 (the lint setting)                        | 1      | `npm ci` only: no site, no build, no backend                    |
-| `site`    | 1, 3, 4                                      | 2      | a build with the made-up module (port 4370); the backend        |
-| `planted` | fault 5                                      | 2      | a build with the checks' faulty module (port 4372); the backend |
-| `command` | 12, 13 (and the cases of fault 4)            | 2      | `npm run check:module` (port 4380); the backend                 |
-| `build`   | 14 to 16 (amendment 1)                       | 1      | the full site installed; no backend                             |
-| `build`   | 17 (the lint setting, amendment 1)           | 1      | `npm ci` only                                                   |
-| `command` | 18 to 22 (amendment 1)                       | 2      | `npm run check:module` (port 4380); the backend                 |
-| `build`   | 32 to 36, 38 to 41 (amendment 2)             | 1      | the full site installed; no backend                             |
-| `build`   | 37 (the lint setting, amendment 2)           | 1      | `npm ci` only                                                   |
-| `command` | 23 to 31, 42 (amendment 2)                   | 2      | `npm run check:module` (port 4380); the backend                 |
-| `command` | the first runs on real modules (A, B, C)     | 2      | `npm run check:module` (port 4380); the backend                 |
-| `build`   | 47 to 51 (amendment 3)                       | 1      | the full site installed (its `openmrs` tool); no backend        |
-| `build`   | 55 (amendment 3)                             | 1      | the full site installed and built; no backend                   |
-| `o3`      | 43 to 46 (amendment 3)                       | 2      | the pinned O3 frontend image (ports 4374, 4375); the backend    |
-| `command` | 52 to 54 (amendment 3)                       | 2      | `npm run check:module` (port 4380); the backend                 |
-| `command` | 52a to 52e, 53a to 53f (pieces in O3)        | 2      | `npm run check:module` (port 4380); the backend                 |
-| `command` | 52f to 52h, 53g to 53i (what the part sees)  | 2      | `npm run check:module` (port 4380); the backend                 |
+| Group     | Scenarios                                       | Moment | Needs                                                           |
+| --------- | ----------------------------------------------- | ------ | --------------------------------------------------------------- |
+| `build`   | 2, 5 to 10 (and the inputs of faults 1 to 3)    | 1      | the full site installed and built; no backend                   |
+| `build`   | 11 (the lint setting)                           | 1      | `npm ci` only: no site, no build, no backend                    |
+| `site`    | 1, 3, 4                                         | 2      | a build with the made-up module (port 4370); the backend        |
+| `planted` | fault 5                                         | 2      | a build with the checks' faulty module (port 4372); the backend |
+| `command` | 12, 13 (and the cases of fault 4)               | 2      | `npm run check:module` (port 4380); the backend                 |
+| `build`   | 14 to 16 (amendment 1)                          | 1      | the full site installed; no backend                             |
+| `build`   | 17 (the lint setting, amendment 1)              | 1      | `npm ci` only                                                   |
+| `command` | 18 to 22 (amendment 1)                          | 2      | `npm run check:module` (port 4380); the backend                 |
+| `build`   | 32 to 36, 38 to 41 (amendment 2)                | 1      | the full site installed; no backend                             |
+| `build`   | 37 (the lint setting, amendment 2)              | 1      | `npm ci` only                                                   |
+| `command` | 23 to 31, 42 (amendment 2)                      | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | the first runs on real modules (A, B, C)        | 2      | `npm run check:module` (port 4380); the backend                 |
+| `build`   | 47 to 51 (amendment 3)                          | 1      | the full site installed (its `openmrs` tool); no backend        |
+| `build`   | 55 (amendment 3)                                | 1      | the full site installed and built; no backend                   |
+| `o3`      | 43 to 46 (amendment 3)                          | 2      | the pinned O3 frontend image (ports 4374, 4375); the backend    |
+| `command` | 52 to 54 (amendment 3)                          | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | 52a to 52e, 53a to 53f (pieces in O3)           | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | 52f to 52h, 53g to 53i (what the part sees)     | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | 52i, 52j, 53j to 53s (what it must not mistake) | 2      | `npm run check:module` (port 4380); the backend                 |
 
 `check:quick` runs the build group's quick tests in its "one-build" step (the group is named `build`), after `site-full:install` and `site-full:build`; scenario 11's three tests are in it (`@quick`) and took about 5 s together on 18 Dec 2026. The command group's four tests took 4.1 minutes on 18 Dec (each `check:module` run that builds takes about 1.3 minutes). Measured on 17 Dec 2026: the build group's 22 quick tests took about 1 minute (most refusals end in under a second; the one passing build, scenario 6's data folder, takes about 20 s). The site and planted groups took 32 s and 38 s, each with one full build (about 20 s) in it; the moment 2 budget is 15 minutes.
 
@@ -149,6 +152,47 @@ Six checks, letters added to scenarios 52 and 53, each one run of `npm run check
 3. **52h holds what is decided now.** `52e-names-all` lets such a page be `opened` or `not opened`; this one takes `not opened` only. When opening it with a made-up value is built (the design page's follow-up), the owner's decision has changed and so must this check.
 
 **Not carried by the spec, so not checked:** which words the account uses for an error elsewhere (53i asks only that the page is said to have failed); a call that fails after the part has left the page; a language other than English; a translation file that is missing.
+
+## What the part in O3 must not mistake
+
+Twelve checks, letters added to scenarios 52 and 53, from six runs of `npm run check:module` (`command/mistaken-in-o3.scenario.ts`, `support/amendment-3-mistaken.ts`). Eleven are for the planted faults of `docs/trials/modules-in-o3-planted-faults-2.md` that slipped every check there was (G H I L O Q R S T U V); the twelfth pins down something that page noticed and did not plant. None is pending: the part as built does all twelve.
+
+**The copies** are of the made-up pieces, with `harness/fixtures/o4-module-made-up-mistaken` put in and a `routes.json` that declares only what the check needs. In the first copy ("empty") whatever is wrong draws in O4 and is only empty in O3: no error, no failed call. Good pieces stand beside it, and a good workspace stands between the two empty ones. The recorder of "Pieces in O3" says what was on O3's screen, so each check also shows that its plant took. The copy's own browser scenarios open the pieces in O4 in the same run, except the workspaces of 53n (no window to open in, in O4 or O3) and 53q (O3's older form, which this contract's O4 does not open).
+
+The table is in the order of the harm the fault does, worst first. First come the faults with which a module that does not work passes: the more kinds of thing that can be empty or broken and still pass, the higher. Then a module of which part or all was never looked at and that passes without a word (U, Q). Then a wrong patient's chart (H), which can turn a good module red or a bad one green, but only for a piece that differs between patients. Last, T: the part is red either way, and only the reason given is wrong.
+
+| Check                           | Fault | Copy              | What it holds                                                                                                                                                                                                                                                     | What wrong part it catches                                                                |
+| ------------------------------- | ----- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `53j-empty-piece`               | L     | `empty`           | A chart's piece that draws nothing in O3, with no error: RED, and the piece `failed`.                                                                                                                                                                             | One that takes an empty place for a drawn piece.                                          |
+| `53k-empty-among-others`        | G     | `empty`           | The same in the app menu, where O3 draws entries of its own.                                                                                                                                                                                                      | One that looks at the slot and not at the piece.                                          |
+| `53l-title-only`                | S     | `empty`           | A workspace that is its title bar and nothing under it, opened first: `failed`.                                                                                                                                                                                   | One that takes O3's title bar for the workspace.                                          |
+| `53m-fails-in-one-place`        | O     | `failsInOnePlace` | A top bar piece that throws on the home page and draws on the module's own page: RED, and `failed`.                                                                                                                                                               | One that looks further after a failure and says only the good news.                       |
+| `53n-workspace-refused`         | I     | `refused`         | A workspace for a window that no entry of `workspaceWindows2` names: RED, `failed`, and the line names the window, as O3's own words do.                                                                                                                          | One that asks O3 for a workspace and does not listen to the answer.                       |
+| `53o-title-only-after-good`     | V     | `empty`           | A workspace that is only its title bar, asked for after a good one: the good one `opened`, this one `failed`.                                                                                                                                                     | One that finds the last workspace still on the screen and takes it for the next.          |
+| `53p-names-that-start-the-same` | R     | `oneAfterAnother` | `made-up-part` is for a slot no page has, `made-up-part-two` is in the help menu: the first `not opened`, the second `opened`.                                                                                                                                    | One that looks for a piece by the start of its name.                                      |
+| `53q-older-workspace`           | U     | `olderForm`       | **As built, not from the spec.** A workspace under `workspaces`, O3's older key: RED, named, `not opened`, with a reason; the one other piece `opened`.                                                                                                           | One that passes over it without a word.                                                   |
+| `53r-nothing-declared`          | Q     | `nothing`         | **As built, not from the spec.** An empty `routes.json`: RED, and the account says that nothing was opened.                                                                                                                                                       | One that passes having looked at nothing.                                                 |
+| `52i-whose-chart`               | H     | `empty`           | **As built, not from the spec.** A chart's piece and a workspace read the record of one patient only: the one named `SMOKE_PATIENT`, else Joshua Johnson, whom the check looks up itself.                                                                         | One that opens some other patient's chart.                                                |
+| `53s-failed-call-of-another`    | T     | `oneAfterAnother` | An app menu piece whose call is answered 404, then a good help menu piece: the first `failed`, the second `opened`.                                                                                                                                               | One that puts one piece's failed call on the next.                                        |
+| `52j-other-patient`             | none  | `empty`           | **As built, not from the spec.** A chart's piece that reads and shows the record of another patient than the chart's is said to be `opened`. This is a gap written down, not a promise: if the project owner decides that it should fail, this check must change. | None that is known to be wrong. It goes red when the part begins to compare the patients. |
+
+RESULTS
+
+**Readings,** each the project owner's to overturn:
+
+1. **An empty place is a failure** (53j, 53k, 53l, 53o). From rule 30: a piece "must draw". A piece that draws nothing on purpose (it shows only for some patients, or does its work unseen) is therefore RED.
+2. **A failure where a piece is looked at first counts, whatever a later place shows** (53m). From "must draw with no error".
+
+### Questions for the project owner
+
+Four things the spec does not say. Each check marked "as built, not from the spec" holds the part to what it does today.
+
+1. **Which patient's chart should the check open?** (`52i`) Today it is the one the smoke test uses: the patient whose name a setting gives, else Joshua Johnson, a made-up patient of the test backend. Example: a module shows a growth chart for children only. The check opens an adult's chart, the piece draws nothing, and the module is red though it works. (a) Keep the one patient, and write that in the spec. (b) Let a module say which patient its pieces need. (c) Open several patients' charts and ask that a piece draws on one of them. Recommended: (a) now, because it is simple and always the same patient; (b) when a real module needs it. Not (c): a piece that is broken for some patients would pass.
+2. **What should a module that declares nothing get?** (`53r`) Today it is red, with a line that nothing was opened. Example: a module that holds only a calculation other modules use, and has no page and no piece. It can never pass. (a) Red, as today. (b) Pass, with a line that there was nothing to open. (c) Red, unless the module says in one sentence that it has nothing to show. Recommended: (a). An empty list is far more often a mistake than a wish, and no module today is of that kind; (c) if one comes.
+3. **What should happen to a side panel declared in O3's older way?** (`53q`) O3 has two ways to declare a side panel, an older key (`workspaces`) and the present one (`workspaces2`). The check opens only the present kind. A module with an older one is red: the panel is named as "not opened", and why. Example: a team brings an O3 module written two years ago, with one older panel. Everything else opens, and the module is red. (a) Red, as today, and write in the spec that a module uses the present way. (b) Teach the check to open the older kind too. (c) Say "not opened" and let the module pass. Recommended: (a). Not (c): the panel would reach a site unchecked.
+4. **Should a piece on one patient's chart that shows another patient's record be a failure?** (`52j`) Today it is not: the piece draws, its calls are answered, and the account says "opened". Example: a piece keeps the patient it was first given. A clinician opens the chart of one patient and reads the weight of another. (a) Leave it, and say in the spec that this is not checked. (b) Make it red when a piece on a chart asks the backend for the record of a patient other than the chart's. (c) As (b), but let a module say in one sentence that it reads other patients on purpose, for example a mother's record on her child's chart. Recommended: (c). It is the mistake with the worst result for a patient, and the check already sees every call the page makes. It would not catch a wrong record that is asked for without the patient's identifier in the address, nor a right record shown under a wrong name.
+
+**Not carried by the spec, so not checked:** a page that stays blank in O3 with no error (the part's one test for "nothing on the screen" is shared by pages, pieces and workspaces, and 53j holds it for a piece); a workspace on the home page; which of two failures is told when a piece has both.
 
 ## Not written
 

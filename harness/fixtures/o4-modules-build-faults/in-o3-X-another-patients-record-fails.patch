@@ -1,0 +1,15 @@
+diff --git a/scripts/module-check/in-o3.mjs b/scripts/module-check/in-o3.mjs
+index 5ef10f0..e82e7dc 100644
+--- a/scripts/module-check/in-o3.mjs
++++ b/scripts/module-check/in-o3.mjs
+@@ -238,6 +238,10 @@ function watchCalls(page) {
+     return pathname.startsWith('/openmrs/') && !pathname.startsWith(spa);
+   };
+   page.on('response', (response) => {
++    const whose = /\/ws\/rest\/v1\/patient\/([0-9a-f-]{36})/.exec(response.url())?.[1];
++    if (whose !== undefined && !page.url().includes(whose)) {
++      failedCalls.push(`the record of another patient, ${whose}`);
++    }
+     if (response.status() >= 400 && toBackend(response.url())) {
+       failedCalls.push(`${String(response.status())} ${new URL(response.url()).pathname}`);
+     }

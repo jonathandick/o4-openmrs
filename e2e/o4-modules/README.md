@@ -176,7 +176,13 @@ The table is in the order of the harm the fault does, worst first. First come th
 | `53s-failed-call-of-another`    | T     | `oneAfterAnother` | An app menu piece whose call is answered 404, then a good help menu piece: the first `failed`, the second `opened`.                                                                                                                                               | One that puts one piece's failed call on the next.                                        |
 | `52j-other-patient`             | none  | `empty`           | **As built, not from the spec.** A chart's piece that reads and shows the record of another patient than the chart's is said to be `opened`. This is a gap written down, not a promise: if the project owner decides that it should fail, this check must change. | None that is known to be wrong. It goes red when the part begins to compare the patients. |
 
-**Seen green on the code as built** (25 Dec 2026), all twelve. The runs with each fault planted are under way and are not reported here yet.
+**Seen green, red and green again on the real command** (25 Dec 2026). `harness/plant-modules-in-o3-fault.sh <letter>` plants the fault, runs the check that must go red and one that must stay green, takes the fault out and runs both again. All eleven were caught, and each check beside them stayed green. The runs were made three at a time, in this repository and in two scratch copies with other ports and container names, so they were slower than on a quiet machine.
+
+- **L, O, I, U, Q:** the command ended with exit code 0, and the check said that `in O3` was never `RED`.
+- **G, S, V, R:** the command was red for another thing in the same copy, and the check went red on what the account said of the one piece or workspace. In the copies of the second round's page, which hold that one thing alone, the command passes with G, S, V or R in.
+- **H:** the piece read the record of a patient other than the one named.
+- **T:** the account said that the good piece had `failed`.
+- **52j has no planted fault,** because the part does not compare patients at all. To show that the check can go red, `X` makes the part notice a call for the record of a patient who is not the chart's. With it in, 52j is red and 53l green; without it, both are green.
 
 **Readings,** each the project owner's to overturn:
 

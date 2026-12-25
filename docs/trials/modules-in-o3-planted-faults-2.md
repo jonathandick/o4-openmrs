@@ -4,7 +4,7 @@
 
 Nothing here is made or endorsed by OpenMRS.
 
-> **Added on 25 Dec 2026, later the same day.** This page says that eleven faults slip every check. That was so when it was written. Since then a check has been written for each (`52i`, `53j` to `53s`; `e2e/o4-modules/README.md`, "What the part in O3 must not mistake"), and is being tried against its fault. The script now runs those checks for them. A twelfth check, `52j`, writes down the first thing under "Also noticed" as it stands. The rest of this page is as it was written.
+> **Added on 25 Dec 2026, later the same day.** This page says that eleven faults slip every check. That was so when it was written. Since then a check has been written for each (`52i`, `53j` to `53s`; `e2e/o4-modules/README.md`, "What the part in O3 must not mistake"), and all eleven are caught. The script now runs those checks for them. A twelfth check, `52j`, writes down the first thing under "Also noticed" as it stands. The rest of this page is as it was written.
 
 ## In short
 

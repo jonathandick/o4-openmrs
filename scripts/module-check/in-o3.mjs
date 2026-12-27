@@ -1,5 +1,6 @@
 /* global process, console, fetch, URL, AbortSignal, setTimeout, document, window, Buffer */
 // The part "in O3" of `npm run check:module` (specs/o4-modules.md, amendment 3, rule 30;
+// docs/design/modules-in-o3-amendment-4.md;
 // docs/design/modules-in-o3.md).
 //
 //   node scripts/module-check/in-o3.mjs <module folder> <work folder> <account file>
@@ -377,7 +378,7 @@ let red = false;
 let openedCount = 0;
 const opened = (what) => {
   openedCount += 1;
-  unaccounted.delete(what.replace(/ \(handed .*$/s, ''));
+  unaccounted.delete(what.replace(/ \((handed|drawn;|it shows) .*$/s, ''));
   account(`opened ${what}`);
 };
 const failed = (what, why) => {
@@ -418,7 +419,12 @@ async function openPages(page) {
 }
 
 /** A patient of the test backend (the smoke test's), whose chart is opened. */
-const patientName = process.env['SMOKE_PATIENT'] ?? 'Joshua Johnson';
+/**
+ * The one patient opened: the one the module names with its rule (`o4Check.inO3.patient`), else
+ * the smoke test's.
+ */
+const ownPatient = pkg.o4Check?.inO3?.patient;
+const patientName = ownPatient?.name ?? process.env['SMOKE_PATIENT'] ?? 'Joshua Johnson';
 async function findPatient() {
   const response = await fetch(
     `${backend.href}/ws/rest/v1/patient?q=${encodeURIComponent(patientName)}&v=custom:(uuid,person:(display),identifiers:(identifier))`,
@@ -461,7 +467,9 @@ function placesFor({ slot }, chart) {
   return places;
 }
 
-async function openPieces(page, chart) {
+/** Chart pages opened with nothing that says they show a record. */
+let drawnOnly = 0;
+async function openPieces(page, chart, patient) {
   for (const extension of extensions) {
     const { name, slot } = extension;
     const what = `the piece ${name}`;
@@ -486,8 +494,33 @@ async function openPieces(page, chart) {
         );
       if (found) break;
     }
-    if (found) await judged(page, what, await problemWith(page, selector, 10_000));
-    else if (loadError !== undefined) {
+    if (found) {
+      let problem = await problemWith(page, selector, 10_000);
+      await lookAtLoading(page);
+      // A chart page: a piece in the place the module's own chart entry names.
+      const chartPage = extensions.some(
+        (one) => one.meta?.slot === slot && one.slot?.startsWith('patient-chart'),
+      );
+      const shows = pkg.o4Check?.inO3?.pieces?.[name]?.shows;
+      if (loadError !== undefined || problem !== undefined || (shows === undefined && !chartPage)) {
+        await judged(page, what, problem);
+      } else if (shows === undefined) {
+        drawnOnly += 1;
+        opened(`${what} (drawn; nothing says it shows a record)`);
+      } else if (!(Array.isArray(shows) && shows.length > 0 && shows.every(isSentence))) {
+        failed(what, `o4Check.inO3.pieces["${name}"] has a "shows" that is not a list of texts`);
+      } else {
+        const text = (await page.locator(selector).allInnerTexts()).join('\n');
+        const wanted = withPatient(shows, patient);
+        const missing = wanted.filter((one) => !text.includes(one));
+        problem =
+          missing.length > 0
+            ? `it does not show what the module declares it shows: "${missing.join('", "')}"`
+            : undefined;
+        if (problem !== undefined) failed(what, problem);
+        else opened(`${what} (it shows what the module declares: "${wanted.join('", "')}")`);
+      }
+    } else if (loadError !== undefined) {
       failed(what, `the module's script did not load: ${loadError}`);
     } else {
       const patient =
@@ -741,14 +774,37 @@ try {
   watchCalls(page);
   await watchWhoCalls(page);
   moduleFiles = `${spa}${path.dirname(readJson(path.join(assembled, 'importmap.json')).imports[pkg.name]).replace(/^\.\//, '')}/`;
+  if (
+    ownPatient !== undefined &&
+    !(isSentence(ownPatient?.name) && isSentence(ownPatient?.because))
+  ) {
+    throw new Error(
+      'o4Check.inO3.patient must give "name", a made-up patient of the test backend, and "because", the module\'s rule in one sentence',
+    );
+  }
   const patient = await findPatient();
+  if (ownPatient !== undefined) {
+    if (patient === undefined) {
+      throw new Error(
+        `the test backend has no patient named ${patientName} (o4Check.inO3.patient)`,
+      );
+    }
+    account(
+      `the patient whose chart is opened: ${patient.name}, because the module says: ${ownPatient.because}`,
+    );
+  }
   const chart = patient === undefined ? undefined : `patient/${patient.uuid}/chart`;
   await openPages(page);
-  await openPieces(page, chart);
+  await openPieces(page, chart, patient);
   await openWorkspaces(page, chart, patient);
   if (loadError !== undefined) {
     red = true;
     account(`failed, the module's script did not load: ${loadError}`);
+  }
+  if (drawnOnly > 0) {
+    account(
+      `${String(drawnOnly)} chart page(s) drawn with nothing that says a record is shown (o4Check.inO3.pieces["<piece>"].shows)`,
+    );
   }
   if (openedCount === 0) {
     red = true;

@@ -1,16 +1,10 @@
 # The part "in O3": what a panel is handed, and what "opened" means
 
-An amendment to `docs/design/modules-in-o3.md` ("The part in O3, as built") and to rule 30 of `specs/o4-modules.md`. Written on 27 Dec 2026, after `docs/trials/modules-in-o3-trial-2.md`. The first slice (sections 1, 2 and 5) is built in `scripts/module-check/in-o3.mjs`; sections 3 and 4 are settled here and not built.
+An amendment to `docs/design/modules-in-o3.md` ("The part in O3, as built") and to rule 30 of `specs/o4-modules.md`. Written on 27 Dec 2026, after `docs/trials/modules-in-o3-trial-2.md`. Built in `scripts/module-check/in-o3.mjs`.
 
 Nothing here is made or endorsed by OpenMRS. Made-up data only.
 
-> **Work in progress, pushed unfinished on 27 Dec 2026.**
->
-> - **Settled here:** sections 1 to 5, the prediction (section 6) and the interface for the checks.
-> - **Built:** sections 1, 2 and 5, in `scripts/module-check/in-o3.mjs` and the opener. Lint and format were run on it; `check:o4-modules` and `npm run test` were not.
-> - **Tried so far, the part "in O3" alone, modules unchanged:** `medication-administration-record` RED (its dose panel shows no subject: the wrong green is gone), `hiv-testing-services` RED (`-record-test` opened on the patient's record; `-record-linkage` shows no subject), `critical-care-chart` green (it was RED). All three as predicted.
-> - **Half-done:** the other six panel modules and `labour-care-guide` were running when this was pushed; copies of two modules with a declaration added (`handed` and `shows`) were made and not yet run. The results page this note's last section names (`docs/trials/modules-in-o3-check-mend.md`) is not written.
-> - **Next:** read those results beside the prediction; run the two declared copies; write the results page; read the fixtures' "good" workspaces once more against "Existing scenarios this changes", which is from reading only.
+**Where it stands.** Sections 1, 2 and 5 are built. Sections 3 and 4 are built thinly: the module's own patient, and the texts a chart page must show. No module's set-up yet makes a record, so no chart page was tried on one. The results are in `docs/trials/modules-in-o3-check-mend.md`. `check:o4-modules` was not run on this change.
 
 ## Why
 
@@ -55,7 +49,7 @@ In the module's `package.json`, under `o4Check`, which only `check:module` reads
 }
 ```
 
-Every key is optional. `workspaces` is built; `patient` and `pieces` are not (sections 3 and 4).
+Every key is optional.
 
 - **A panel is always handed the patient**: `{ "patientUuid": "<the open patient's uuid>" }`, as each module's own page does. A panel that declares nothing is handed that and no more.
 - **`handed`** is what else the module's own page hands the panel, as plain JSON: for example the treatment plan for a panel that records a cycle of it, or the order whose dose is recorded. It is joined to the patient. In any text of it, `{patient}` stands for the open patient's uuid, `{patient.name}` for the name and `{patient.identifier}` for the first identifier.
@@ -98,15 +92,16 @@ in O3: the workspace <name>: failed, it drew, and nothing shows that it has its 
 
 A workspace that is not a panel (its window's group is not the chart's) is opened on the home page with nothing handed, and judged by point 1 alone, as before. None of the fifteen modules has one.
 
-## 3. Chart pages on a patient with a record (settled, not built)
+## 3. Chart pages on a patient with a record (built thinly)
 
 - The module's set-up (`o4Check.setUp`) makes the record, for a made-up patient it names in `o4Check.inO3.patient.name`. That patient is the open patient for every chart piece and panel of the module. A module that names none gets the test backend's patient the smoke test uses, as today.
 - Each chart page declares `o4Check.inO3.pieces["<piece>"].shows`: texts of the record that must be on the page (a drug's name in a grid, a score, a date).
+- A chart page is a piece in the place that the module's own entry in the chart's menu names (`meta.slot`).
 - A chart page with `shows` whose texts are all there is `opened`, and the account says what it shows. One with a text missing fails.
-- A chart page with no `shows` is still `opened` when it draws, and its line ends `(drawn; nothing says it shows a record)`. The part's last line counts them. **Whether such a page should fail is the owner's to decide**: it would turn all 13 modules with a chart page RED until each declares, and today none of the fifteen set-ups makes a patient or a record (the modules' own scenarios make theirs).
+- A chart page with no `shows` is still `opened` when it draws, and its line ends `(drawn; nothing says it shows a record)`. A last line counts them. **It is built as not failing. Whether such a page should fail is with the owner, unanswered**: it would turn all 13 modules with a chart page RED until each declares, and today none of the fifteen set-ups makes a patient or a record (the modules' own scenarios make theirs).
 - A menu entry in the chart (`...-chart-entry`) shows no record and needs no `shows`.
 
-## 4. A piece the module hides for some patients (settled, not built)
+## 4. A piece the module hides for some patients (built)
 
 One patient is opened (decision 2). So a module whose piece shows only for some patients names a patient its rule applies to, and says the rule: `o4Check.inO3.patient` with `name` and `because`. The part opens that patient everywhere, and the account's first line gives the name and the sentence, so a reader sees for whom the green holds. A name the test backend does not have fails the part. That the piece is hidden for other patients is for the module's own scenarios to show; the part does not try a second patient.
 
@@ -135,7 +130,7 @@ With sections 1, 2 and 5 built, and the modules as they are at `584d704`, which 
 | `medication-administration-record`                                                                             | passed  | RED       | `-dose` is handed no order: it was a wrong green.                                                                         |
 | `family-and-contacts`                                                                                          | passed  | RED       | `-add` and `-end` are handed no contact: wrong greens. Less sure than the others: either may read the patient on opening. |
 | `oncology-status`                                                                                              | RED     | RED       | `-cycle` needs a treatment plan and throws without; the other three are handed no enrolment.                              |
-| `labour-care-guide`                                                                                            | RED     | RED       | Its panel opens. Its menu entry is hidden for a boy of five (section 4, not built).                                       |
+| `labour-care-guide`                                                                                            | RED     | RED       | Its panel opens. Its menu entry is hidden for a boy of five (section 4, not built when this was predicted).               |
 
 **Predicted: 9 of 15 green, 6 RED** (trial 2: 8 green, 7 RED). No RED would be a fault in a module: each is a panel whose module has not yet said what it is handed, or section 4.
 
@@ -155,6 +150,8 @@ Everything a check needs is here; the code need not be read.
   - `the workspace <name>: failed, <reason>`, where the new reasons start: `a call to the backend had an empty patient identifier: <METHOD> <address with query>`; `it read a record that is not the open patient's (<METHOD> <address>), and the module does not declare that it does`; `it does not show what the module declares it shows: "<text>"`; `it drew, and nothing shows that it has its subject`; `o4Check.inO3.workspaces["<name>"] <what is wrong with the declaration>`;
   - a name under `o4Check.inO3.workspaces` that is no workspace of the module: a line `failed, o4Check.inO3.workspaces names "<name>", ...`.
   - A line of an opened workspace still has the word `opened` and the workspace's whole name, and none of the words `failed`, `not opened`, `error`.
+- **The patient.** `o4Check.inO3.patient` = `{ "name", "because" }`, both non-empty texts. The account then has a line `in O3: the patient whose chart is opened: <name as the backend gives it>, because the module says: <because>`. Without both texts, or with a name the test backend does not have, the part stops: one line `in O3: failed, ...` that names `o4Check.inO3.patient`, and everything declared is `not opened`.
+- **Chart pages.** `o4Check.inO3.pieces["<piece>"].shows`, a list of texts. Lines: `opened the piece <name> (it shows what the module declares: "<text>")`; `the piece <name>: failed, it does not show what the module declares it shows: "<text>"`; with no `shows`, for a chart page only, `opened the piece <name> (drawn; nothing says it shows a record)`, and a last line `in O3: <n> chart page(s) drawn with nothing that says a record is shown (...)`, which names no piece and does not turn the part red.
 - **Exit code.** As before: 1 when anything failed.
 - **Checks worth writing** (each a made-up module, or a copy of the made-up pieces):
   1. A panel that draws a form and reads nothing, with nothing declared: `failed`, "nothing shows that it has its subject".
@@ -167,19 +164,23 @@ Everything a check needs is here; the code need not be read.
   8. O3's own call on the chart that names the patient, with a panel that reads nothing: still `failed` (O3's call is not the module's evidence).
   9. `{patient}` in `handed` arrives as the open patient's uuid; `{patient.name}` in `shows` is the open patient's name.
   10. A name under `o4Check.inO3.workspaces` that is no workspace: RED.
+  11. A piece hidden for the default patient: RED with nothing declared; green with `patient` naming one it shows for, and the account's line gives the name and the sentence. A `patient` with no `because`, or a name the backend lacks: RED.
+  12. A chart page with `shows` naming a text it draws: `opened`, with the text; a text it does not draw: `failed`. With no `shows`: `opened`, `(drawn; nothing says it shows a record)`, and the counting line.
 
 ## Existing scenarios this changes
 
 Read against the fixtures, not run (`check:o4-modules` was not run here; see the results page for why). No scenario and no fixture was changed.
 
 - **None is expected to turn red.** The workspaces of the made-up pieces and of the "mistaken" copies that the checks expect `opened` (`52b-workspace`, `52e-names-all`, `53o-title-only-after-good`'s good panel, `52i-whose-chart`) read the open patient's name with the module's own call and show it, so they stand on the second or third kind of evidence. Those expected `failed` fail earlier, at point 1.
+- **New since the first push, also to watch:** a chart page that declares no `shows` now has `(drawn; nothing says it shows a record)` after its name, and the account may end with a counting line that names nothing. `stateOf` reads the first as `opened`. A check that expects every `in O3:` line to name a page, piece or workspace, or that counts the lines, would turn red; none was found by reading.
 - **Three to watch**, because they read the account's words: `52e-names-all` and `stateOf`/`givesReason` in `e2e/o4-modules/support/amendment-3-pieces.ts` take a line with `opened` and no `failed`, `error`, `not opened` as opened; the new line keeps to that, and the brackets after the name give `givesReason` a reason where before there was none. A check that asks that an opened line gives _no_ reason would turn red; none was found.
 - **`52i-whose-chart`** holds that a piece and a workspace read one patient only. Rule 5 now also fails a workspace that reads another; the scenario's workspace reads the open patient, so it stays green, and it is the natural place for check 6 above.
 - If a fixture's "good" workspace were found to read only the user's name, it would now fail ("nothing shows that it has its subject") and its scenario would go red; the fix would be the owner's choice between declaring `shows` in the fixture and changing the scenario.
 
 ## Not done
 
-- Sections 3 and 4; `openedBy`; `patient` and `pieces` in the declaration.
-- Chart pieces are judged as before: the empty-identifier and wrong-patient tests are for panels only.
+- No record is made for any chart page: that is each module's set-up to do, with a patient it names. Until then section 3 can only show that a declared text of the empty state is found.
+- `openedBy`, the button of the module's own page.
+- Chart pieces are judged as before but for `shows`: the empty-identifier and wrong-patient tests are for panels only.
 - The spec's text (`specs/o4-modules.md`, rule 30 and "Checking a module") is not changed: it is the owner's.
 - Lanes side by side.

@@ -4,7 +4,7 @@ An amendment to `docs/design/modules-in-o3.md` ("The part in O3, as built") and 
 
 Nothing here is made or endorsed by OpenMRS. Made-up data only.
 
-**Where it stands.** Sections 1, 2 and 5 are built. Sections 3 and 4 are built thinly: the module's own patient, and the texts a chart page must show. No module's set-up yet makes a record, so no chart page was tried on one. The results are in `docs/trials/modules-in-o3-check-mend.md`. `check:o4-modules` was not run on this change.
+**Where it stands.** Sections 1, 2 and 5 are built. Sections 3 and 4 are built thinly: the module's own patient, and the texts a chart page must show. No module's set-up yet makes a record, so no chart page was tried on one. The results are in `docs/trials/modules-in-o3-check-mend.md`. Of `check:o4-modules`, the 26 scenarios of pieces and workspaces were run on this change and passed; the rest was not run.
 
 ## Why
 
@@ -169,7 +169,7 @@ Everything a check needs is here; the code need not be read.
 
 ## Existing scenarios this changes
 
-Read against the fixtures, not run (`check:o4-modules` was not run here; see the results page for why). No scenario and no fixture was changed.
+No scenario and no fixture was changed. **Run on the change as pushed: the 26 scenarios of `command/pieces-in-o3.scenario.ts` and `command/mistaken-in-o3.scenario.ts`, the two files that open pieces and workspaces: 26 passed, in 19.4 minutes.** The rest of `check:o4-modules` was not run; what follows for it is from reading.
 
 - **None is expected to turn red.** The workspaces of the made-up pieces and of the "mistaken" copies that the checks expect `opened` (`52b-workspace`, `52e-names-all`, `53o-title-only-after-good`'s good panel, `52i-whose-chart`) read the open patient's name with the module's own call and show it, so they stand on the second or third kind of evidence. Those expected `failed` fail earlier, at point 1.
 - **New since the first push, also to watch:** a chart page that declares no `shows` now has `(drawn; nothing says it shows a record)` after its name, and the account may end with a counting line that names nothing. `stateOf` reads the first as `opened`. A check that expects every `in O3:` line to name a page, piece or workspace, or that counts the lines, would turn red; none was found by reading.

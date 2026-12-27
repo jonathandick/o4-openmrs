@@ -16,7 +16,7 @@ Nothing here is made or endorsed by OpenMRS.
 - **Only the part "in O3"**: for each module its set-up script, then `scripts/module-check/in-o3.mjs`. Not the whole of `check:module`: the other parts are not changed by this work, and all passed for all fifteen in trial 2.
 - One run each. The backend was reset once at the start, not between modules; the modules' set-ups add concepts and settings only.
 - `procedures-imaging-worklist`, `theatre-scheduling`, `morgue`, `billing` and `pharmacy-dispensing` were not run: they have no panel. `audit-trail`, which has none either, was run to see that nothing moved.
-- **`check:o4-modules` and `npm run test` were not run** on the change. What it does to the existing scenarios is from reading them (the amendment, "Existing scenarios this changes").
+- **Of the existing scenarios, 26 were run on the change and all passed** (19.4 minutes): those of `e2e/o4-modules/command/pieces-in-o3.scenario.ts` and `mistaken-in-o3.scenario.ts`, the two files that open pieces and workspaces through the whole of `check:module`. The rest of `check:o4-modules`, and `npm run test`, were not run.
 - The first ten runs were made before the module's own patient and the chart pages' texts were built. Since then a chart page that declares nothing has `(drawn; nothing says it shows a record)` after its name; its result is the same.
 
 ## The modules as they are
@@ -63,7 +63,7 @@ The order handed to the dose panel is made up in the declaration and is in no ba
 ## What these results do not show
 
 - Whether they hold a second time: one run each.
-- The whole of `check:module` with this change, or the existing scenarios.
+- The whole of `check:module` on a real module with this change, or the existing scenarios other than the 26 named above.
 - A chart page on a record: no module's set-up makes one.
 - A panel that is handed the id of a record it then reads back: none was tried with a real record.
 - Any other version of O3, or another backend.

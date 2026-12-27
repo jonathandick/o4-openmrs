@@ -232,6 +232,42 @@ async function logIn(page) {
 }
 
 let failedCalls = [];
+/**
+ * Every call to the backend since the list was last emptied: its method, its address, whether the
+ * module's own script made it (its file is in the call's stack), and the answer's status once
+ * there is one.
+ */
+let calls = [];
+let moduleFiles;
+async function watchWhoCalls(page) {
+  const session = await page.context().newCDPSession(page);
+  const byId = new Map();
+  const inStack = (stack) => {
+    for (let one = stack; one; one = one.parent) {
+      if (one.callFrames.some((frame) => frame.url.includes(moduleFiles))) return true;
+    }
+    return false;
+  };
+  session.on('Network.requestWillBeSent', ({ requestId, request, initiator }) => {
+    const { pathname } = new URL(request.url);
+    if (!pathname.startsWith('/openmrs/') || pathname.startsWith(spa)) return;
+    const call = {
+      method: request.method,
+      url: new URL(request.url),
+      byModule: moduleFiles !== undefined && inStack(initiator.stack),
+    };
+    byId.set(requestId, call);
+    calls.push(call);
+  });
+  session.on('Network.responseReceived', ({ requestId, response }) => {
+    const call = byId.get(requestId);
+    if (call !== undefined) call.status = response.status;
+  });
+  await session.send('Network.enable');
+  // The stack of a call made after a wait (a promise, a timer) is kept only when asked for.
+  await session.send('Debugger.enable');
+  await session.send('Debugger.setAsyncCallStackDepth', { maxDepth: 32 });
+}
 function watchCalls(page) {
   const toBackend = (url) => {
     const { pathname } = new URL(url);
@@ -341,7 +377,7 @@ let red = false;
 let openedCount = 0;
 const opened = (what) => {
   openedCount += 1;
-  unaccounted.delete(what);
+  unaccounted.delete(what.replace(/ \(handed .*$/s, ''));
   account(`opened ${what}`);
 };
 const failed = (what, why) => {
@@ -385,14 +421,20 @@ async function openPages(page) {
 const patientName = process.env['SMOKE_PATIENT'] ?? 'Joshua Johnson';
 async function findPatient() {
   const response = await fetch(
-    `${backend.href}/ws/rest/v1/patient?q=${encodeURIComponent(patientName)}&v=custom:(uuid)`,
+    `${backend.href}/ws/rest/v1/patient?q=${encodeURIComponent(patientName)}&v=custom:(uuid,person:(display),identifiers:(identifier))`,
     {
       headers: { Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` },
       signal: AbortSignal.timeout(30_000),
     },
   );
   if (!response.ok) return undefined;
-  return (await response.json()).results[0]?.uuid;
+  const found = (await response.json()).results[0];
+  if (found === undefined) return undefined;
+  return {
+    uuid: found.uuid,
+    name: found.person?.display ?? patientName,
+    identifiers: (found.identifiers ?? []).map((one) => one.identifier).filter(Boolean),
+  };
 }
 
 /** One place a piece may be: an address, and the menu to open there. */
@@ -458,14 +500,164 @@ async function openPieces(page, chart) {
   }
 }
 
-/** A workspace is asked for by name on the page its window's group belongs to, as O3 does it. */
-async function openWorkspaces(page, chart) {
+// ---------------------------------------------------------------------------------------------
+// A workspace of the patient's chart (docs/design/modules-in-o3-amendment-4.md): what it is
+// handed, whether it shows its subject, and whose record it reads.
+// ---------------------------------------------------------------------------------------------
+
+/** What the module declares for this part: `o4Check.inO3` in its package.json. */
+const declared = pkg.o4Check?.inO3?.workspaces ?? {};
+const isSentence = (value) => typeof value === 'string' && value.trim() !== '';
+
+/** What is wrong with what the module declares for one workspace, or `undefined`. */
+function declarationProblem(name) {
+  const one = declared[name];
+  if (one === undefined) return undefined;
+  const says = (what) => `o4Check.inO3.workspaces["${name}"] ${what}`;
+  if (one === null || typeof one !== 'object' || Array.isArray(one))
+    return says('is not an object');
+  const { handed, shows, otherPatients } = one;
+  if (
+    handed !== undefined &&
+    (handed === null || typeof handed !== 'object' || Array.isArray(handed))
+  )
+    return says('has a "handed" that is not an object');
+  if (
+    shows !== undefined &&
+    !(Array.isArray(shows) && shows.length > 0 && shows.every((text) => isSentence(text)))
+  )
+    return says('has a "shows" that is not a list of texts');
+  if (handed !== undefined && shows === undefined)
+    return says(
+      'says what the workspace is handed ("handed") and not what it then shows ("shows")',
+    );
+  if (otherPatients !== undefined && !isSentence(otherPatients))
+    return says('has an "otherPatients" that is not a sentence');
+  return undefined;
+}
+
+/** A declared value with the open patient put in: {patient}, {patient.name}, {patient.identifier}. */
+function withPatient(value, patient) {
+  if (typeof value === 'string')
+    return value
+      .replaceAll('{patient.name}', patient.name)
+      .replaceAll('{patient.identifier}', patient.identifiers[0] ?? '')
+      .replaceAll('{patient}', patient.uuid);
+  if (Array.isArray(value)) return value.map((one) => withPatient(one, patient));
+  if (value !== null && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([key, one]) => [key, withPatient(one, patient)]),
+    );
+  return value;
+}
+
+/**
+ * The patients and persons a call names: in its path (REST `patient/<id>`, `person/<id>`; FHIR
+ * `Patient/<id>`, `Person/<id>`) and in its query (`patient`, `patientUuid`, `person`,
+ * `personUuid`, `subject`, with or without a FHIR modifier). An id that is there and empty is ''.
+ */
+function patientsNamed(url) {
+  const named = [];
+  const inPath =
+    /\/ws\/(?:rest\/v1\/(?:patient|person)|fhir2\/R4\/(?:Patient|Person))\/([^/]*)/.exec(
+      url.pathname,
+    );
+  if (inPath !== null) named.push(decodeURIComponent(inPath[1]));
+  for (const [key, value] of url.searchParams) {
+    if (/^(patient|patientuuid|person|personuuid|subject)(:.*)?$/i.test(key))
+      named.push(value.replace(/^(Patient|Person)\//, ''));
+  }
+  return named;
+}
+const said = (call) =>
+  `${call.method} ${call.url.pathname.replace(/^\/openmrs/, '')}${call.url.search}`;
+
+/** The logged-in user's own person: a call that names it reads no patient's record. */
+let userPerson;
+async function findUserPerson(page) {
+  userPerson ??= await page.evaluate(async () => {
+    const response = await fetch('/openmrs/ws/rest/v1/session');
+    return (await response.json()).user?.person?.uuid ?? '';
+  });
+}
+
+/**
+ * What is wrong with a chart's workspace that drew, or `{ evidence }`: what shows it has its
+ * subject. In this order: a call with an empty patient id; another patient's record read and not
+ * declared; the declared texts, or for a workspace that declares none the patient's name or
+ * identifier on it, or a call of the module's own that read the patient's record.
+ */
+async function subjectOf(page, name, patient) {
+  const empty = calls.find((call) => patientsNamed(call.url).includes(''));
+  if (empty !== undefined) {
+    return { problem: `a call to the backend had an empty patient identifier: ${said(empty)}` };
+  }
+  const { shows, otherPatients } = declared[name] ?? {};
+  const own = calls.filter((call) => call.byModule);
+  const others = own.filter((call) =>
+    patientsNamed(call.url).some((id) => id !== patient.uuid && id !== userPerson),
+  );
+  if (others.length > 0 && otherPatients === undefined) {
+    return {
+      problem: `it read a record that is not the open patient's (${said(others[0])}), and the module does not declare that it does (o4Check.inO3.workspaces["${name}"].otherPatients)`,
+    };
+  }
+  const also =
+    others.length > 0 ? `; it read other patients' records, as declared: ${otherPatients}` : '';
+  const text = await page.locator('#omrs-workspaces-container').innerText();
+  if (shows !== undefined) {
+    const missing = withPatient(shows, patient).filter((one) => !text.includes(one));
+    if (missing.length > 0) {
+      return {
+        problem: `it does not show what the module declares it shows: "${missing.join('", "')}"`,
+      };
+    }
+    return {
+      evidence: `it shows what the module declares: "${withPatient(shows, patient).join('", "')}"${also}`,
+    };
+  }
+  if ([patient.name, ...patient.identifiers].some((one) => text.includes(one))) {
+    return { evidence: `it shows the patient's name or identifier${also}` };
+  }
+  const read = own.find(
+    (call) =>
+      patientsNamed(call.url).includes(patient.uuid) &&
+      call.status !== undefined &&
+      call.status < 400,
+  );
+  if (read !== undefined) {
+    return { evidence: `it read the patient's record (${said(read)})${also}` };
+  }
+  return {
+    problem: `it drew, and nothing shows that it has its subject: neither the patient's name nor identifier is on it, the module's own script read nothing of the patient, and the module declares no text it must show (o4Check.inO3.workspaces["${name}"].shows)`,
+  };
+}
+
+/**
+ * A workspace is asked for by name on the page its window's group belongs to, as O3 does it. A
+ * workspace of the patient's chart is handed what the module declares, else the patient only.
+ */
+async function openWorkspaces(page, chart, patient) {
+  for (const name of Object.keys(declared)) {
+    if (!workspaces.some((one) => one.name === name)) {
+      red = true;
+      account(
+        `failed, o4Check.inO3.workspaces names "${name}", and the module declares no such workspace under "workspaces2"`,
+      );
+    }
+  }
   for (const { name, window: windowName } of workspaces) {
     const what = `the workspace ${name}`;
     const group = (routes.workspaceWindows2 ?? []).find((one) => one.name === windowName)?.group;
-    const under = group === undefined || group === 'patient-chart' ? chart : 'home';
+    const onChart = group === undefined || group === 'patient-chart';
+    const under = onChart ? chart : 'home';
     if (under === undefined) {
       notOpened(what, `the backend has no patient named ${patientName}, whose chart to open`);
+      continue;
+    }
+    const wrong = declarationProblem(name);
+    if (wrong !== undefined) {
+      failed(what, wrong);
       continue;
     }
     await page.goto(new URL(under, base).href);
@@ -482,20 +674,47 @@ async function openWorkspaces(page, chart) {
       continue;
     }
     await settle(page);
+    await findUserPerson(page);
+    const more = declared[name]?.handed;
+    const handed = onChart
+      ? { patientUuid: patient.uuid, ...withPatient(more ?? {}, patient) }
+      : undefined;
     failedCalls = [];
-    const refused = await page.evaluate(async (workspace) => {
-      try {
-        await window.o4CheckOpenWorkspace(workspace);
-        return null;
-      } catch (error) {
-        return String(error?.message ?? error).split('\n')[0];
-      }
-    }, name);
-    if (refused !== null) failed(what, `O3 would not open it: ${refused}`);
+    calls = [];
+    const refused = await page.evaluate(
+      async ([workspace, props]) => {
+        try {
+          await window.o4CheckOpenWorkspace(workspace, props);
+          return null;
+        } catch (error) {
+          return String(error?.message ?? error).split('\n')[0];
+        }
+      },
+      [name, handed],
+    );
+    if (refused !== null) {
+      failed(what, `O3 would not open it: ${refused}`);
+      continue;
+    }
+    // What the workspace itself draws is what comes after the title bar O3 puts on it.
+    const drawn = '#omrs-workspaces-container header ~ *';
+    let problem = await problemWith(page, drawn, 30_000);
+    await lookAtLoading(page);
+    if (loadError !== undefined || !onChart) {
+      await judged(page, what, problem);
+      continue;
+    }
+    // An empty patient identifier is the reason, when a call failed for it.
+    const subject =
+      problem === undefined || problem.startsWith('a call to the backend failed')
+        ? await subjectOf(page, name, patient)
+        : {};
+    problem = subject.problem ?? problem;
+    if (problem !== undefined) failed(what, problem);
     else {
-      // What the workspace itself draws is what comes after the title bar O3 puts on it.
-      const drawn = '#omrs-workspaces-container header ~ *';
-      await judged(page, what, await problemWith(page, drawn, 30_000));
+      const with_ =
+        more === undefined ? 'the patient only' : `the patient and ${Object.keys(more).join(', ')}`;
+      opened(`${what} (handed ${with_}; ${subject.evidence})`);
     }
   }
   for (const { name } of routes.workspaces ?? []) {
@@ -520,11 +739,13 @@ try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
   await logIn(page);
   watchCalls(page);
-  const uuid = await findPatient();
-  const chart = uuid === undefined ? undefined : `patient/${uuid}/chart`;
+  await watchWhoCalls(page);
+  moduleFiles = `${spa}${path.dirname(readJson(path.join(assembled, 'importmap.json')).imports[pkg.name]).replace(/^\.\//, '')}/`;
+  const patient = await findPatient();
+  const chart = patient === undefined ? undefined : `patient/${patient.uuid}/chart`;
   await openPages(page);
   await openPieces(page, chart);
-  await openWorkspaces(page, chart);
+  await openWorkspaces(page, chart, patient);
   if (loadError !== undefined) {
     red = true;
     account(`failed, the module's script did not load: ${loadError}`);

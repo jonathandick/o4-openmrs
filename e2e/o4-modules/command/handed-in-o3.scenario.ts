@@ -279,15 +279,16 @@ function addressOf(run: HandedRun, piece: string): string {
 async function expectBadPanel(name: string, reason: string): Promise<string> {
   const run = await theRunOf('bad');
   expectDrawn(run, name);
-  expectPart(run, 'RED');
   expectState(run, name, 'failed');
-  return lineOf(run, name, `${failedPanel(name)}${reason}`);
+  const line = lineOf(run, name, `${failedPanel(name)}${reason}`);
+  expectPart(run, 'RED');
+  return line;
 }
 
+/** A panel that is opened. That the part then passes is a check of its own, for all of them. */
 async function expectGoodPanel(name: string): Promise<HandedRun> {
   const run = await theRunOf('good');
   expectDrawn(run, name);
-  expectPart(run, 'passed');
   expectState(run, name, 'opened');
   return run;
 }
@@ -295,6 +296,14 @@ async function expectGoodPanel(name: string): Promise<HandedRun> {
 // ---------------------------------------------------------------------------------------------
 
 test.describe('Amendment 4: a panel shows its subject', () => {
+  test(
+    'A4-2. a module whose every panel is handed what it needs and shows its subject passes',
+    marks('a4-2-all-good', '@piece'),
+    async () => {
+      expectPart(await theRunOf('good'), 'passed');
+    },
+  );
+
   test(
     'A4-1. a panel that draws an empty form and reads nothing fails: nothing shows that it has its subject',
     marks('a4-1-empty-shell', '@piece'),

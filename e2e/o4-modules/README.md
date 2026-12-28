@@ -225,6 +225,39 @@ With the first two the suite would still be over 900 seconds; with all three it 
 
 **Not carried by the spec, so not checked:** a page that stays blank in O3 with no error (the part's one test for "nothing on the screen" is shared by pages, pieces and workspaces, and 53j holds it for a piece); a workspace on the home page; which of two failures is told when a piece has both.
 
+## What a panel is handed
+
+Thirty-nine checks from nine runs of `npm run check:module` (`command/handed-in-o3.scenario.ts`, `support/amendment-4.ts`), written on 27 and 28 Dec 2026 from `docs/design/modules-in-o3-amendment-4.md` and its section "The interface, for whoever writes the checks" alone; the part's code was not read. The numbers are the interface's.
+
+**The copies** are of the made-up pieces, with `harness/fixtures/o4-module-made-up-handed` put in and an `o4Check.inO3` of their own. A panel draws even when a call of its is refused, so that a good and a bad one differ only in what the part must look at. Each says to the backend, once it can be seen, what it was handed; the recorder keeps every call whole, so the address in the account is held to the one the backend was asked for.
+
+| Checks (`a4-...`)                                                                               | What they hold                                                                                                                                                                                                                                               |
+| ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `1-empty-shell`, `8-o3-own-call`                                                                | A panel that draws an empty form and reads nothing: `failed`, though O3 itself read the open patient on that chart.                                                                                                                                          |
+| `2-shell-declared`, `2-all-good`                                                                | The same with a text it draws in `shows`: `opened`, with the text. A module whose panels are all good passes.                                                                                                                                                |
+| `3-handed-patient`, `3-name-shown`, `3-fhir-reference`                                          | A panel is handed the open patient and no more; it stands on the patient's name before what it read; `subject=Patient/<open patient>` is the open patient.                                                                                                   |
+| `3-empty-answered`, `3-empty-refused`, `3-empty-in-path`, `3-empty-fhir`                        | An empty patient identifier: `failed`, with the address, whether the backend answers 200 or refuses, in a query, in the path, or under a FHIR modifier. Each of the four shows its declared text, so nothing else can fail it.                               |
+| `2-refused-400`, `2-refused-404`, and two `2-made-up-read-refused...`                           | A panel that shows its declared text fails all the same when a call of its is refused. When its own read of the open patient is refused, that is the reason given, and not that nothing shows its subject (the first point of section 2 that does not hold). |
+| `4-handed-thing`, `4-text-missing`                                                              | What is declared in `handed` arrives and is shown: `opened`. One of two declared texts missing: `failed`, with that text, though the panel read the patient.                                                                                                 |
+| `5-handed-no-shows`, and three for a wrong `handed`, `shows`, `otherPatients`                   | `failed`, and the declaration is named.                                                                                                                                                                                                                      |
+| `6-...by-path`, `-by-query`, `-by-person`, `-by-reference`, `6-other-declared`, `6-other-alone` | Another patient's record: `failed` when not declared; `opened`, with the sentence, when it is; and never a sign that the panel has its own subject.                                                                                                          |
+| `7-own-person`                                                                                  | The logged-in user's own person is nobody's record.                                                                                                                                                                                                          |
+| `9-stand-ins`                                                                                   | The three stand-ins, in `handed` (also deep inside) and in `shows`.                                                                                                                                                                                          |
+| `10-no-such-workspace`                                                                          | A declaration for a workspace that is not there: RED, and named.                                                                                                                                                                                             |
+| `11-...` (five)                                                                                 | A piece hidden for the usual patient: RED. The named patient's chart is opened for every piece and panel, and the account's first line gives the rule. No rule, or a name the backend lacks: the part stops, and nothing is opened.                          |
+| `12-page-shows`, `12-page-text-missing`, `12-page-silent`, `12-not-a-page`                      | A chart page shows its declared text or fails. One whose module declares none **fails** (the project owner's decision, the amendment's decision 4). A menu entry and an app menu link need no text.                                                          |
+
+**`a4-12-page-silent` hangs on one line,** `aChartPageThatDeclaresNoText` at the top of the scenario file.
+
+**On the mend as pushed (`98b34ea`), 28 Dec 2026: 36 green, 3 red,** each a finding about the part and not changed here:
+
+- `12-page-silent`: the part still opens a chart page whose module declares no text. The decision came after it was built. With the one line set to `'opened'` the check is green: the part's words and its counting line are as the interface gives them.
+- `2-made-up-read-refused` and `-waits`: the panel is `failed`, rightly, and the reason is the wrong one: `nothing shows that it has its subject`, where the backend had answered the panel's read with 400. The author is told to declare a text, and not that a call failed.
+
+**What a red costs.** The runner starts anew after a failed check and forgets the runs it had, so each red makes the command run once more for the next check of the same copy.
+
+**Planted faults:** being run; the result is added here when it is in.
+
 ## Not written
 
 Nothing in the spec's check plan is unwritten (24 Dec 2026). What stays open:

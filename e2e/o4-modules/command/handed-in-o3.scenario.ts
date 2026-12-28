@@ -143,6 +143,8 @@ const copies = {
         ['made-up-empty-fhir', 'emptyFhir'],
         ['made-up-refused-400', 'refused400'],
         ['made-up-refused-404', 'refused404'],
+        ['made-up-read-refused', 'readRefused'],
+        ['made-up-read-refused-waits', 'readRefusedWaits'],
         ['made-up-thing-lost', 'thingLost'],
         ['made-up-handed-only', 'handedOnly'],
         ['made-up-handed-no-object', 'handedNoObject'],
@@ -469,6 +471,29 @@ test.describe('Amendment 4: an empty patient identifier', () => {
 });
 
 test.describe('Amendment 4: a call that failed', () => {
+  for (const [name, does] of [
+    ['made-up-read-refused', 'draws its form'],
+    ['made-up-read-refused-waits', 'goes on waiting'],
+  ] as const) {
+    test(
+      `A4-2. when a panel's read of the open patient is refused, and it ${does}, the failed call is the reason given`,
+      marks(`a4-2-${name}`, '@piece'),
+      async () => {
+        const run = await theRunOf('bad');
+        expect(
+          [...new Set(askedBy(run, name).map((one) => one.status))],
+          `the backend refused it\n${run.said}`,
+        ).toEqual([400]);
+        expectState(run, name, 'failed');
+        // The amendment, section 2: the first point that does not hold is the reason. A failed call
+        // is of point 1; "nothing shows that it has its subject" is of point 4.
+        const line = linesNaming(run, name).join('\n');
+        expect(line, `the reason given for ${name}\n${run.said}`).toMatch(/\b400\b/);
+        expect(line, `the reason given for ${name}`).not.toContain('nothing shows');
+      },
+    );
+  }
+
   for (const status of [400, 404]) {
     test(
       `A4-2. a panel that shows its declared text fails when a call of its was answered ${String(status)}`,

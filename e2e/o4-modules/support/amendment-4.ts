@@ -166,9 +166,11 @@ export function handedTo(run: HandedRun, piece: string): Record<string, unknown>
   return JSON.parse(text) as Record<string, unknown>;
 }
 
-/** The account's lines for the part, without the spaces before them. */
+/** The account's lines for the part, without the spaces before them, nor the table's own line. */
 export const inO3Lines = (run: HandedRun): string[] =>
-  run.account.map((line) => line.trim()).filter((line) => line.startsWith('in O3:'));
+  run.account
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('in O3:') && !/^in O3: (passed|RED)$/.test(line));
 
 export interface Patient {
   uuid: string;

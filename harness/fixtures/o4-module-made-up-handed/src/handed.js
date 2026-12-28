@@ -157,6 +157,21 @@ export const refused404 = panel('made-up-refused-404', {
   draw: drawForm,
 });
 
+/**
+ * Its read of the open patient is refused, and it declares no text. The first draws its form all the
+ * same; the second goes on saying that it waits.
+ */
+const refusedRead = ({ patientUuid }) =>
+  `/ws/fhir2/R4/Observation?subject=Patient/${patientUuid}&made-up-nothing-knows=yes`;
+export const readRefused = panel('made-up-read-refused', {
+  find: (piece, handed) => askAndDrawAnyway(piece, refusedRead(handed)),
+  draw: drawForm,
+});
+export const readRefusedWaits = panel('made-up-read-refused-waits', {
+  find: (piece, handed) => ask(piece, refusedRead(handed)),
+  draw: drawForm,
+});
+
 /** The open patient by FHIR's way of naming one: the kind of record, then the identifier. */
 export const fhirReference = panel('made-up-fhir-reference', {
   find: (piece, { patientUuid }) =>

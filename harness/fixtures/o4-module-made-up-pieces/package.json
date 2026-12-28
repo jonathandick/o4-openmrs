@@ -7,6 +7,27 @@
   "main": "src/index.js",
   "source": true,
   "o4Contract": 1,
+  "o4Check": {
+    "inO3": {
+      "pieces": {
+        "made-up-chart-record": {
+          "shows": [
+            "Made-up record"
+          ]
+        },
+        "made-up-wide-record": {
+          "shows": [
+            "Made-up wide"
+          ]
+        },
+        "made-up-other-patient-record": {
+          "shows": [
+            "Made-up line"
+          ]
+        }
+      }
+    }
+  },
   "peerDependencies": {
     "@o4/backend": "*",
     "@openmrs/esm-framework": "11.x",

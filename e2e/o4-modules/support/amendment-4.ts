@@ -82,6 +82,9 @@ export interface HandedRun extends PiecesRun {
   calls: Call[];
 }
 
+/** The backend's FHIR side refuses a word it does not know, so the made-up pieces' go no further. */
+const withoutOurWords = (url: string): string => url.replace(/&madeUp(Piece|In)=[^&]*/g, '');
+
 export async function checkHanded(folder: string): Promise<HandedRun> {
   const backend = new URL(openmrsUrl);
   const calls: Call[] = [];
@@ -92,7 +95,7 @@ export async function checkHanded(folder: string): Promise<HandedRun> {
         host: backend.hostname,
         port: backend.port,
         method: request.method,
-        path: url,
+        path: url.includes('/ws/fhir2/') ? withoutOurWords(url) : url,
         headers: request.headers,
       },
       (answer) => {

@@ -141,6 +141,8 @@ const copies = {
         ['made-up-empty-refused', 'emptyRefused'],
         ['made-up-empty-in-path', 'emptyInPath'],
         ['made-up-empty-fhir', 'emptyFhir'],
+        ['made-up-refused-400', 'refused400'],
+        ['made-up-refused-404', 'refused404'],
         ['made-up-thing-lost', 'thingLost'],
         ['made-up-handed-only', 'handedOnly'],
         ['made-up-handed-no-object', 'handedNoObject'],
@@ -158,6 +160,8 @@ const copies = {
           'made-up-empty-refused': { shows: [drawn] },
           'made-up-empty-in-path': { shows: [drawn] },
           'made-up-empty-fhir': { shows: [drawn] },
+          'made-up-refused-400': { shows: [drawn] },
+          'made-up-refused-404': { shows: [drawn] },
           'made-up-thing-lost': { handed: { thing: neverDrawn }, shows: [drawn, neverDrawn] },
           'made-up-handed-only': { handed: { thing: 'Made-up thing' } },
           'made-up-handed-no-object': { handed: 'Made-up thing', shows: [drawn] },
@@ -377,7 +381,7 @@ test.describe('Amendment 4: a panel shows its subject', () => {
       expect(
         askedBy(run, 'made-up-fhir-reference').map((one) => `${one.address} ${String(one.status)}`),
         `it read the open patient's record\n${run.said}`,
-      ).toEqual([expect.stringMatching(new RegExp(`subject=Patient/${uuid}&.* 200$`))]);
+      ).toEqual([expect.stringMatching(new RegExp(`subject=Patient(/|%2F)${uuid}&.* 200$`))]);
       expectState(run, 'made-up-fhir-reference', 'opened');
       lineOf(
         run,
@@ -462,6 +466,25 @@ test.describe('Amendment 4: an empty patient identifier', () => {
       expect(askedBy(run, name).map((one) => one.status)).toEqual([200]);
     },
   );
+});
+
+test.describe('Amendment 4: a call that failed', () => {
+  for (const status of [400, 404]) {
+    test(
+      `A4-2. a panel that shows its declared text fails when a call of its was answered ${String(status)}`,
+      marks(`a4-2-refused-${String(status)}`, '@piece'),
+      async () => {
+        const run = await theRunOf('bad');
+        const name = `made-up-refused-${String(status)}`;
+        expectDrawn(run, name);
+        expect(
+          [...new Set(askedBy(run, name).map((one) => one.status))],
+          `the backend refused it\n${run.said}`,
+        ).toEqual([status]);
+        expectState(run, name, 'failed');
+      },
+    );
+  }
 });
 
 test.describe('Amendment 4: what the module declares it hands and shows', () => {

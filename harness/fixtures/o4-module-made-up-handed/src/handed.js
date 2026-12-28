@@ -147,6 +147,16 @@ export const emptyFhir = panel('made-up-empty-fhir', {
   draw: drawForm,
 });
 
+/** Its words are on the panel, and its call, which names no patient, is refused with 400 or 404. */
+export const refused400 = panel('made-up-refused-400', {
+  find: (piece) => askAndDrawAnyway(piece, '/ws/fhir2/R4/Observation?made-up-nothing-knows=yes'),
+  draw: drawForm,
+});
+export const refused404 = panel('made-up-refused-404', {
+  find: (piece) => askAndDrawAnyway(piece, '/ws/rest/v1/madeupthingthatisnotthere'),
+  draw: drawForm,
+});
+
 /** The open patient by FHIR's way of naming one: the kind of record, then the identifier. */
 export const fhirReference = panel('made-up-fhir-reference', {
   find: (piece, { patientUuid }) =>

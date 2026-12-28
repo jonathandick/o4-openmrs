@@ -378,7 +378,7 @@ let red = false;
 let openedCount = 0;
 const opened = (what) => {
   openedCount += 1;
-  unaccounted.delete(what.replace(/ \((handed|drawn;|it shows) .*$/s, ''));
+  unaccounted.delete(what.replace(/ \((handed|it shows) .*$/s, ''));
   account(`opened ${what}`);
 };
 const failed = (what, why) => {
@@ -467,8 +467,6 @@ function placesFor({ slot }, chart) {
   return places;
 }
 
-/** Chart pages opened with nothing that says they show a record. */
-let drawnOnly = 0;
 async function openPieces(page, chart, patient) {
   for (const extension of extensions) {
     const { name, slot } = extension;
@@ -505,8 +503,11 @@ async function openPieces(page, chart, patient) {
       if (loadError !== undefined || problem !== undefined || (shows === undefined && !chartPage)) {
         await judged(page, what, problem);
       } else if (shows === undefined) {
-        drawnOnly += 1;
-        opened(`${what} (drawn; nothing says it shows a record)`);
+        // A chart page that declares nothing fails (amendment 4, decision 4).
+        failed(
+          what,
+          `it drew, and nothing says it shows a record: the module declares no text it must show (o4Check.inO3.pieces["${name}"].shows)`,
+        );
       } else if (!(Array.isArray(shows) && shows.length > 0 && shows.every(isSentence))) {
         failed(what, `o4Check.inO3.pieces["${name}"] has a "shows" that is not a list of texts`);
       } else {
@@ -662,6 +663,7 @@ async function subjectOf(page, name, patient) {
     return { evidence: `it read the patient's record (${said(read)})${also}` };
   }
   return {
+    noSubject: true,
     problem: `it drew, and nothing shows that it has its subject: neither the patient's name nor identifier is on it, the module's own script read nothing of the patient, and the module declares no text it must show (o4Check.inO3.workspaces["${name}"].shows)`,
   };
 }
@@ -742,7 +744,9 @@ async function openWorkspaces(page, chart, patient) {
       problem === undefined || problem.startsWith('a call to the backend failed')
         ? await subjectOf(page, name, patient)
         : {};
-    problem = subject.problem ?? problem;
+    // A failed call is of point 1, and "nothing shows its subject" of point 4: the first point
+    // that does not hold is the reason given (amendment 4, section 2).
+    if (!(subject.noSubject && problem !== undefined)) problem = subject.problem ?? problem;
     if (problem !== undefined) failed(what, problem);
     else {
       const with_ =
@@ -800,11 +804,6 @@ try {
   if (loadError !== undefined) {
     red = true;
     account(`failed, the module's script did not load: ${loadError}`);
-  }
-  if (drawnOnly > 0) {
-    account(
-      `${String(drawnOnly)} chart page(s) drawn with nothing that says a record is shown (o4Check.inO3.pieces["<piece>"].shows)`,
-    );
   }
   if (openedCount === 0) {
     red = true;

@@ -256,7 +256,11 @@ Thirty-nine checks from nine runs of `npm run check:module` (`command/handed-in-
 
 **What a red costs.** The runner starts anew after a failed check and forgets the runs it had, so each red makes the command run once more for the next check of the same copy.
 
-**Planted faults:** being run; the result is added here when it is in.
+**Seen red** (28 Dec 2026). For each check its fault was planted in the made-up module or in what the copy declares, and taken out again: every good panel made wrong, every wrong one made good, the other patient named, the missing text drawn, a menu piece put on a chart page. All 39 turned red.
+
+- Seven went red on what the panel had asked the backend, before the account was looked at, since the plant changed that call: `3-fhir-reference`, `8-o3-own-call`, `3-empty-refused`, the two `2-refused-...` and the two `2-made-up-read-refused...`. The account's word on each of those panels had changed too.
+- The three checks that are red on the mend have not been seen green on the real command. The two of a refused read were seen green on a kept account with the right reason written into its lines.
+- No fault was planted in the part itself: its code was not read.
 
 ## Not written
 

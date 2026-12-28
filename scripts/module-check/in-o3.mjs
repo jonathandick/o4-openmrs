@@ -425,16 +425,22 @@ async function openPages(page) {
  */
 const ownPatient = pkg.o4Check?.inO3?.patient;
 const patientName = ownPatient?.name ?? process.env['SMOKE_PATIENT'] ?? 'Joshua Johnson';
-async function findPatient() {
+/** The first patient OpenMRS's own search gives for the name, or `undefined`. */
+async function firstNamed(more) {
   const response = await fetch(
-    `${backend.href}/ws/rest/v1/patient?q=${encodeURIComponent(patientName)}&v=custom:(uuid,person:(display),identifiers:(identifier))`,
+    `${backend.href}/ws/rest/v1/patient?q=${encodeURIComponent(patientName)}&v=custom:(uuid,person:(display),identifiers:(identifier))${more}`,
     {
       headers: { Authorization: `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}` },
       signal: AbortSignal.timeout(30_000),
     },
   );
-  if (!response.ok) return undefined;
-  const found = (await response.json()).results[0];
+  return response.ok ? (await response.json()).results[0] : undefined;
+}
+async function findPatient() {
+  // The search leaves out patients who have died unless it is asked for them (includeDead). The
+  // living are asked for first, so a name that some living patient answers to opens the same chart
+  // as ever.
+  const found = (await firstNamed('')) ?? (await firstNamed('&includeDead=true'));
   if (found === undefined) return undefined;
   return {
     uuid: found.uuid,

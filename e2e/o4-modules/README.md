@@ -227,7 +227,7 @@ With the first two the suite would still be over 900 seconds; with all three it 
 
 ## What a panel is handed
 
-Thirty-nine checks from nine runs of `npm run check:module` (`command/handed-in-o3.scenario.ts`, `support/amendment-4.ts`), written on 27 and 28 Dec 2026 from `docs/design/modules-in-o3-amendment-4.md` and its section "The interface, for whoever writes the checks" alone; the part's code was not read. The numbers are the interface's.
+Forty checks from ten runs of `npm run check:module` (`command/handed-in-o3.scenario.ts`, `support/amendment-4.ts`), written on 27 and 28 Dec 2026 from `docs/design/modules-in-o3-amendment-4.md` and its section "The interface, for whoever writes the checks" alone; the part's code was not read. The numbers are the interface's.
 
 **The copies** are of the made-up pieces, with `harness/fixtures/o4-module-made-up-handed` put in and an `o4Check.inO3` of their own. A panel draws even when a call of its is refused, so that a good and a bad one differ only in what the part must look at. Each says to the backend, once it can be seen, what it was handed; the recorder keeps every call whole, so the address in the account is held to the one the backend was asked for.
 
@@ -245,6 +245,7 @@ Thirty-nine checks from nine runs of `npm run check:module` (`command/handed-in-
 | `9-stand-ins`                                                                                   | The three stand-ins, in `handed` (also deep inside) and in `shows`.                                                                                                                                                                                          |
 | `10-no-such-workspace`                                                                          | A declaration for a workspace that is not there: RED, and named.                                                                                                                                                                                             |
 | `11-...` (five)                                                                                 | A piece hidden for the usual patient: RED. The named patient's chart is opened for every piece and panel, and the account's first line gives the rule. No rule, or a name the backend lacks: the part stops, and nothing is opened.                          |
+| `11-dead-patient`                                                                               | A patient who has died, named by the module, is found though the backend's search leaves them out unless asked, and their chart is opened.                                                                                                                   |
 | `12-page-shows`, `12-page-text-missing`, `12-page-silent`, `12-not-a-page`                      | A chart page shows its declared text or fails. One whose module declares none **fails** (the project owner's decision, the amendment's decision 4). A menu entry and an app menu link need no text.                                                          |
 
 **`a4-12-page-silent` hangs on one line,** `aChartPageThatDeclaresNoText` at the top of the scenario file.

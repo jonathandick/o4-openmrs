@@ -7,7 +7,7 @@
 // The numbers 1 to 12 are the interface's. README, "What a panel is handed", has the table, and
 // what each check takes from the amendment's rules beyond those twelve.
 //
-// Nine runs of the command. Every copy passes the command's five other parts, so whatever is red
+// Ten runs of the command. Every copy passes the command's five other parts, so whatever is red
 // is red in O3 alone.
 import { expect, test } from '@playwright/test';
 import {
@@ -23,10 +23,12 @@ import {
   chartPage,
   checkHanded,
   copyHanded,
+  deadPatient,
   handedTo,
   inO3Lines,
   panels,
   patientOf,
+  searchedFor,
   type HandedRun,
   type InO3,
   type Patient,
@@ -60,6 +62,7 @@ const neverDrawn = 'Made-up thing nobody draws';
 
 const whoseRecords = 'It copies the address of a made-up contact from the record of that contact.';
 const whyThisPatient = 'The made-up piece for women is hidden on every other chart.';
+const whyADeadPatient = 'The made-up page is about a patient who has died.';
 
 /** A made-up woman of the test backend: the made-up piece for women shows on her chart. */
 const aWoman = 'Mary Smith';
@@ -192,6 +195,11 @@ const copies = {
       womensPieces,
       womens({ name: 'Made-up Nobody Has This Name', because: whyThisPatient }),
     ),
+  /** The same pieces, on the chart of a made-up woman who has died. */
+  deadDeclared: async () => {
+    const { name } = await deadPatient();
+    return copyHanded('dead-declared', womensPieces, womens({ name, because: whyADeadPatient }));
+  },
   /** Two chart pages that declare no text, and a piece that is no chart page. */
   silentPages: () =>
     copyHanded(
@@ -223,7 +231,7 @@ const copies = {
       },
       { pieces: { 'made-up-first-page': { shows: ['Made-up first page', neverDrawn] } } },
     ),
-} satisfies Record<string, (contact: Patient) => string>;
+} satisfies Record<string, (contact: Patient) => string | Promise<string>>;
 
 type Copy = keyof typeof copies;
 
@@ -232,7 +240,9 @@ const runs = new Map<Copy, Promise<HandedRun>>();
 function theRunOf(what: Copy): Promise<HandedRun> {
   const there = runs.get(what);
   if (there !== undefined) return there;
-  const started = patientOf(contactName).then((contact) => checkHanded(copies[what](contact)));
+  const started = patientOf(contactName).then(async (contact) =>
+    checkHanded(await copies[what](contact)),
+  );
   runs.set(what, started);
   return started;
 }
@@ -734,6 +744,27 @@ test.describe("Amendment 4: the module's own patient", () => {
       expect(inO3Lines(run)[0] ?? '', `the first line of the part\n${run.said}`).toContain(
         whyThisPatient,
       );
+    },
+  );
+
+  test(
+    'A4-11. a patient who has died is found by the name the module gives, and their chart is opened',
+    marks('a4-11-dead-patient', '@piece'),
+    async () => {
+      const { uuid, name } = await deadPatient();
+      expect(await searchedFor(name), 'the search leaves out the dead unless asked').toEqual([]);
+      const run = await theRunOf('deadDeclared');
+      expectPart(run, 'passed');
+      expectLine(
+        run,
+        `in O3: the patient whose chart is opened: ${name}, because the module says: ${whyADeadPatient}`,
+      );
+      for (const one of womensNames) expectState(run, one, 'opened');
+      for (const one of ['made-up-first-page', 'made-up-for-women', 'made-up-visits']) {
+        expect(handedTo(run, one), `whose chart ${one} was on\n${run.said}`).toEqual({
+          patientUuid: uuid,
+        });
+      }
     },
   );
 

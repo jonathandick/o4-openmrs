@@ -11,7 +11,8 @@ import { cpSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import path from 'node:path';
-import { openmrsUrl, restGet, type Results } from '../../fixtures/openmrs-rest.js';
+import { openmrsUrl, restGet, restPost, type Results } from '../../fixtures/openmrs-rest.js';
+import { saveSyntheticPatient } from '../../backend/support/openmrs.js';
 import { run, tail, type Ran } from '../../site/support/commands.js';
 import { accountOf } from './amendment-2.js';
 import { copyOfPieces, type Declared, type PiecesRun, type Seen } from './amendment-3-pieces.js';
@@ -190,4 +191,30 @@ export async function patientOf(name: string): Promise<Patient> {
     throw new Error(`the test backend has not exactly one patient of the name ${name}`);
   }
   return { uuid: one.uuid, name, identifier: one.identifiers[0]?.identifier ?? '' };
+}
+
+/** The family name of the made-up patient who has died. */
+const deadFamilyName = 'Madeupdead';
+
+/** The patients of the test backend the search gives for a name, as it answers when asked so. */
+export async function searchedFor(name: string, more = ''): Promise<string[]> {
+  const { results } = await restGet<Results<{ uuid: string }>>(
+    `/patient?q=${encodeURIComponent(name)}&v=custom:(uuid)${more}`,
+  );
+  return results.map((one) => one.uuid);
+}
+
+/** A made-up patient who has died: the one an earlier run saved, else a new one. */
+export async function deadPatient(): Promise<{ uuid: string; name: string }> {
+  const name = `Synthetic ${deadFamilyName}`;
+  const there = await searchedFor(name, '&includeDead=true');
+  const uuid = there[0] ?? (await saveSyntheticPatient(deadFamilyName)).uuid;
+  // Said again for one that is there, in case a run stopped between the two calls. OpenMRS refuses
+  // a dead person without a cause of death, coded or not.
+  await restPost(`/person/${uuid}`, {
+    dead: true,
+    deathDate: '2026-01-05',
+    causeOfDeathNonCoded: 'Synthetic test record',
+  });
+  return { uuid, name };
 }

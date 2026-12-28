@@ -20,6 +20,7 @@ Recorded here in paraphrase.
 1. A chart panel that reads a record other than the open patient's fails the check, unless the module declares that it does so on purpose. A module that declares nothing fails.
 2. One made-up patient is opened.
 3. Lanes side by side, each with its own copy and its own backend, are allowed for the suite (`docs/design/o4-modules-suite-time.md`). The 900 s budget is not a gate for now. Nothing of that is built here.
+4. (28 December 2026, after the part was built.) A chart page whose module declares no `shows` fails, until the module declares it. **Not built yet:** the part still opens such a page, with the words `(drawn; nothing says it shows a record)`. The check of it, `a4-12-page-silent` in `e2e/o4-modules/command/handed-in-o3.scenario.ts`, is written from this decision.
 
 ## Words
 
@@ -98,7 +99,7 @@ A workspace that is not a panel (its window's group is not the chart's) is opene
 - Each chart page declares `o4Check.inO3.pieces["<piece>"].shows`: texts of the record that must be on the page (a drug's name in a grid, a score, a date).
 - A chart page is a piece in the place that the module's own entry in the chart's menu names (`meta.slot`).
 - A chart page with `shows` whose texts are all there is `opened`, and the account says what it shows. One with a text missing fails.
-- A chart page with no `shows` is still `opened` when it draws, and its line ends `(drawn; nothing says it shows a record)`. A last line counts them. **It is built as not failing. Whether such a page should fail is with the owner, unanswered**: it would turn all 13 modules with a chart page RED until each declares, and today none of the fifteen set-ups makes a patient or a record (the modules' own scenarios make theirs).
+- A chart page with no `shows` is still `opened` when it draws, and its line ends `(drawn; nothing says it shows a record)`. A last line counts them. **It is built as not failing. The project owner has since decided that such a page fails** (decision 4 above), which is not built. It will turn all 13 modules with a chart page RED until each declares, and today none of the fifteen set-ups makes a patient or a record (the modules' own scenarios make theirs).
 - A menu entry in the chart (`...-chart-entry`) shows no record and needs no `shows`.
 
 ## 4. A piece the module hides for some patients (built)
@@ -165,7 +166,7 @@ Everything a check needs is here; the code need not be read.
   9. `{patient}` in `handed` arrives as the open patient's uuid; `{patient.name}` in `shows` is the open patient's name.
   10. A name under `o4Check.inO3.workspaces` that is no workspace: RED.
   11. A piece hidden for the default patient: RED with nothing declared; green with `patient` naming one it shows for, and the account's line gives the name and the sentence. A `patient` with no `because`, or a name the backend lacks: RED.
-  12. A chart page with `shows` naming a text it draws: `opened`, with the text; a text it does not draw: `failed`. With no `shows`: `opened`, `(drawn; nothing says it shows a record)`, and the counting line.
+  12. A chart page with `shows` naming a text it draws: `opened`, with the text; a text it does not draw: `failed`. With no `shows`: as built, `opened`, `(drawn; nothing says it shows a record)`, and the counting line; by decision 4, `failed`.
 
 ## Existing scenarios this changes
 

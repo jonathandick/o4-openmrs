@@ -35,14 +35,14 @@ import { marks } from '../support/marks.js';
 import { firstAt, fiveParts, inO3Part } from '../support/test-backend.js';
 
 /**
- * THE ONE LINE TO CHANGE. The project owner has not said whether a chart page that draws, and
- * declares no text it must show, should fail (the amendment, section 3). It is built as not
- * failing. If the answer is that it fails, write 'failed' here: check 12, "declares no text",
- * then holds the part to that, and no other check of this file changes. (Existing checks have chart
- * pages that declare no text and expect them opened: 52a, 52b, 52d, 52e and 53e of
- * pieces-in-o3.scenario.ts, and 52j of mistaken-in-o3.scenario.ts. They would turn red then.)
+ * The project owner's decision of 28 Dec 2026 (the amendment, "Decided by the project owner", 4): a
+ * chart page whose module declares no text it must show FAILS, until the module declares one. This
+ * one line is all of this file that hangs on it: 'opened' holds the part to what was built before
+ * the decision. (Existing checks have chart pages that declare no text and expect them opened: 52a,
+ * 52b, 52d, 52e and 53e of pieces-in-o3.scenario.ts, and 52j of mistaken-in-o3.scenario.ts. They
+ * will turn red when the decision is built, until their made-up modules declare a text.)
  */
-const aChartPageThatDeclaresNoText = 'opened' as 'opened' | 'failed';
+const aChartPageThatDeclaresNoText = 'failed' as 'opened' | 'failed';
 
 test.setTimeout(50 * 60_000);
 
@@ -734,7 +734,7 @@ test.describe('Amendment 4: what a chart page shows', () => {
 
   // Flipped by `aChartPageThatDeclaresNoText`, at the top of this file.
   test(
-    `A4-12. a chart page that declares no text is ${aChartPageThatDeclaresNoText}, and the account says that nothing says it shows a record`,
+    `A4-12. a chart page that draws, and whose module declares no text it must show, is ${aChartPageThatDeclaresNoText}, and the account says why`,
     marks('a4-12-page-silent', '@piece'),
     async () => {
       const run = await theRunOf('silentPages');

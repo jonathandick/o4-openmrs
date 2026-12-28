@@ -98,7 +98,6 @@ const copies = {
         ['made-up-form-declared', 'formDeclared'],
         ['made-up-visits', 'visits'],
         ['made-up-named', 'named'],
-        ['made-up-fhir-reference', 'fhirReference'],
         ['made-up-thing', 'thing'],
         ['made-up-stand-ins', 'standIns'],
         ['made-up-other-declared', 'otherDeclared'],
@@ -128,11 +127,15 @@ const copies = {
         },
       },
     ),
-  /** Every panel draws, and every one is wrong. */
+  /**
+   * Every panel draws, and every one is wrong but the first. That one is here, and not among the
+   * good ones, so that what it finds does not hide what they show.
+   */
   bad: ({ uuid: contact }: Patient) =>
     copyHanded(
       'bad',
       panels(
+        ['made-up-fhir-reference', 'fhirReference'],
         ['made-up-form', 'form'],
         ['made-up-empty-answered', 'emptyAnswered'],
         ['made-up-empty-refused', 'emptyRefused'],
@@ -146,6 +149,7 @@ const copies = {
         ['made-up-other-by-path', 'otherByPath'],
         ['made-up-other-by-query', 'otherByQuery'],
         ['made-up-other-by-person', 'otherByPerson'],
+        ['made-up-other-by-reference', 'otherByReference'],
         ['made-up-other-alone', 'otherAlone'],
       ),
       {
@@ -162,6 +166,7 @@ const copies = {
           'made-up-other-by-path': { handed: { contact }, shows: [drawn] },
           'made-up-other-by-query': { handed: { contact }, shows: [drawn] },
           'made-up-other-by-person': { handed: { contact }, shows: [drawn] },
+          'made-up-other-by-reference': { handed: { contact }, shows: [drawn] },
           'made-up-other-alone': { otherPatients: whoseRecords },
         },
       },
@@ -366,7 +371,14 @@ test.describe('Amendment 4: a panel shows its subject', () => {
     "A4-3. a panel that names the open patient in FHIR's way (subject=Patient/...) is opened, and read no other patient",
     marks('a4-3-fhir-reference', '@piece'),
     async () => {
-      const run = await expectGoodPanel('made-up-fhir-reference');
+      const run = await theRunOf('bad');
+      const { uuid } = await patientOf(namedPatient);
+      expectDrawn(run, 'made-up-fhir-reference');
+      expect(
+        askedBy(run, 'made-up-fhir-reference').map((one) => `${one.address} ${String(one.status)}`),
+        `it read the open patient's record\n${run.said}`,
+      ).toEqual([expect.stringMatching(new RegExp(`subject=Patient/${uuid}&.* 200$`))]);
+      expectState(run, 'made-up-fhir-reference', 'opened');
       lineOf(
         run,
         'made-up-fhir-reference',
@@ -560,6 +572,11 @@ test.describe("Amendment 4: another patient's record", () => {
     ['made-up-other-by-path', 'by its address', '/ws/rest/v1/patient/<contact>'],
     ['made-up-other-by-query', 'by a query', '/ws/rest/v1/encounter'],
     ['made-up-other-by-person', 'as a person', '/ws/rest/v1/person/<contact>'],
+    [
+      'made-up-other-by-reference',
+      "in FHIR's way, subject=Patient/...",
+      '/ws/fhir2/R4/Observation',
+    ],
   ] as const) {
     test(
       `A4-6. a panel that reads another patient's record (${how}) fails when the module does not say so`,

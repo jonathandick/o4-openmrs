@@ -161,6 +161,7 @@ const alsoReads = (address) => async (piece, handed) => {
 };
 const byPath = (id) => `/ws/rest/v1/patient/${id}?v=custom:(uuid)`;
 const byQuery = (id) => `/ws/rest/v1/encounter?patient=${id}&v=custom:(uuid)`;
+const byReference = (id) => `/ws/fhir2/R4/Observation?subject=Patient/${id}&_count=1`;
 const byPerson = (id) => `/ws/rest/v1/person/${id}?v=custom:(uuid)`;
 export const otherByPath = panel('made-up-other-by-path', {
   find: alsoReads(byPath),
@@ -172,6 +173,10 @@ export const otherByQuery = panel('made-up-other-by-query', {
 });
 export const otherByPerson = panel('made-up-other-by-person', {
   find: alsoReads(byPerson),
+  draw: drawForm,
+});
+export const otherByReference = panel('made-up-other-by-reference', {
+  find: alsoReads(byReference),
   draw: drawForm,
 });
 export const otherDeclared = panel('made-up-other-declared', {

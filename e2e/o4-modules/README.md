@@ -286,7 +286,7 @@ For the opt-in part "the scenarios in O3" of `npm run check:module -- <folder> -
 
 "The part alone" is `scripts/module-check/scenarios-in-o3.mjs`, started as the command starts it, with no build and no O4: about 12 seconds each.
 
-**Planted faults.** `harness/plant-scenarios-in-o3-fault.sh A` to `N` plants one of fourteen (`harness/fixtures/o4-module-scenarios-in-o3-faults/`), runs the check that must see it and takes the fault out. What came of each is in `docs/trials/module-scenarios-in-o3.md`.
+**Planted faults.** `harness/plant-scenarios-in-o3-fault.sh A` to `N` plants one of fourteen (`harness/fixtures/o4-module-scenarios-in-o3-faults/`), runs the check that must see it and takes the fault out. All fourteen were seen on 29 Dec 2026 (`docs/trials/module-scenarios-in-o3.md`).
 
 **Readings, each to be overturned if wrong.** The declaration `o4Check.inO3.scenariosNotRun` is new, and no spec has it. A scenario passed over with a reason leaves the part green, as a page whose address has a changing part leaves "in O3" green. Rule 30 of the spec says that a module's browser scenarios are not run a second time in O3; that is still so without the option, and the spec's text is not changed here.
 

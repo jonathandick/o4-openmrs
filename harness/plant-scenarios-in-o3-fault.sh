@@ -50,8 +50,7 @@ for one in "${checks[@]}"; do
   out="$(npx playwright test -c e2e/o4-modules/playwright.config.ts --project=command --trace off -g "so3-$one\. " scenarios-in-o3 2>&1)"
   if grep -qE '^ +1 failed' <<<"$out"; then
     echo "plant: fault $1: so3-$one went RED, at:"
-    grep -m1 -E '^ +> +[0-9]+ \|' <<<"$out" # the check's own line that did not hold
-    grep -m2 -E '^ +(Expected|Received|\+|-) ' <<<"$out"
+    grep -E '^ +> +[0-9]+ \|' <<<"$out" | tail -1 # the check's own line that did not hold
   elif grep -qE '^ +1 passed' <<<"$out"; then
     echo "plant: fault $1: so3-$one stayed green: SLIPPED"
     slipped=1

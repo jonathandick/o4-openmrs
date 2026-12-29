@@ -96,7 +96,7 @@ npm run check:module -- <module folder> --scenarios-in-o3
 npm run check:module -- <module folder> --scenarios-in-o3 --with <other module folder>
 ```
 
-It is an option of the one command, and not a command of its own, because it needs what that command has already done: the backend started, the module's set-up run. It adds about as long as the module's browser scenarios take on O4, and some 15 seconds to start O3: THE_TIMES. Without the option the command does what it did before.
+It is an option of the one command, and not a command of its own, because it needs what that command has already done: the backend started, the module's set-up run. It adds a little more than the time the module's browser scenarios take on O4: measured on 29 Dec 2026, about a minute for a module with 20 to 23 scenarios (a run of two and a half to three minutes became just under four or a little over), and nine minutes for one with 85 (a run of nine minutes became eighteen). Without the option the command does what it did before.
 
 - **What it runs.** The frontend image `docker-compose.yml` pins, with the module's O3 version added to its list of modules and the module's test settings to its settings. The scenarios are run with the settings the command uses on O4 (the module's own browser settings included).
 - **With `--with`,** one O3 holds both modules and both modules' settings. The second module's set-up is run, then the first module's scenarios, then the second's. No other part of the command looks at the second module.

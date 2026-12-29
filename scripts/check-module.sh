@@ -24,6 +24,11 @@
 # (scripts/module-check/in-o3.mjs; ports 4381 and 4382). A module that declares `o4Only` with its
 # sentence has no such part, and the account gives the sentence; an `o4Only` that is empty or not
 # a sentence is red before anything is built.
+# With --scenarios-in-o3 (opt-in; README.md, "A module's own scenarios inside O3"), one part more,
+# "the scenarios in O3": the module's own browser scenarios, run a second time, inside standard O3
+# with the module added (scripts/module-check/scenarios-in-o3.mjs). With --with <other folder> as
+# well, that O3 holds the other module too, and both modules' scenarios are run there; no other part
+# looks at the other module. Without the option nothing of this is run or said.
 # Every part runs unless one it needs is red (the smoke test and the browser scenarios need the
 # build). The exit code is 1 if any part is red, 0 only when every part passed.
 # Settings: KEEP_BACKEND=1 leaves the backend running if this script started it.
@@ -31,6 +36,29 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 root="$PWD"
 
+scenarios_in_o3=0
+with_folder=""
+if [ $# -gt 1 ]; then
+  o4_args=()
+  o4_args_wrong=0
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --scenarios-in-o3) scenarios_in_o3=1 ;;
+      --with)
+        shift
+        if [ -n "$with_folder" ] || [ ! -f "${1:-}/package.json" ]; then o4_args_wrong=1; break; fi
+        with_folder="$(cd "$1" && pwd)"
+        ;;
+      *) o4_args+=("$1") ;;
+    esac
+    shift
+  done
+  if [ "$o4_args_wrong" = 1 ] || { [ -n "$with_folder" ] && [ "$scenarios_in_o3" = 0 ]; }; then
+    echo "check:module: --with takes one other module's folder, and only together with --scenarios-in-o3" >&2
+    o4_args=()
+  fi
+  set -- "${o4_args[@]+"${o4_args[@]}"}"
+fi
 if [ $# -ne 1 ] || [ ! -f "$1/package.json" ]; then
   echo "usage: npm run check:module -- <module folder>   (a folder with a package.json)" >&2
   exit 1
@@ -97,6 +125,7 @@ if [ -n "$has_typescript" ]; then
 fi
 read -r -a parts <<<"${parts[*]}"
 [ -n "$o4_only" ] || parts+=(ino3)
+[ -n "$o4_only" ] || [ "$scenarios_in_o3" = 0 ] || parts+=(scenarios_o3)
 label() {
   case "$1" in
     rules) echo "the rules" ;;
@@ -107,6 +136,7 @@ label() {
     setup) echo "the set-up" ;;
     scenarios) echo "the module's browser scenarios" ;;
     ino3) echo "in O3" ;;
+    scenarios_o3) echo "the scenarios in O3" ;;
   esac
 }
 part() { # part <key> <command...>: run, record, say
@@ -220,6 +250,18 @@ else
   skip scenarios "the build"
   [ -n "$o4_only" ] || skip ino3 "the build"
 fi
+if [ -z "$o4_only" ] && [ "$scenarios_in_o3" = 1 ]; then
+  scenarios_o3() {
+    node scripts/module-check/scenarios-in-o3.mjs "$folder" "$work" "$work/account-scenarios-in-o3.txt" ${with_folder:+"$with_folder"}
+  }
+  if [ "${result[build]}" != passed ]; then
+    skip scenarios_o3 "the build"
+  elif [ "${result[setup]:-}" = RED ]; then
+    skip scenarios_o3 "the set-up"
+  else
+    part scenarios_o3 scenarios_o3
+  fi
+fi
 
 echo
 echo "check:module: $name"
@@ -269,6 +311,15 @@ elif [ -s "$work/account-in-o3.txt" ]; then
   sed 's/^/  /' "$work/account-in-o3.txt"
 else
   echo "  in O3: not run"
+fi
+if [ "$scenarios_in_o3" = 1 ]; then
+  if [ -n "$o4_only" ]; then
+    echo "  scenarios in O3: not run, because the module is for O4 only. The module says: $o4_only"
+  elif [ -s "$work/account-scenarios-in-o3.txt" ]; then
+    sed 's/^/  /' "$work/account-scenarios-in-o3.txt"
+  else
+    echo "  scenarios in O3: not run"
+  fi
 fi
 if [ -n "$o4_mocked" ]; then
   echo "  mocked: yes. The module says: $o4_mocked"

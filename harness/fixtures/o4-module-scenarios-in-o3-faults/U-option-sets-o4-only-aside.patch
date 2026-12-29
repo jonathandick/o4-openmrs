@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index 6626c70..bac22ff 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -240,7 +240,7 @@ if [ "${result[build]}" = passed ]; then
+     part scenarios scenarios
+   fi
+   # Rule 30: after the set-up; the module's browser scenarios are not run a second time.
+-  if [ -z "$o4_only" ]; then
++  if [ -z "$o4_only" ] || [ "$scenarios_in_o3" = 1 ]; then
+     in_o3() { node scripts/module-check/in-o3.mjs "$folder" "$work" "$work/account-in-o3.txt"; }
+     if [ "${result[setup]:-}" = RED ]; then skip ino3 "the set-up"; else part ino3 in_o3; fi
+   fi

@@ -12,6 +12,8 @@ Nothing here is made or endorsed by OpenMRS.
 - **Fourteen faults were planted in the new part, and its checks saw all fourteen.** The part, its checks and the faults are the work of one session in one sitting.
 - **`npm run check:o4-modules` was not green in one run:** 7 of its checks were red, by a mistake in how it was run here. Those seven passed when run again. No single run in which every check passed exists for this change.
 
+**Note, added later on 29 Dec 2026 (UTC):** such a run exists now. In a fresh second run on `8749dd8`, `npm run check:o4-modules` as one command ended with exit code 0 after 4,142 s: 213 passed, 0 failed. The option was run then on two more modules, and both passed in O3: `critical-care-chart` 20 of 20 and `pharmacy-dispensing` 22 of 22. The rest of this page is as it was written.
+
 ## Why
 
 `docs/trials/modules-in-o3-trial-3.md` ran the fifteen modules' own browser scenarios inside O3, 433 of 433 passing, in a changed copy of this repository that was not kept. Nobody else could repeat it. Now it is an option of the one command.

@@ -1,6 +1,8 @@
 // The copies and the readings for command/scenarios-in-o3.scenario.ts: the opt-in part "the
 // scenarios in O3" of `npm run check:module` (README.md, "A module's own scenarios inside O3").
-// Written by the session that built the part, from its own code: README, "The scenarios in O3".
+// Written by the session that built the part, from its own code; what so3-12 on need, and the
+// tighter readings of so3-6, so3-8, so3-9 and so3-11, by a later one that did not: README, "The scenarios
+// in O3".
 import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { openmrsUrl } from '../../fixtures/openmrs-rest.js';
@@ -69,6 +71,30 @@ export function copyWithScenario(label: string, text: string): string {
   return dir;
 }
 
+/** What a made-up scenario throws, in two lines: the output gives the first (README.md). */
+export const failsBecause = 'a made-up reason to fail, its first line';
+export const failsBecauseToo = 'and its second line, which is not given';
+
+/** The made-up pieces, as the second of two, with one more scenario, which fails. */
+export function copyBesideWithScenarioThatFails(title: string): string {
+  const dir = copyOfPieces('beside-and-fails', declares.appMenu);
+  addFile(
+    dir,
+    'scenarios/added.scenario.js',
+    `import { test } from '@playwright/test';\n\ntest('${title}', () => {\n  throw new Error('${failsBecause}');\n});\n`,
+  );
+  return dir;
+}
+
+/** The made-up module, which says that it is for O4 only (rule 25). */
+export function copyForO4Only(sentence: string): string {
+  const dir = copyOfMadeUp('for-o4-only');
+  editPackage(dir, (raw) => {
+    raw['o4Only'] = sentence;
+  });
+  return dir;
+}
+
 /** The made-up module with a set-up of its browser run that throws. */
 export function copyWhoseBrowserSetUpThrows(): string {
   const dir = copyOfMadeUp('browser-set-up-throws');
@@ -110,15 +136,17 @@ export interface PartRun {
   said: string;
 }
 
-function read(ran: Ran): PartRun {
-  const lines = ran.output
-    .split('\n')
+/** The part's lines among these, without what stands before the first word of each. */
+const partsOwn = (output: string[]): string[] =>
+  output
     .map((line) => line.trim())
     .filter((line) => line.startsWith('scenarios in O3: '))
     .map((line) => line.slice('scenarios in O3: '.length));
+
+function read(ran: Ran): PartRun {
   return {
     ran,
-    lines: [...new Set(lines)], // the account says again what the part said
+    lines: [...new Set(partsOwn(ran.output.split('\n')))], // the account says again what the part said
     said: `exit code ${String(ran.code)}${ran.timedOut ? ' (timed out)' : ''} after ${ran.seconds.toFixed(0)} s:\n${tail(ran.output, 80)}`,
   };
 }
@@ -163,6 +191,22 @@ export function statesOf(run: PartRun, title: string): string[] {
   }
   return states;
 }
+
+/**
+ * The account that closes the command's output: from its own heading to the output's end. Read on
+ * its own, since the part says the same lines before it. Empty when there is no such heading.
+ */
+export function accountAtTheEnd(run: PartRun, name: string): string[] {
+  const all = run.ran.output.split('\n').map((line) => line.trim());
+  const heading = all.lastIndexOf(`the account of ${name}:`);
+  return heading === -1 ? [] : all.slice(heading + 1);
+}
+
+/** The same run, read from its closing account alone. */
+export const inTheAccount = (run: PartRun, name: string): PartRun => ({
+  ...run,
+  lines: partsOwn(accountAtTheEnd(run, name)),
+});
 
 /** The line of the module's counts. */
 export const countsOf = (run: PartRun, name: string): string | undefined =>

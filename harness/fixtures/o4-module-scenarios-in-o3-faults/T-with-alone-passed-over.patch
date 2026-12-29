@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index 6626c70..13605c4 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -53,7 +53,7 @@ if [ $# -gt 1 ]; then
+     esac
+     shift
+   done
+-  if [ "$o4_args_wrong" = 1 ] || { [ -n "$with_folder" ] && [ "$scenarios_in_o3" = 0 ]; }; then
++  if [ "$o4_args_wrong" = 1 ]; then
+     echo "check:module: --with takes one other module's folder, and only together with --scenarios-in-o3" >&2
+     o4_args=()
+   fi

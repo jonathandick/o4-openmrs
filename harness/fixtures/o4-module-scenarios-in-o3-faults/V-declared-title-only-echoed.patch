@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/scenario-results.mjs b/scripts/module-check/scenario-results.mjs
+index 5c5c4b5..abaa4c3 100644
+--- a/scripts/module-check/scenario-results.mjs
++++ b/scripts/module-check/scenario-results.mjs
+@@ -62,7 +62,7 @@ export function declaredNotRun(declared, listed) {
+       problems.push(`${key}["${title}"] is not a sentence that says why it cannot run in O3`);
+     } else if (named.length !== 1) {
+       problems.push(
+-        `${key} names "${title}", and the module has ${named.length === 0 ? 'no such scenario' : `${String(named.length)} scenarios of that title`}`,
++        `${key} names "${title}", and the module has ${named.length === 0 ? 'its scenarios' : `${String(named.length)} scenarios of that title`}`,
+       );
+     } else reasons.set(named[0].id, reason);
+   }

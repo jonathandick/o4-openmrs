@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index 6626c70..ef90517 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -316,7 +316,7 @@ if [ "$scenarios_in_o3" = 1 ]; then
+   if [ -n "$o4_only" ]; then
+     echo "  scenarios in O3: not run, because the module is for O4 only. The module says: $o4_only"
+   elif [ -s "$work/account-scenarios-in-o3.txt" ]; then
+-    sed 's/^/  /' "$work/account-scenarios-in-o3.txt"
++    echo "  scenarios in O3: ${result[scenarios_o3]}"
+   else
+     echo "  scenarios in O3: not run"
+   fi

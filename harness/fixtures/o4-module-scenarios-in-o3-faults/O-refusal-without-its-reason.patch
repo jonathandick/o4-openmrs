@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/scenarios-in-o3.mjs b/scripts/module-check/scenarios-in-o3.mjs
+index 10e9e2c..941f7df 100644
+--- a/scripts/module-check/scenarios-in-o3.mjs
++++ b/scripts/module-check/scenarios-in-o3.mjs
+@@ -401,7 +401,7 @@ async function runScenarios(module) {
+   siteFolder = module.site;
+   const list = await playwright(module, 'listed', ['--list', '--reporter=json']);
+   const listed = scenariosOf(list.report);
+-  for (const error of runnerErrors(list.report)) wrong(`${module.name}: failed, ${error}`);
++  for (const _ of runnerErrors(list.report)) wrong(`${module.name}: failed`);
+   if (list.code !== 0 || listed.length === 0) {
+     wrong(
+       `${module.name}: failed, ${listed.length === 0 ? 'no browser scenario was found (*.scenario.ts)' : 'its browser scenarios could not be read'}, so none was run`,

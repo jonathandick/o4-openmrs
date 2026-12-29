@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index 6626c70..ccb7bdd 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -252,7 +252,7 @@ else
+ fi
+ if [ -z "$o4_only" ] && [ "$scenarios_in_o3" = 1 ]; then
+   scenarios_o3() {
+-    node scripts/module-check/scenarios-in-o3.mjs "$folder" "$work" "$work/account-scenarios-in-o3.txt" ${with_folder:+"$with_folder"}
++    node scripts/module-check/scenarios-in-o3.mjs "$folder" "$work" "$work/account-scenarios-in-o3.txt" ${with_folder:+"$with_folder"} || true
+   }
+   if [ "${result[build]}" != passed ]; then
+     skip scenarios_o3 "the build"

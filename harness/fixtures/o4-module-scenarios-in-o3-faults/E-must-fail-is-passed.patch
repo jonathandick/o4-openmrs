@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/scenario-results.mjs b/scripts/module-check/scenario-results.mjs
+index 5c5c4b5..ec917df 100644
+--- a/scripts/module-check/scenario-results.mjs
++++ b/scripts/module-check/scenario-results.mjs
+@@ -94,7 +94,7 @@ export function whatBecame(listed, ran, reasons) {
+         ? { name, state: 'not run', why: 'it was passed over, and no reason is given', red: true }
+         : { name, state: 'not run', why: said, red: false };
+     }
+-    if (result.status === 'passed' && test.expectedStatus === 'passed') {
++    if (result.status === test.expectedStatus) {
+       return { name, state: 'passed', red: false };
+     }
+     const why =

@@ -1,0 +1,12 @@
+diff --git a/scripts/module-check/scenario-results.mjs b/scripts/module-check/scenario-results.mjs
+index 5c5c4b5..507cb1e 100644
+--- a/scripts/module-check/scenario-results.mjs
++++ b/scripts/module-check/scenario-results.mjs
+@@ -86,6 +86,7 @@ export function whatBecame(listed, ran, reasons) {
+         ? { name, state: 'not run', why: 'the run ended with no result for it', red: true }
+         : { name, state: 'not run', why: declared, red: false };
+     }
++    if (result.status === 'skipped') return { name, state: 'passed', red: false };
+     if (result.status === 'skipped') {
+       const said = (test.annotations ?? []).find(
+         ({ type, description }) => /^(skip|fixme)$/.test(type) && isSentence(description),

@@ -1,0 +1,13 @@
+diff --git a/scripts/check-module.sh b/scripts/check-module.sh
+index 6626c70..3b9696c 100755
+--- a/scripts/check-module.sh
++++ b/scripts/check-module.sh
+@@ -36,7 +36,7 @@ set -uo pipefail
+ cd "$(dirname "$0")/.."
+ root="$PWD"
+ 
+-scenarios_in_o3=0
++scenarios_in_o3=1
+ with_folder=""
+ if [ $# -gt 1 ]; then
+   o4_args=()

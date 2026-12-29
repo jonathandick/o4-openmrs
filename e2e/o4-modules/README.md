@@ -43,6 +43,7 @@ Command: `npm run check:o4-modules` (`harness/check-o4-modules.sh`). Fixtures: `
 | `command` | 52a to 52e, 53a to 53f (pieces in O3)        | 2      | `npm run check:module` (port 4380); the backend                 |
 | `command` | 52f to 52h, 53g to 53i (what the part sees)  | 2      | `npm run check:module` (port 4380); the backend                 |
 | `command` | 52i, 52j, 53j to 53s (not to be mistaken)    | 2      | `npm run check:module` (port 4380); the backend                 |
+| `command` | so3-1 to so3-11 (the scenarios in O3)        | 2      | `npm run check:module` (port 4380); the backend                 |
 
 `check:quick` runs the build group's quick tests in its "one-build" step (the group is named `build`), after `site-full:install` and `site-full:build`; scenario 11's three tests are in it (`@quick`) and took about 5 s together on 18 Dec 2026. The command group's four tests took 4.1 minutes on 18 Dec (each `check:module` run that builds takes about 1.3 minutes). Measured on 17 Dec 2026: the build group's 22 quick tests took about 1 minute (most refusals end in under a second; the one passing build, scenario 6's data folder, takes about 20 s). The site and planted groups took 32 s and 38 s, each with one full build (about 20 s) in it; the moment 2 budget is 15 minutes.
 
@@ -262,6 +263,32 @@ Forty checks from ten runs of `npm run check:module` (`command/handed-in-o3.scen
 - Seven went red on what the panel had asked the backend, before the account was looked at, since the plant changed that call: `3-fhir-reference`, `8-o3-own-call`, `3-empty-refused`, the two `2-refused-...` and the two `2-made-up-read-refused...`. The account's word on each of those panels had changed too.
 - The three checks that are red on the mend have not been seen green on the real command. The two of a refused read were seen green on a kept account with the right reason written into its lines.
 - No fault was planted in the part itself: its code was not read.
+
+## The scenarios in O3
+
+For the opt-in part "the scenarios in O3" of `npm run check:module -- <folder> --scenarios-in-o3 [--with <other folder>]` (the repository's `README.md`, "A module's own scenarios inside O3"). Eleven checks in `command/scenarios-in-o3.scenario.ts`, with their copies in `support/scenarios-in-o3.ts` and `harness/fixtures/o4-module-made-up-scenarios-in-o3/`.
+
+> **Who wrote them.** The session that built the part, on 29 Dec 2026, in the same sitting and with the code in view. That is weaker than the rest of this folder, where a separate session wrote the checks from the spec: what the builder did not think of, the checks do not look for either. The planted faults below are the same session's too.
+
+| Check  | What it holds                                                                                                                                                                                                                                  | Run            |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| so3-1  | A module whose scenario fails only inside O3: every other part passes, this one is RED and names the scenario. A scenario declared O4's alone and one that passes itself over are `not run` with their reasons, and are not counted as passed. | the command    |
+| so3-2  | The same module without the option: exit code 0, the parts there were before, in their order, and no word of the new part.                                                                                                                     | the command    |
+| so3-3  | `--with`: one O3 holds both modules and both modules' settings; the second's set-up is run; both modules' scenarios pass. The first module's browser set-up gives its settings file another name, and O3 reads the new one.                    | the command    |
+| so3-4  | A scenario that passes itself over and gives no reason: `not run`, and red.                                                                                                                                                                    | the part alone |
+| so3-5  | A scenario marked as one that must fail (`test.fail`): not counted as passed, and red.                                                                                                                                                         | the part alone |
+| so3-6  | A `test.only`: red.                                                                                                                                                                                                                            | the part alone |
+| so3-7  | The module's browser set-up breaks: every scenario is `not run`, and red with what broke.                                                                                                                                                      | the part alone |
+| so3-8  | A declaration that names no scenario: red.                                                                                                                                                                                                     | the part alone |
+| so3-9  | A declaration without a reason: red, and the scenario is run.                                                                                                                                                                                  | the part alone |
+| so3-10 | Every scenario declared as not run: red, since nothing was shown.                                                                                                                                                                              | the part alone |
+| so3-11 | The second module's set-up fails: no scenario of either is run, and red.                                                                                                                                                                       | the part alone |
+
+"The part alone" is `scripts/module-check/scenarios-in-o3.mjs`, started as the command starts it, with no build and no O4: about 12 seconds each.
+
+**Planted faults.** `harness/plant-scenarios-in-o3-fault.sh A` to `N` plants one of fourteen (`harness/fixtures/o4-module-scenarios-in-o3-faults/`), runs the check that must see it and takes the fault out. What came of each is in `docs/trials/module-scenarios-in-o3.md`.
+
+**Readings, each to be overturned if wrong.** The declaration `o4Check.inO3.scenariosNotRun` is new, and no spec has it. A scenario passed over with a reason leaves the part green, as a page whose address has a changing part leaves "in O3" green. Rule 30 of the spec says that a module's browser scenarios are not run a second time in O3; that is still so without the option, and the spec's text is not changed here.
 
 ## Not written
 

@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/scenarios-in-o3.mjs b/scripts/module-check/scenarios-in-o3.mjs
+index 10e9e2c..e9a64f0 100644
+--- a/scripts/module-check/scenarios-in-o3.mjs
++++ b/scripts/module-check/scenarios-in-o3.mjs
+@@ -427,7 +427,7 @@ async function runScenarios(module) {
+       ? { code: 0, report: undefined }
+       : await playwright(module, 'ran', more);
+ 
+-  const became = whatBecame(listed, scenariosOf(run.report), reasons);
++  const became = whatBecame(scenariosOf(run.report), scenariosOf(run.report), reasons);
+   const of = (state) => became.filter((one) => one.state === state);
+   console.log('');
+   for (const { name } of of('passed')) console.log(`scenarios in O3: passed: ${name}`);

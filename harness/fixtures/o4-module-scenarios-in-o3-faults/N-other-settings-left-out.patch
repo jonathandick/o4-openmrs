@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/scenarios-in-o3.mjs b/scripts/module-check/scenarios-in-o3.mjs
+index 10e9e2c..020975c 100644
+--- a/scripts/module-check/scenarios-in-o3.mjs
++++ b/scripts/module-check/scenarios-in-o3.mjs
+@@ -461,7 +461,7 @@ try {
+   if (new Set(modules.map((one) => one.name)).size !== modules.length) {
+     throw new Error(`the two folders hold one and the same module, ${modules[0].name}`);
+   }
+-  const settings = siteSettings(modules);
++  const settings = siteSettings(modules.slice(0, 1));
+   for (const module of modules) layOut(module, settings);
+   startFrontend(assemble(modules), settings !== undefined);
+   server = await startGateway();

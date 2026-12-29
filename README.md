@@ -87,6 +87,27 @@ Some comments in the code and the checks name specification files and notes that
 
 A feature can be built as a module in a folder of its own, outside this repository, and compiled into a site by the build. What a module may use, what it must not do, and the commands that check it are in the contract, [`specs/o4-modules.md`](specs/o4-modules.md). The build applies the contract to every module it compiles. Modules built so far are in [`o4-openmrs-modules`](https://github.com/jonathandick/o4-openmrs-modules).
 
+### A module's own scenarios inside O3
+
+`npm run check:module -- <folder>` builds a module into O4, runs its browser scenarios there, and then, in its part "in O3", opens each page and piece of it once in an unchanged O3. One more part, which runs only when asked for, runs the module's **own browser scenarios a second time, inside O3**, with none of its files edited:
+
+```sh
+npm run check:module -- <module folder> --scenarios-in-o3
+npm run check:module -- <module folder> --scenarios-in-o3 --with <other module folder>
+```
+
+It is an option of the one command, and not a command of its own, because it needs what that command has already done: the backend started, the module's set-up run. It adds about as long as the module's browser scenarios take on O4, and some 15 seconds to start O3: THE_TIMES. Without the option the command does what it did before.
+
+- **What it runs.** The frontend image `docker-compose.yml` pins, with the module's O3 version added to its list of modules and the module's test settings to its settings. The scenarios are run with the settings the command uses on O4 (the module's own browser settings included).
+- **With `--with`,** one O3 holds both modules and both modules' settings. The second module's set-up is run, then the first module's scenarios, then the second's. No other part of the command looks at the second module.
+- **What it reports.** Each scenario by name: `passed`, `failed` with the first line of the reason, or `not run` with the reason; and the three counts. The names of those that passed are in the part's own output; the account at the end has the counts, and each that failed or did not run.
+- **When it is RED.** When a scenario failed; when one did not run and nobody says why; when none passed. A scenario that did not run is never counted as passed.
+- **A scenario of a screen only O4 can show** may be declared, with one sentence, in the module's `package.json`: `"o4Check": { "inO3": { "scenariosNotRun": { "<the scenario's title>": "<why it cannot run in O3>" } } }`. It is then left out in O3 and named as `not run`. Whether the reason is a good one is for a reader to judge. None of the modules built so far needs this.
+
+**What a pass shows:** that on this one O3 release (reference application 3.8.0) and this repository's test backend, the module's scenarios see in O3 what they see in O4. **What it does not show:** anything about another O3 release, or a site's own O3 configuration, modules or data. The scenarios use the few made-up patients they make or name; every user is the administrator, so privileges are not tried; the module is alone in that O3 beside O3's own modules, unless `--with` adds one more. The scenarios were written for O4 by the module's author and catch only what they look for. The results so far are in [`docs/trials/module-scenarios-in-o3.md`](docs/trials/module-scenarios-in-o3.md).
+
+Nothing here is made or endorsed by OpenMRS.
+
 ## See it on your own computer
 
 You need Docker Desktop (running) and git. No registry login is needed: the backend images are public. Node is not needed to build or serve it: the site is built inside Docker. The first `up` downloads about 1 GB (the backend) and builds the site, so it takes longer than later ones.

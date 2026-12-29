@@ -1,0 +1,13 @@
+diff --git a/scripts/module-check/scenarios-in-o3.mjs b/scripts/module-check/scenarios-in-o3.mjs
+index 10e9e2c..31d919e 100644
+--- a/scripts/module-check/scenarios-in-o3.mjs
++++ b/scripts/module-check/scenarios-in-o3.mjs
+@@ -476,7 +476,7 @@ try {
+     if (code !== 0) throw new Error(`the set-up of ${module.name} failed, so nothing was run`);
+     account(`the set-up of ${module.name} was run`);
+   }
+-  for (const module of modules) {
++  for (const module of modules.slice(0, 1)) {
+     await runScenarios(module);
+     waiting.delete(module.dir);
+   }

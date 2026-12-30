@@ -6,7 +6,7 @@ This is the reader's copy of the module contract: what a module may use from the
 2. the one command runs every check a module has, and type-checks it; what "pure" means in `src/clinical/`; modules that make up their data (built);
 3. a module works in O3 too (**agreed, not built yet**: see "Amendment 3" below).
 
-The project owner approved the contract on 17 Dec 2026 and its amendments on 18, 19 and 24 Dec 2026. It is written for someone building a module.
+The project owner approved the contract on 17 Dec 2026 and its amendments on 18, 19 and 24 Dec 2026. Rule 30 was amended, and rules 32 to 34 added, with the project owner's approval on 30 Dec 2026 (`docs/design/modules-in-o3-amendment-5.md`). It is written for someone building a module.
 
 The authority is the code, not this page. The rules are applied by the foundation's build (`packages/assemble/src/o4-modules.ts`), and the same functions are given as a lint setting (`packages/assemble/o4-module-lint.config.mjs`). The checks of the contract itself are in `e2e/o4-modules/`. When the build refuses a module, its message ends "See the contract in specs/o4-modules.md": that is this file.
 
@@ -21,7 +21,7 @@ Synthetic data only, everywhere. A module's checks run against the Docker test b
 - **Piece:** something a module adds to a page that is not its own: an entry in a menu, a button in the top bar, a panel. O3 calls these "extensions", and the place they go a "slot".
 - **The contract:** the list below. It has a number. This foundation supports contract 1 only; no amendment changed the number.
 - **Mocked module:** a module that shows made-up data because the backend lacks what it needs.
-- **Rule numbers.** The checks and the build's comments cite the contract's rules by number. 1 to 9 are the contract's first rules (where a module lives, what it may use, what it must not do, `src/clinical/`, the contract number, the build's refusals, pieces, the one command, a site with no module). 10 to 15 are the `test-backend/` folder. 16 to 24 are amendment 2 and 25 to 31 amendment 3; those are marked where they stand below.
+- **Rule numbers.** The checks and the build's comments cite the contract's rules by number. 1 to 9 are the contract's first rules (where a module lives, what it may use, what it must not do, `src/clinical/`, the contract number, the build's refusals, pieces, the one command, a site with no module). 10 to 15 are the `test-backend/` folder. 16 to 24 are amendment 2 and 25 to 31 amendment 3; 32 to 34 were added on 30 Dec 2026, with a change to 30; those are marked where they stand below.
 
 ## What a module is
 
@@ -217,12 +217,20 @@ What O4 must do:
 - **27. The O3 version has everything the module declares:** its pages at the same addresses, its pieces, settings and translations. A page may use what a module may use, react-router included.
 - **28. It stands alone and says what it is for.** It asks an O3 site for no package of the foundation (`@o4/backend` is compiled in), and names the framework version it was made for: 11, the version the foundation is pinned to. Versions 9 and 10 are untried and not promised; versions before 9 lack functions the modules use. Nothing from `test-backend/` and no check file is in it.
 - **29. A mocked module gets no O3 version** unless the command is given `--allow-mocked`; then its version number ends in `-mocked`. O3 has nothing like `allowMocked`: once such a package exists, only its name and its screen say what it is.
-- **30. The one command checks it.** `check:module` gains a part, "in O3": it makes the O3 version, adds it to standard O3 against the Docker backend, runs the module's set-up, and opens each page and piece, which must draw with no error and read their data. The module's own browser scenarios are not run a second time in O3. For a mocked module it makes the version for this check only. For a module that declares `o4Only` the part is not run, and the account gives the module's reason.
+- **30. The one command checks it.** `check:module` gains a part, "in O3": it makes the O3 version, adds it to standard O3 against the Docker backend, runs the module's set-up, and opens each page and piece, which must draw with no error and read their data. The module's own browser scenarios are not run a second time in O3, unless the option below is given. For a mocked module it makes the version for this check only. For a module that declares `o4Only` the part is not run, and the account gives the module's reason.
+  - **The option, off unless it is given** (built): with `npm run check:module -- <folder> --scenarios-in-o3` the module's own browser scenarios, unedited, are also run inside the same unchanged O3 as the part "in O3" uses. This is a separate part, "the scenarios in O3", and it is red when any of them fails.
+  - **With a second module:** `--with <other folder>`, given as well, adds that module to the same O3, and both modules' scenarios are run there.
+  - **What it costs,** as measured on 29 Dec 2026: about a minute more for a module of 20 to 23 scenarios, and about nine minutes more for the largest, which has 85.
 - **31. What the contract allows, O3 can do.** Anything added to the list of what a module may use says how it works in O3, or that a module using it must declare `o4Only`.
+- **32. A scenario that cannot run in O3 is declared, with the reason** (built). In the module's `package.json`, by the scenario's title: `"o4Check": { "inO3": { "scenariosNotRun": { "<the scenario's title>": "<one sentence: why it cannot run in O3>" } } }`. Such a scenario is reported `not run` with the module's reason, and is never counted as passed. A reason is required: without one the part is red. No real module uses this yet; only the checks' made-up module has tried it.
+- **33. `--with` goes only with `--scenarios-in-o3`** (built). Without that option the command refuses it, and runs nothing.
+- **34. The option does not set `o4Only` aside** (built). When the module being checked declares `o4Only`, its scenarios are not run in O3, and the account says `not run` with the module's reason.
 
 What it gives up: something only O4 can offer costs a module its O3 sites, or is left out; a button that works in O4 and fails only in O3 would not be caught; and the rules are applied when the O3 version is made, not again by an O3 site's build. O4's own build does not change: it is still one build, with nothing loaded or joined at run time. The O3 version of a module is loaded at run time by O3, because that is how O3 works.
 
 Not in it: publishing O3 versions to a package registry; O3 sites on other framework versions; O4's own forms engine in O3. Not known: whether a site's own O3 set-up differs from the reference one in a way that matters, and whether Carbon's styles hold inside a converted module (no module imported it when this was tried).
+
+What a green of the part "the scenarios in O3" shows: in one O3 release (reference application 3.8.0, the one `docker-compose.yml` pins), with made-up data, the module's scenarios pass as they do in O4. A scenario looks, as a rule, at one patient, as the module sets it up, and is signed in as the administrator. The module is alone in that O3, beside O3's own modules, unless it is paired with `--with`. What it does not show: another O3 release, a site's own O3 set-up or data, a user with fewer privileges, or two modules writing to one chart. Pairs have been tried so far only where no scenario looks at a chart that both modules write to.
 
 Nothing here is made or endorsed by OpenMRS.
 
@@ -340,6 +348,16 @@ A check that has never gone red proves little. For each fault below, the build o
 22. The "in O3" part runs and its result is not counted. (53)
 23. `@o4/backend` is left as something the site must supply. (49)
 24. The part calls a page drawn when O3 shows its own error message in the page's place. (53)
+
+## Built, not yet ruled on
+
+The command does these things today. The project owner has not ruled on them, so they are not rules, and any of them may change. The first four belong to the part "the scenarios in O3" (rule 30).
+
+- **Two modules whose settings disagree are refused.** With `--with`, when the two modules' site settings files give different values for the same key, the part is red, names the module and the key, and runs no scenario of either.
+- **The same module named twice is refused.** It is judged by the name in `package.json`, not by the folder: two folders that hold modules of one name are refused too.
+- **A second module that declares `o4Only` stops both.** The part is red, and the first module's scenarios are not run either.
+- **A `failed:` line does not name the module.** It gives the scenario's title and file. With two modules, the reader knows whose it is only by the line with that module's counts, above it.
+- **The time budget of `check:o4-modules`.** The command prints a budget of 900 s and now takes about 4,200 s. The budget is printed, not enforced. On 27 Dec 2026 the project owner decided that it is not a gate for now; what it should be has not been decided.
 
 ## Not yet
 

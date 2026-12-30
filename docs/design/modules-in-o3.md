@@ -129,3 +129,5 @@ printed every scenario passed (build 79, site 7, planted 1, command 35, o3 8), e
 1,894 seconds; `npm run test` 341 passed.
 
 Amended on 27 Dec 2026 by `docs/design/modules-in-o3-amendment-4.md`: what a panel is handed, what "opened" means for it, the wrong-patient rule, the module's own patient, and what a chart page must show.
+
+Amended on 30 Dec 2026 by `docs/design/modules-in-o3-amendment-5.md`: a module's own browser scenarios run inside O3 too, when asked for.

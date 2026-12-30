@@ -4,7 +4,9 @@ This is the reader's copy of the module contract: what a module may use from the
 
 1. a module's own `test-backend/` folder (built);
 2. the one command runs every check a module has, and type-checks it; what "pure" means in `src/clinical/`; modules that make up their data (built);
-3. a module works in O3 too (**agreed, not built yet**: see "Amendment 3" below).
+3. a module works in O3 too (built; what is left out is under "Not yet", and see "Amendment 3" below).
+
+Amendment 4 (what the part "in O3" hands a panel, what "opened" means, the wrong-patient rule, and the texts a chart page must show) is built too. It is recorded in `docs/design/modules-in-o3-amendment-4.md` and is not yet written into this spec's text.
 
 The project owner approved the contract on 17 Dec 2026 and its amendments on 18, 19 and 24 Dec 2026. Rule 30 was amended, and rules 32 to 34 added, with the project owner's approval on 30 Dec 2026 (`docs/design/modules-in-o3-amendment-5.md`). It is written for someone building a module.
 
@@ -173,11 +175,13 @@ It runs these parts, and prints for each `check:module: <part>: running`, then `
 4. **the smoke test**: the foundation's smoke test (`e2e/smoke`) on that build, against the Docker backend;
 5. **the module's tests**;
 6. **the type check**: only when the module has a TypeScript file among the files the rules read (rule 20);
-7. **the module's browser scenarios**.
+7. **the module's browser scenarios**;
+8. **in O3** (rule 30): the module's O3 version, added to the standard O3 frontend, and each page, piece and workspace it declares opened there; not for a module that declares `o4Only`. A page whose address has a changing part, or is a pattern, is not opened: the account says so with the reason, and the part may still pass;
+9. **the scenarios in O3**: only with `--scenarios-in-o3`, and not for a module that declares `o4Only` (rules 30 and 32 to 34).
 
-It ends with a table of the parts and exits 0 only when every part passed, 1 otherwise. When the build is red, the smoke test and the browser scenarios are not run and count as red. When the set-up is red, the browser scenarios are not run (`not run, because the set-up is red`) and count as red; the smoke test still runs. When `o4Check` names a file outside `test-backend/`, or a file that is not there, the command says so on its error output with the module's name and the file, and builds nothing; the build counts as red. A module with no `o4Check` and no TypeScript file gets five parts (rules 15 and 24).
+It ends with a table of the parts and exits 0 only when every part passed, 1 otherwise. When the build is red, the parts that need it (3, 4, and 7 to 9) are not run, and those the module would have had count as red. When the set-up is red, the browser scenarios and the parts in O3 are not run (`not run, because the set-up is red`) and count as red; the smoke test still runs. When `o4Check` names a file outside `test-backend/`, or a file that is not there, the command says so on its error output with the module's name and the file, and builds nothing; the build counts as red. When `o4Only` is declared and is not a sentence, the command is red before anything is built. A module with no `o4Check` and no TypeScript file gets six parts: the five it had before amendment 3 (rules 15 and 24), and "in O3". With `o4Only` declared it gets the five.
 
-It starts the Docker backend if it is not running and stops it again at the end (unless `KEEP_BACKEND=1`). It serves the built site at `http://localhost:4380/openmrs/spa/`. Its work is in `check-module-work/`.
+It starts the Docker backend if it is not running and stops it again at the end (unless `KEEP_BACKEND=1`). It serves the built site at `http://localhost:4380/openmrs/spa/`, and for parts 8 and 9 O3 at `http://localhost:4381/openmrs/spa/`; in part 9 `O4_MODULE_SITE_URL` (below) holds that second address. Its work is in `check-module-work/`.
 
 **What every check is told** (rule 18). The set-up, the smoke test and the browser scenarios are given the same environment variables, and a module's checks read these names and none of their own:
 
@@ -196,17 +200,19 @@ It starts the Docker backend if it is not running and stops it again at the end 
 
 **A module's own browser settings** (rule 17). `"o4Check": { "browserSettings": "<file>" }` names a Playwright settings file of the module. Its `use` (screen size, time zone, language), `timeout`, `expect` and `globalSetup` (its own way of logging in) win over the foundation's; what it leaves out stays as the foundation has it. A named file that is not there is red before anything is built.
 
-**The account** (rule 19). After the table, the output ends with an account of the module: for each part, how many files and tests ran and passed; every check file that was not run, with the reason; each kind of check the module does not have; whose browser settings were used; and whether the module is mocked, with its sentence. A part is `passed` only when everything in it ran and passed. Nothing that was not run is called passed. For example:
+**The account** (rule 19). After the table, the output ends with an account of the module: for each part, how many files and tests ran and passed; every check file that was not run, with the reason; each kind of check the module does not have; whose browser settings were used; for "in O3", each page, piece and workspace the module declares, as `opened`, `failed` or `not opened`, the last two with the reason; with `--scenarios-in-o3`, how many scenarios passed, failed and did not run in O3, and each that failed or did not run, with the reason; for a module that declares `o4Only`, that neither was run, with its sentence; and whether the module is mocked, with its sentence. A part is `passed` only when everything in it ran and passed. Nothing that was not run is called passed. For example:
 
 ```text
 the module's tests: 2 files, 5 tests: Vitest 1 file, 3 tests; Node's own runner 1 file, 2 tests; 5 passed
 the type check: not run, because the module has no TypeScript file
+in O3: opened the page made-up-module
+scenarios in O3: @o4-fixtures/made-up-module: 5 scenarios: 2 passed, 1 failed, 2 not run
 mocked: no (the module declares no o4Mocked)
 ```
 
 ## Amendment 3: a module works in O3 too
 
-**Agreed on 24 Dec 2026 and not built yet.** There is no `module:for-o3` command and no "in O3" part today. The checks are written; those of scenarios 43 to 54 are on `e2e/o4-modules/pending.json` and are not run.
+**Agreed on 24 Dec 2026 and built on 25 Dec 2026.** `npm run module:for-o3` makes a module's O3 version (`packages/assemble/src/for-o3.ts`), and `check:module` has the part "in O3" (`scripts/module-check/in-o3.mjs`). The checks of scenarios 43 to 55 are run by `npm run check:o4-modules`; none is pending (`e2e/o4-modules/pending.json` is empty). What is not built is under "Not yet". How it is built is in `docs/design/modules-in-o3.md`.
 
 The promise: a module written for this contract can be used by an O3 distribution, with no change to the module. O4 is not a fork, and a site should be able to take a module without deciding anything about O4. In a trial on 23 Dec 2026, with O3's framework and tools at 11.0.0, O3's own published frontend (3.8.0) and the Docker backend, all 15 modules then written ran in standard O3 after a small conversion made by a script; no module's own file was edited. What had to be converted: O3 does not know `o4Routes`, so a module's own page was blank there; and O3 gives a page no router, so a page that uses react-router's functions failed until the converted start file supplied one.
 
@@ -226,7 +232,7 @@ What O4 must do:
 - **33. `--with` goes only with `--scenarios-in-o3`** (built). Without that option the command refuses it, and runs nothing.
 - **34. The option does not set `o4Only` aside** (built). When the module being checked declares `o4Only`, its scenarios are not run in O3, and the account says `not run` with the module's reason.
 
-What it gives up: something only O4 can offer costs a module its O3 sites, or is left out; a button that works in O4 and fails only in O3 would not be caught; and the rules are applied when the O3 version is made, not again by an O3 site's build. O4's own build does not change: it is still one build, with nothing loaded or joined at run time. The O3 version of a module is loaded at run time by O3, because that is how O3 works.
+What it gives up: something only O4 can offer costs a module its O3 sites, or is left out; a button that works in O4 and fails only in O3 would not be caught, unless the command is given `--scenarios-in-o3` and one of the module's scenarios uses that button; and the rules are applied when the O3 version is made, not again by an O3 site's build. O4's own build does not change: it is still one build, with nothing loaded or joined at run time. The O3 version of a module is loaded at run time by O3, because that is how O3 works.
 
 Not in it: publishing O3 versions to a package registry; O3 sites on other framework versions; O4's own forms engine in O3. Not known: whether a site's own O3 set-up differs from the reference one in a way that matters, and whether Carbon's styles hold inside a converted module (no module imported it when this was tried).
 
@@ -304,7 +310,7 @@ A mocked module:
 41. The made-up module as it stands builds at a site that does not allow mocked modules, and its entry in the build report is what it was.
 42. The command on the mocked copy passes, and its account says the module is mocked and gives the sentence.
 
-Amendment 3, a module works in O3 too (43 to 54 are not built; "in O3" means in the pinned standard O3 frontend, with the module's O3 version added, against the Docker backend):
+Amendment 3, a module works in O3 too (all built, and checked by `npm run check:o4-modules`; the checks lettered 52a to 52j and 53a to 53s, and those of amendment 4, look closer at the part "in O3": `e2e/o4-modules/README.md`; "in O3" means in the pinned standard O3 frontend, with the module's O3 version added, against the Docker backend):
 
 43. In O3, logged in, the made-up module's address shows its heading and the logged-in user's name, read from the backend.
 44. In O3, the help menu holds its entry, and choosing it opens the module's page.
@@ -322,7 +328,7 @@ Amendment 3, a module works in O3 too (43 to 54 are not built; "in O3" means in 
 
 ## The planted faults
 
-A check that has never gone red proves little. For each fault below, the build or the command is made wrong on purpose, and the scenario named must go red. `harness/plant-o4-modules-build-fault.sh <number>` does it for faults 1 to 4 and 6 to 17; fault 5 is a faulty module, tried in every run. Each of these was shown red in Dec 2026. On 24 Dec 2026 the patches of faults 1, 4, 8, 9 and 12 no longer fit the code they change and have to be made again before those faults can be planted. Faults 18 to 24 belong to amendment 3 and cannot be planted before it is built.
+A check that has never gone red proves little. For each fault below, the build or the command is made wrong on purpose, and the scenario named must go red. `harness/plant-o4-modules-build-fault.sh <number>` does it for faults 1 to 4 and 6 to 17; fault 5 is a faulty module, tried in every run. Each of these was shown red in Dec 2026. On 24 Dec 2026 the patches of faults 1, 4, 8, 9 and 12 no longer fit the code they change and have to be made again before those faults can be planted. Faults 18 to 24 belong to amendment 3; `harness/plant-modules-in-o3-fault.sh <number>` plants them. Each was shown red on 25 Dec 2026, by the scenario named here (`docs/trials/modules-in-o3-planted-faults.md`, and `-2.md`). The code has changed since; on 30 Dec 2026 their patches still fit it, and they were not planted again.
 
 1. The rules are applied only to a module whose folder is inside this repository. (5 to 10)
 2. Whether a file may call the backend is decided by its name, not its place. (6)
@@ -351,17 +357,20 @@ A check that has never gone red proves little. For each fault below, the build o
 
 ## Built, not yet ruled on
 
-The command does these things today. The project owner has not ruled on them, so they are not rules, and any of them may change. The first four belong to the part "the scenarios in O3" (rule 30).
+The command does these things today. The project owner has not ruled on them, so they are not rules, and any of them may change. The first seven belong to the part "the scenarios in O3" (rule 30).
 
 - **Two modules whose settings disagree are refused.** With `--with`, when the two modules' site settings files give different values for the same key, the part is red, names the module and the key, and runs no scenario of either.
 - **The same module named twice is refused.** It is judged by the name in `package.json`, not by the folder: two folders that hold modules of one name are refused too.
 - **A second module that declares `o4Only` stops both.** The part is red, and the first module's scenarios are not run either.
 - **A `failed:` line does not name the module.** It gives the scenario's title and file. With two modules, the reader knows whose it is only by the line with that module's counts, above it.
+- **The part is red for more than a failed scenario.** It is also red when a scenario did not run and no reason is given, when no scenario passed, when one is marked to run alone (`test.only`), and when a declaration (rule 32) names no scenario of the module. Each of these is checked.
+- **A scenario that skips itself with a reason of its own** (`test.skip`) is reported `not run` with that reason, and leaves the part green. That it is reported so is checked; that the part stays green is not.
+- **A first module that declares `o4Only` stops the second too, without a word.** With `--with`, no scenario of the second module is run either, and the output does not say so.
 - **The time budget of `check:o4-modules`.** The command prints a budget of 900 s and now takes about 4,200 s. The budget is printed, not enforced. On 27 Dec 2026 the project owner decided that it is not a gate for now; what it should be has not been decided.
 
 ## Not yet
 
-- Amendment 3, all of it but its checks.
+- Of amendment 3: opening in O3 a page whose address has a changing part or is a pattern (it is reported `not opened`); opening a module's `modals` (the account does not name them); opening a workspace declared under O3's older key, `workspaces` (the account names it `not opened`, and the part is red); and an O3 version of a module that imports a stylesheet (`module:for-o3` compiles scripts and JSON only).
 - A band, drawn by the foundation, on every screen of a mocked module; and a module that is partly mocked saying which screens.
 - A module is named by its folder. Publishing modules or the foundation as packages with version numbers, and a site naming a module by version, is a later step. Until then a module's checks run from a checkout of this repository, beside the module.
 - One contract number at a time.

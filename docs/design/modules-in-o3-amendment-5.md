@@ -30,3 +30,13 @@ Recorded here in paraphrase.
 
 - The spec still says in several places that amendment 3 is not built. It is built, all but what `docs/design/modules-in-o3.md` names as not done. Those sentences were not part of this decision.
 - What the account says of the scenarios in O3 for a module that declares `o4Only` (rule 34) is built, and no check reads that line; check so3-16 holds the rest of the rule.
+
+## Added later on 30 December 2026: the spec's status corrected
+
+Agreed by the project owner. **No rule was changed and none was added.** The spec said in several places that amendment 3 was not built; the first point under "Not changed" above was so when it was written, and is not so now.
+
+- **Amendment 3** is said to be built and checked where the spec said it was not: in the list at the top, at the head of its section, over scenarios 43 to 55, at planted faults 18 to 24, and under "Not yet". What is still not built of it is named under "Not yet".
+- **"Checking a module"** lists the parts "in O3" and "the scenarios in O3", and says what the account holds of each.
+- **"What it gives up"** says when a button that fails only in O3 would be caught.
+- **Amendment 4** has a line at the top: built, recorded in `docs/design/modules-in-o3-amendment-4.md`, and not yet written into the spec's text. Writing it in is separate work.
+- **"Built, not yet ruled on"** has three more entries on the scenarios in O3: what else turns the part red, a scenario that skips itself, and a first module that declares `o4Only`.
